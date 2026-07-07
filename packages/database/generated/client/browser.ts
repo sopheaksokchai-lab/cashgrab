@@ -28,10 +28,120 @@ export type AgentConfig = Prisma.AgentConfigModel
  */
 export type Workflow = Prisma.WorkflowModel
 /**
+ * Model WorkflowStage
+ * 
+ */
+export type WorkflowStage = Prisma.WorkflowStageModel
+/**
+ * Model WorkflowStagePolicy
+ * 
+ */
+export type WorkflowStagePolicy = Prisma.WorkflowStagePolicyModel
+/**
+ * Model WorkflowStagePermissionRule
+ * 
+ */
+export type WorkflowStagePermissionRule = Prisma.WorkflowStagePermissionRuleModel
+/**
  * Model OrganizationUnit
  * 
  */
 export type OrganizationUnit = Prisma.OrganizationUnitModel
+/**
+ * Model HumanAgent
+ * 
+ */
+export type HumanAgent = Prisma.HumanAgentModel
+/**
+ * Model HumanDevice
+ * 
+ */
+export type HumanDevice = Prisma.HumanDeviceModel
+/**
+ * Model HumanActivityEvent
+ * 
+ */
+export type HumanActivityEvent = Prisma.HumanActivityEventModel
+/**
+ * Model FileSource
+ * 
+ */
+export type FileSource = Prisma.FileSourceModel
+/**
+ * Model FileInventoryItem
+ * 
+ */
+export type FileInventoryItem = Prisma.FileInventoryItemModel
+/**
+ * Model WorkflowFileBinding
+ * 
+ */
+export type WorkflowFileBinding = Prisma.WorkflowFileBindingModel
+/**
+ * Model ConnectorProfile
+ * 
+ */
+export type ConnectorProfile = Prisma.ConnectorProfileModel
+/**
+ * Model ConnectorSyncJob
+ * 
+ */
+export type ConnectorSyncJob = Prisma.ConnectorSyncJobModel
+/**
+ * Model ExtractionJob
+ * 
+ */
+export type ExtractionJob = Prisma.ExtractionJobModel
+/**
+ * Model CleanRecord
+ * 
+ */
+export type CleanRecord = Prisma.CleanRecordModel
+/**
+ * Model MappingRule
+ * 
+ */
+export type MappingRule = Prisma.MappingRuleModel
+/**
+ * Model HumanTask
+ * 
+ */
+export type HumanTask = Prisma.HumanTaskModel
+/**
+ * Model AccessRule
+ * 
+ */
+export type AccessRule = Prisma.AccessRuleModel
+/**
+ * Model AuditTrailEntry
+ * 
+ */
+export type AuditTrailEntry = Prisma.AuditTrailEntryModel
+/**
+ * Model BusinessArtifact
+ * 
+ */
+export type BusinessArtifact = Prisma.BusinessArtifactModel
+/**
+ * Model WorkflowPermissionAction
+ * 
+ */
+export type WorkflowPermissionAction = Prisma.WorkflowPermissionActionModel
+/**
+ * Model FileVersionSnapshot
+ * 
+ */
+export type FileVersionSnapshot = Prisma.FileVersionSnapshotModel
+/**
+ * Model ConflictEvent
+ * 
+ */
+export type ConflictEvent = Prisma.ConflictEventModel
+/**
+ * Model SyncSchedule
+ * 
+ */
+export type SyncSchedule = Prisma.SyncScheduleModel
 /**
  * Model ProviderAccount
  * 

@@ -7,12 +7,31 @@ function statusClass(status) {
   return 'editor-status';
 }
 
+function fieldInput(connector, field) {
+  const config = connector.config || {};
+  const value = config[field.key] || '';
+  const tag = field.type === 'textarea' ? 'textarea' : 'input';
+  const type = field.type === 'password' ? 'password' : field.type === 'number' ? 'number' : field.type === 'url' ? 'url' : 'text';
+  const required = field.required ? ' required' : '';
+  const placeholder = field.placeholder ? ' placeholder="' + esc(field.placeholder) + '"' : '';
+  const attrs = ' class="editor-input connector-field" data-role="connectorField" data-connector-id="' + esc(connector.id) + '" data-field-key="' + esc(field.key) + '"' + required + placeholder;
+  if (tag === 'textarea') return '<label>' + esc(field.label) + (field.required ? ' *' : '') + '<textarea' + attrs + '>' + esc(value) + '</textarea></label>';
+  return '<label>' + esc(field.label) + (field.required ? ' *' : '') + '<input type="' + type + '"' + attrs + ' value="' + esc(value) + '"></label>';
+}
+
+function connectorFields(connector) {
+  const fields = connector.configFields || [];
+  if (!fields.length) return '<div class="editor-status">No structured fields yet. Use notes for setup details.</div>';
+  return '<div class="connector-config-grid">' + fields.map(field => fieldInput(connector, field)).join('') + '</div>';
+}
+
 function connectorCard(connector) {
   return '<div class="integration-card">' +
     '<div class="integration-head"><div><b>' + esc(connector.name) + '</b><span>' + esc(connector.group) + ' / ' + esc(connector.lane) + '</span></div><strong class="' + esc(statusClass(connector.status)) + '">' + esc(connector.status) + '</strong></div>' +
     '<p>' + esc(connector.description) + '</p>' +
     '<div class="integration-tags">' + (connector.extracts || []).map(item => '<span>' + esc(item) + '</span>').join('') + '</div>' +
     '<details><summary>Connection inputs needed</summary><ul>' + (connector.requiredInputs || []).map(item => '<li>' + esc(item) + '</li>').join('') + '</ul></details>' +
+    '<details open><summary>Connection fields</summary>' + connectorFields(connector) + '</details>' +
     '<label class="integration-notes">Notes<textarea class="editor-textarea" data-role="connectorNotes" data-connector-id="' + esc(connector.id) + '">' + esc(connector.notes || '') + '</textarea></label>' +
     '<div class="integration-actions">' +
       '<select class="editor-input" data-role="connectorStatus" data-connector-id="' + esc(connector.id) + '">' +
@@ -46,9 +65,14 @@ export async function renderIntegrations(message = '') {
 }
 
 function connectorValues(id) {
+  const config = {};
+  document.querySelectorAll('[data-role="connectorField"][data-connector-id="' + CSS.escape(id) + '"]').forEach(field => {
+    config[field.dataset.fieldKey] = field.value || '';
+  });
   return {
     notes: document.querySelector('[data-role="connectorNotes"][data-connector-id="' + CSS.escape(id) + '"]')?.value || '',
     status: document.querySelector('[data-role="connectorStatus"][data-connector-id="' + CSS.escape(id) + '"]')?.value || 'READY_FOR_CONFIG',
+    config,
   };
 }
 

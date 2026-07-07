@@ -53,7 +53,29 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   AgentConfig: 'AgentConfig',
   Workflow: 'Workflow',
+  WorkflowStage: 'WorkflowStage',
+  WorkflowStagePolicy: 'WorkflowStagePolicy',
+  WorkflowStagePermissionRule: 'WorkflowStagePermissionRule',
   OrganizationUnit: 'OrganizationUnit',
+  HumanAgent: 'HumanAgent',
+  HumanDevice: 'HumanDevice',
+  HumanActivityEvent: 'HumanActivityEvent',
+  FileSource: 'FileSource',
+  FileInventoryItem: 'FileInventoryItem',
+  WorkflowFileBinding: 'WorkflowFileBinding',
+  ConnectorProfile: 'ConnectorProfile',
+  ConnectorSyncJob: 'ConnectorSyncJob',
+  ExtractionJob: 'ExtractionJob',
+  CleanRecord: 'CleanRecord',
+  MappingRule: 'MappingRule',
+  HumanTask: 'HumanTask',
+  AccessRule: 'AccessRule',
+  AuditTrailEntry: 'AuditTrailEntry',
+  BusinessArtifact: 'BusinessArtifact',
+  WorkflowPermissionAction: 'WorkflowPermissionAction',
+  FileVersionSnapshot: 'FileVersionSnapshot',
+  ConflictEvent: 'ConflictEvent',
+  SyncSchedule: 'SyncSchedule',
   ProviderAccount: 'ProviderAccount',
   AppSetting: 'AppSetting',
   WorkflowTrigger: 'WorkflowTrigger',
@@ -135,6 +157,57 @@ export const WorkflowScalarFieldEnum = {
 export type WorkflowScalarFieldEnum = (typeof WorkflowScalarFieldEnum)[keyof typeof WorkflowScalarFieldEnum]
 
 
+export const WorkflowStageScalarFieldEnum = {
+  id: 'id',
+  workflowId: 'workflowId',
+  name: 'name',
+  description: 'description',
+  stageKey: 'stageKey',
+  position: 'position',
+  isStart: 'isStart',
+  isFinal: 'isFinal',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WorkflowStageScalarFieldEnum = (typeof WorkflowStageScalarFieldEnum)[keyof typeof WorkflowStageScalarFieldEnum]
+
+
+export const WorkflowStagePolicyScalarFieldEnum = {
+  id: 'id',
+  workflowStageId: 'workflowStageId',
+  name: 'name',
+  policyType: 'policyType',
+  appliesTo: 'appliesTo',
+  onEvent: 'onEvent',
+  isActive: 'isActive',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WorkflowStagePolicyScalarFieldEnum = (typeof WorkflowStagePolicyScalarFieldEnum)[keyof typeof WorkflowStagePolicyScalarFieldEnum]
+
+
+export const WorkflowStagePermissionRuleScalarFieldEnum = {
+  id: 'id',
+  policyId: 'policyId',
+  subjectType: 'subjectType',
+  subjectId: 'subjectId',
+  subjectRole: 'subjectRole',
+  resourceType: 'resourceType',
+  resourceId: 'resourceId',
+  action: 'action',
+  effect: 'effect',
+  priority: 'priority',
+  conditions: 'conditions',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WorkflowStagePermissionRuleScalarFieldEnum = (typeof WorkflowStagePermissionRuleScalarFieldEnum)[keyof typeof WorkflowStagePermissionRuleScalarFieldEnum]
+
+
 export const OrganizationUnitScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -146,6 +219,361 @@ export const OrganizationUnitScalarFieldEnum = {
 } as const
 
 export type OrganizationUnitScalarFieldEnum = (typeof OrganizationUnitScalarFieldEnum)[keyof typeof OrganizationUnitScalarFieldEnum]
+
+
+export const HumanAgentScalarFieldEnum = {
+  id: 'id',
+  displayName: 'displayName',
+  email: 'email',
+  phone: 'phone',
+  roleTitle: 'roleTitle',
+  organizationUnitId: 'organizationUnitId',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HumanAgentScalarFieldEnum = (typeof HumanAgentScalarFieldEnum)[keyof typeof HumanAgentScalarFieldEnum]
+
+
+export const HumanDeviceScalarFieldEnum = {
+  id: 'id',
+  humanAgentId: 'humanAgentId',
+  deviceName: 'deviceName',
+  deviceKind: 'deviceKind',
+  hostname: 'hostname',
+  platform: 'platform',
+  osFamily: 'osFamily',
+  connectionMode: 'connectionMode',
+  capabilities: 'capabilities',
+  windowsUser: 'windowsUser',
+  enrollmentKey: 'enrollmentKey',
+  status: 'status',
+  lastSeenAt: 'lastSeenAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HumanDeviceScalarFieldEnum = (typeof HumanDeviceScalarFieldEnum)[keyof typeof HumanDeviceScalarFieldEnum]
+
+
+export const HumanActivityEventScalarFieldEnum = {
+  id: 'id',
+  humanAgentId: 'humanAgentId',
+  deviceId: 'deviceId',
+  source: 'source',
+  eventType: 'eventType',
+  summary: 'summary',
+  payload: 'payload',
+  createdAt: 'createdAt'
+} as const
+
+export type HumanActivityEventScalarFieldEnum = (typeof HumanActivityEventScalarFieldEnum)[keyof typeof HumanActivityEventScalarFieldEnum]
+
+
+export const FileSourceScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  rootPath: 'rootPath',
+  sourceType: 'sourceType',
+  organizationUnitId: 'organizationUnitId',
+  humanAgentId: 'humanAgentId',
+  projectKey: 'projectKey',
+  scanMode: 'scanMode',
+  maxDepth: 'maxDepth',
+  maxFiles: 'maxFiles',
+  status: 'status',
+  lastScanAt: 'lastScanAt',
+  lastScanSummary: 'lastScanSummary',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FileSourceScalarFieldEnum = (typeof FileSourceScalarFieldEnum)[keyof typeof FileSourceScalarFieldEnum]
+
+
+export const FileInventoryItemScalarFieldEnum = {
+  id: 'id',
+  fileSourceId: 'fileSourceId',
+  absolutePath: 'absolutePath',
+  relativePath: 'relativePath',
+  name: 'name',
+  extension: 'extension',
+  itemType: 'itemType',
+  sizeBytes: 'sizeBytes',
+  modifiedAt: 'modifiedAt',
+  createdAtFs: 'createdAtFs',
+  metadata: 'metadata',
+  firstSeenAt: 'firstSeenAt',
+  lastSeenAt: 'lastSeenAt'
+} as const
+
+export type FileInventoryItemScalarFieldEnum = (typeof FileInventoryItemScalarFieldEnum)[keyof typeof FileInventoryItemScalarFieldEnum]
+
+
+export const WorkflowFileBindingScalarFieldEnum = {
+  id: 'id',
+  workflowId: 'workflowId',
+  workflowStageId: 'workflowStageId',
+  fileInventoryItemId: 'fileInventoryItemId',
+  businessArtifactId: 'businessArtifactId',
+  projectKey: 'projectKey',
+  bindingRole: 'bindingRole',
+  requiredState: 'requiredState',
+  currentState: 'currentState',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WorkflowFileBindingScalarFieldEnum = (typeof WorkflowFileBindingScalarFieldEnum)[keyof typeof WorkflowFileBindingScalarFieldEnum]
+
+
+export const ConnectorProfileScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  connectorType: 'connectorType',
+  status: 'status',
+  config: 'config',
+  lastSyncAt: 'lastSyncAt',
+  lastSyncSummary: 'lastSyncSummary',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConnectorProfileScalarFieldEnum = (typeof ConnectorProfileScalarFieldEnum)[keyof typeof ConnectorProfileScalarFieldEnum]
+
+
+export const ConnectorSyncJobScalarFieldEnum = {
+  id: 'id',
+  connectorId: 'connectorId',
+  status: 'status',
+  jobType: 'jobType',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  summary: 'summary',
+  errorMessage: 'errorMessage',
+  createdAt: 'createdAt'
+} as const
+
+export type ConnectorSyncJobScalarFieldEnum = (typeof ConnectorSyncJobScalarFieldEnum)[keyof typeof ConnectorSyncJobScalarFieldEnum]
+
+
+export const ExtractionJobScalarFieldEnum = {
+  id: 'id',
+  sourceType: 'sourceType',
+  sourceId: 'sourceId',
+  fileSourceId: 'fileSourceId',
+  status: 'status',
+  mode: 'mode',
+  recordCount: 'recordCount',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  errorMessage: 'errorMessage',
+  summary: 'summary',
+  createdAt: 'createdAt'
+} as const
+
+export type ExtractionJobScalarFieldEnum = (typeof ExtractionJobScalarFieldEnum)[keyof typeof ExtractionJobScalarFieldEnum]
+
+
+export const CleanRecordScalarFieldEnum = {
+  id: 'id',
+  recordType: 'recordType',
+  title: 'title',
+  summary: 'summary',
+  contentText: 'contentText',
+  structuredData: 'structuredData',
+  sourceType: 'sourceType',
+  sourceId: 'sourceId',
+  sourcePath: 'sourcePath',
+  organizationUnitId: 'organizationUnitId',
+  humanAgentId: 'humanAgentId',
+  fileInventoryItemId: 'fileInventoryItemId',
+  projectKey: 'projectKey',
+  confidence: 'confidence',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CleanRecordScalarFieldEnum = (typeof CleanRecordScalarFieldEnum)[keyof typeof CleanRecordScalarFieldEnum]
+
+
+export const MappingRuleScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  sourceType: 'sourceType',
+  matchType: 'matchType',
+  pattern: 'pattern',
+  recordType: 'recordType',
+  organizationUnitId: 'organizationUnitId',
+  humanAgentId: 'humanAgentId',
+  projectKey: 'projectKey',
+  priority: 'priority',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MappingRuleScalarFieldEnum = (typeof MappingRuleScalarFieldEnum)[keyof typeof MappingRuleScalarFieldEnum]
+
+
+export const HumanTaskScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  description: 'description',
+  status: 'status',
+  assigneeHumanAgentId: 'assigneeHumanAgentId',
+  workflowId: 'workflowId',
+  sessionId: 'sessionId',
+  sourceRecordId: 'sourceRecordId',
+  dueAt: 'dueAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HumanTaskScalarFieldEnum = (typeof HumanTaskScalarFieldEnum)[keyof typeof HumanTaskScalarFieldEnum]
+
+
+export const AccessRuleScalarFieldEnum = {
+  id: 'id',
+  subjectType: 'subjectType',
+  subjectId: 'subjectId',
+  resourceType: 'resourceType',
+  resourceId: 'resourceId',
+  role: 'role',
+  effect: 'effect',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AccessRuleScalarFieldEnum = (typeof AccessRuleScalarFieldEnum)[keyof typeof AccessRuleScalarFieldEnum]
+
+
+export const AuditTrailEntryScalarFieldEnum = {
+  id: 'id',
+  dayKey: 'dayKey',
+  trailType: 'trailType',
+  projectKey: 'projectKey',
+  humanAgentId: 'humanAgentId',
+  agentId: 'agentId',
+  sessionId: 'sessionId',
+  title: 'title',
+  summary: 'summary',
+  payload: 'payload',
+  createdAt: 'createdAt'
+} as const
+
+export type AuditTrailEntryScalarFieldEnum = (typeof AuditTrailEntryScalarFieldEnum)[keyof typeof AuditTrailEntryScalarFieldEnum]
+
+
+export const BusinessArtifactScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  artifactType: 'artifactType',
+  filePath: 'filePath',
+  mimeType: 'mimeType',
+  projectKey: 'projectKey',
+  sourceRecordId: 'sourceRecordId',
+  sessionId: 'sessionId',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BusinessArtifactScalarFieldEnum = (typeof BusinessArtifactScalarFieldEnum)[keyof typeof BusinessArtifactScalarFieldEnum]
+
+
+export const WorkflowPermissionActionScalarFieldEnum = {
+  id: 'id',
+  workflowId: 'workflowId',
+  workflowStageId: 'workflowStageId',
+  workflowFileBindingId: 'workflowFileBindingId',
+  connectorProfileId: 'connectorProfileId',
+  actionType: 'actionType',
+  providerAction: 'providerAction',
+  subjectType: 'subjectType',
+  subjectId: 'subjectId',
+  subjectRole: 'subjectRole',
+  resourceType: 'resourceType',
+  resourceId: 'resourceId',
+  requestedEffect: 'requestedEffect',
+  status: 'status',
+  payload: 'payload',
+  result: 'result',
+  errorMessage: 'errorMessage',
+  requestedAt: 'requestedAt',
+  executedAt: 'executedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WorkflowPermissionActionScalarFieldEnum = (typeof WorkflowPermissionActionScalarFieldEnum)[keyof typeof WorkflowPermissionActionScalarFieldEnum]
+
+
+export const FileVersionSnapshotScalarFieldEnum = {
+  id: 'id',
+  workflowId: 'workflowId',
+  workflowStageId: 'workflowStageId',
+  workflowFileBindingId: 'workflowFileBindingId',
+  fileInventoryItemId: 'fileInventoryItemId',
+  businessArtifactId: 'businessArtifactId',
+  sourceType: 'sourceType',
+  sourceId: 'sourceId',
+  versionLabel: 'versionLabel',
+  filePath: 'filePath',
+  checksum: 'checksum',
+  sizeBytes: 'sizeBytes',
+  snapshotReason: 'snapshotReason',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+} as const
+
+export type FileVersionSnapshotScalarFieldEnum = (typeof FileVersionSnapshotScalarFieldEnum)[keyof typeof FileVersionSnapshotScalarFieldEnum]
+
+
+export const ConflictEventScalarFieldEnum = {
+  id: 'id',
+  workflowId: 'workflowId',
+  workflowStageId: 'workflowStageId',
+  workflowFileBindingId: 'workflowFileBindingId',
+  fileInventoryItemId: 'fileInventoryItemId',
+  businessArtifactId: 'businessArtifactId',
+  conflictType: 'conflictType',
+  severity: 'severity',
+  status: 'status',
+  title: 'title',
+  summary: 'summary',
+  detectedBy: 'detectedBy',
+  payload: 'payload',
+  resolution: 'resolution',
+  detectedAt: 'detectedAt',
+  resolvedAt: 'resolvedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConflictEventScalarFieldEnum = (typeof ConflictEventScalarFieldEnum)[keyof typeof ConflictEventScalarFieldEnum]
+
+
+export const SyncScheduleScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  targetType: 'targetType',
+  targetId: 'targetId',
+  action: 'action',
+  intervalMinutes: 'intervalMinutes',
+  isEnabled: 'isEnabled',
+  nextRunAt: 'nextRunAt',
+  lastRunAt: 'lastRunAt',
+  lastStatus: 'lastStatus',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SyncScheduleScalarFieldEnum = (typeof SyncScheduleScalarFieldEnum)[keyof typeof SyncScheduleScalarFieldEnum]
 
 
 export const ProviderAccountScalarFieldEnum = {

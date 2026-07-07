@@ -10,7 +10,7 @@ import { updateReports } from './views/reports.js';
 import { loadSessionDetail, refreshRuns } from './views/runs.js';
 import { handleScriptImportFile, importScriptBlueprint, renderScriptImport } from './views/script-import.js';
 import { createProviderAccount, deleteProviderAccount, refreshProviderAccounts, renderHotkeys, resetHotkeys, saveAppSettings } from './views/settings.js';
-import { bootstrapDataHub, renderDataHub } from './views/data-hub.js';
+import { addHumanMobileDevice, bootstrapDataHub, createFileSource, createMappingRule, extractFileSource, registerLocalHumanDevice, renderDataHub, scanFileSource } from './views/data-hub.js';
 import { renderIntegrations, saveConnector, syncConnector, testConnector } from './views/integrations.js';
 import { createLineConfig, createWorkflowConfig, createWorkflowTrigger, deleteLineConfig, deleteWorkflowConfig, deleteWorkflowTrigger, drawWorkflowLines, fillLineEditor, fireWorkflowTrigger, newLineDraft, renderFactoryStatus, renderWorkflowCanvases, renderWorkflowTable, renderWorkflowTriggers, saveLineConfig, setSelectedWorkflow, showWorkflowError, syncLineRuleControls, validateWorkflow } from './views/workflows.js';
 import { addPromptFiles, addPromptFolder, closeAgentPicker, handlePromptAttachmentInput, openAgentPicker, openOutputFolder, sendOutputToAgent, sendWorkflowPrompt } from './components/prompt-console.js';
@@ -136,6 +136,12 @@ function registerDashboardActions() {
     fireWorkflowTrigger: { label: 'Fire Workflow Trigger', group: 'Workflow Editor', key: '', hotkey: false, run: async source => { await fireWorkflowTrigger(source); await refreshWorkflow({ renderEditor: true }); } },
     importScriptBlueprint: { label: 'Import Script Blueprint', group: 'Script Import', key: '', hotkey: false, run: async () => { if (await importScriptBlueprint()) await refreshAgentsAndWorkflow({ renderEditor: true }); } },
     bootstrapDataHub: { label: 'Create / Repair Data Hub Folders', group: 'Data Hub', key: '', hotkey: false, run: async () => { await bootstrapDataHub(); await renderIntegrations('Data Hub folders checked.'); } },
+    registerLocalHumanDevice: { label: 'Register This PC', group: 'Data Hub', key: '', hotkey: false, run: registerLocalHumanDevice },
+    addHumanMobileDevice: { label: 'Add Human Device', group: 'Data Hub', key: '', hotkey: false, run: addHumanMobileDevice },
+    createFileSource: { label: 'Add Folder Source', group: 'Data Hub', key: '', hotkey: false, run: createFileSource },
+    scanFileSource: { label: 'Scan Folder Source', group: 'Data Hub', key: '', hotkey: false, run: scanFileSource },
+    extractFileSource: { label: 'Extract Clean Records', group: 'Data Hub', key: '', hotkey: false, run: extractFileSource },
+    createMappingRule: { label: 'Add Mapping Rule', group: 'Data Hub', key: '', hotkey: false, run: createMappingRule },
     saveConnector: { label: 'Save Connector', group: 'Integrations', key: '', hotkey: false, run: saveConnector },
     testConnector: { label: 'Test Connector', group: 'Integrations', key: '', hotkey: false, run: testConnector },
     syncConnector: { label: 'Run Connector Sync', group: 'Integrations', key: '', hotkey: false, run: syncConnector },

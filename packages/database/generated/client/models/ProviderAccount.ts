@@ -619,14 +619,6 @@ export type ProviderAccountUpdateOneWithoutAgentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProviderAccountUpdateToOneWithWhereWithoutAgentsInput, Prisma.ProviderAccountUpdateWithoutAgentsInput>, Prisma.ProviderAccountUncheckedUpdateWithoutAgentsInput>
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type ProviderAccountCreateNestedOneWithoutLlmCallsInput = {
   create?: Prisma.XOR<Prisma.ProviderAccountCreateWithoutLlmCallsInput, Prisma.ProviderAccountUncheckedCreateWithoutLlmCallsInput>
   connectOrCreate?: Prisma.ProviderAccountCreateOrConnectWithoutLlmCallsInput

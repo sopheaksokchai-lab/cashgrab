@@ -1,20 +1,32 @@
 import { Router } from "express";
 import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import os from "node:os";
+import { basename, extname, join, relative, resolve } from "node:path";
+import { prisma } from "@repo/database";
 
 export const dataHubRouter = Router();
 
 type ConnectorStatus = "PLANNED" | "READY_FOR_CONFIG" | "CONFIGURED" | "NEEDS_ATTENTION";
 
+interface ConnectorField {
+  key: string;
+  label: string;
+  type: "text" | "password" | "url" | "textarea" | "number";
+  required?: boolean;
+  placeholder?: string;
+}
+
 interface DataHubConnector {
   id: string;
   name: string;
-  group: "Microsoft Office" | "CRM" | "Business Intelligence" | "On-Prem" | "Human Agents";
+  group: "Microsoft Office" | "CRM" | "Business Intelligence" | "On-Prem" | "Human Agents" | "Messaging" | "Storage" | "Accounting";
   lane: "cloud" | "local" | "on-prem" | "hybrid";
   status: ConnectorStatus;
   description: string;
   extracts: string[];
   requiredInputs: string[];
+  configFields?: ConnectorField[];
+  config?: Record<string, any>;
   notes?: string;
   updatedAt?: string;
 }
@@ -48,6 +60,13 @@ const defaultConnectors: DataHubConnector[] = [
     description: "Cloud Office connector for Word, Excel, PowerPoint, Outlook, OneDrive, SharePoint, and Teams data.",
     extracts: ["documents", "spreadsheets", "presentations", "email activity", "file sharing", "Teams activity"],
     requiredInputs: ["tenant id", "client id", "client secret", "redirect URL", "Graph scopes"],
+    configFields: [
+      { key: "tenantId", label: "Tenant ID", type: "text", required: true },
+      { key: "clientId", label: "Client ID", type: "text", required: true },
+      { key: "clientSecret", label: "Client Secret", type: "password", required: true },
+      { key: "redirectUrl", label: "Redirect URL", type: "url", placeholder: "http://localhost:3002/api/data-hub/oauth/microsoft/callback" },
+      { key: "scopes", label: "Graph Scopes", type: "textarea", placeholder: "Files.Read.All, Sites.Read.All, Mail.Read, Calendars.Read, User.Read.All" },
+    ],
   },
   {
     id: "office-local",
@@ -58,6 +77,11 @@ const defaultConnectors: DataHubConnector[] = [
     description: "Local Human Agent runtime connector for offline Word, Excel, PowerPoint, and Outlook activity.",
     extracts: ["file opened", "file saved", "word count change", "slide count change", "Excel sheet/row changes", "PDF export"],
     requiredInputs: ["installed Human Agent runtime", "Windows user permission", "watched folders"],
+    configFields: [
+      { key: "runtimeDownloadUrl", label: "Runtime Download URL", type: "url" },
+      { key: "watchFolders", label: "Watched Folders", type: "textarea", placeholder: "One folder path per line" },
+      { key: "heartbeatSeconds", label: "Heartbeat Seconds", type: "number", placeholder: "60" },
+    ],
   },
   {
     id: "shared-folder",
@@ -68,6 +92,12 @@ const defaultConnectors: DataHubConnector[] = [
     description: "On-prem folder scanner for company file servers, NAS folders, and local office folders.",
     extracts: ["file created", "file modified", "file copied", "metadata", "text/tables later"],
     requiredInputs: ["folder path", "read permission", "scan schedule"],
+    configFields: [
+      { key: "rootPaths", label: "Root Folder Paths", type: "textarea", required: true, placeholder: "\\\\SERVER01\\Finance\n\\\\NAS01\\Projects" },
+      { key: "username", label: "Username / Service Account", type: "text" },
+      { key: "password", label: "Password", type: "password" },
+      { key: "scanSchedule", label: "Scan Schedule", type: "text", placeholder: "manual, hourly, nightly" },
+    ],
   },
   {
     id: "exchange-on-prem",
@@ -78,6 +108,13 @@ const defaultConnectors: DataHubConnector[] = [
     description: "On-prem Exchange connector for mail, calendar, attachments, transport logs, or mailbox activity where allowed.",
     extracts: ["emails", "attachments", "calendar events", "mailbox activity", "transport logs"],
     requiredInputs: ["Exchange URL", "auth method", "mailbox scope", "admin permission"],
+    configFields: [
+      { key: "exchangeUrl", label: "Exchange URL", type: "url", required: true },
+      { key: "authMode", label: "Auth Mode", type: "text", placeholder: "EWS, IMAP, SMTP, OAuth" },
+      { key: "username", label: "Username", type: "text" },
+      { key: "password", label: "Password", type: "password" },
+      { key: "mailboxScope", label: "Mailbox Scope", type: "textarea", placeholder: "Mailbox emails or groups" },
+    ],
   },
   {
     id: "salesforce",
@@ -88,6 +125,60 @@ const defaultConnectors: DataHubConnector[] = [
     description: "CRM connector for leads, contacts, accounts, opportunities, tasks, notes, and pipeline activity.",
     extracts: ["leads", "contacts", "customers", "deals", "pipeline stages", "tasks", "notes", "forecasts"],
     requiredInputs: ["connected app client id", "client secret", "instance URL", "OAuth callback"],
+    configFields: [
+      { key: "instanceUrl", label: "Instance URL", type: "url", required: true },
+      { key: "clientId", label: "Client ID", type: "text", required: true },
+      { key: "clientSecret", label: "Client Secret", type: "password", required: true },
+      { key: "redirectUrl", label: "Redirect URL", type: "url" },
+      { key: "apiVersion", label: "API Version", type: "text", placeholder: "v61.0" },
+    ],
+  },
+  {
+    id: "hubspot",
+    name: "HubSpot",
+    group: "CRM",
+    lane: "cloud",
+    status: "READY_FOR_CONFIG",
+    description: "HubSpot connector for contacts, companies, deals, tickets, tasks, notes, and owners.",
+    extracts: ["contacts", "companies", "deals", "tickets", "tasks", "notes", "owners"],
+    requiredInputs: ["private app token or OAuth app", "portal scope", "field mapping"],
+    configFields: [
+      { key: "accessToken", label: "Private App Token", type: "password", required: true },
+      { key: "portalId", label: "Portal ID", type: "text" },
+      { key: "fieldMapping", label: "Field Mapping JSON", type: "textarea" },
+    ],
+  },
+  {
+    id: "zoho-crm",
+    name: "Zoho CRM",
+    group: "CRM",
+    lane: "cloud",
+    status: "READY_FOR_CONFIG",
+    description: "Zoho CRM connector for leads, accounts, contacts, deals, tasks, and notes.",
+    extracts: ["leads", "accounts", "contacts", "deals", "tasks", "notes"],
+    requiredInputs: ["client id", "client secret", "refresh token", "region"],
+    configFields: [
+      { key: "region", label: "Region", type: "text", placeholder: "com, eu, in, com.au" },
+      { key: "clientId", label: "Client ID", type: "text", required: true },
+      { key: "clientSecret", label: "Client Secret", type: "password", required: true },
+      { key: "refreshToken", label: "Refresh Token", type: "password", required: true },
+    ],
+  },
+  {
+    id: "dynamics-365",
+    name: "Microsoft Dynamics 365",
+    group: "CRM",
+    lane: "cloud",
+    status: "READY_FOR_CONFIG",
+    description: "Dynamics connector for accounts, contacts, opportunities, activities, and cases.",
+    extracts: ["accounts", "contacts", "opportunities", "activities", "cases"],
+    requiredInputs: ["tenant id", "client id", "client secret", "environment URL"],
+    configFields: [
+      { key: "environmentUrl", label: "Environment URL", type: "url", required: true },
+      { key: "tenantId", label: "Tenant ID", type: "text", required: true },
+      { key: "clientId", label: "Client ID", type: "text", required: true },
+      { key: "clientSecret", label: "Client Secret", type: "password", required: true },
+    ],
   },
   {
     id: "generic-crm",
@@ -98,6 +189,12 @@ const defaultConnectors: DataHubConnector[] = [
     description: "Flexible CRM import connector for HubSpot, Zoho CRM, Microsoft Dynamics, or custom SME CRM exports.",
     extracts: ["CSV imports", "contacts", "deals", "sales activity", "follow-ups", "notes"],
     requiredInputs: ["API base URL or export folder", "auth method", "field mapping"],
+    configFields: [
+      { key: "apiBaseUrl", label: "API Base URL", type: "url" },
+      { key: "apiKey", label: "API Key", type: "password" },
+      { key: "exportFolder", label: "Export Folder", type: "text" },
+      { key: "fieldMapping", label: "Field Mapping JSON", type: "textarea" },
+    ],
   },
   {
     id: "power-bi",
@@ -108,6 +205,60 @@ const defaultConnectors: DataHubConnector[] = [
     description: "BI connector for publishing or refreshing dashboard-ready datasets and reading workspace status.",
     extracts: ["datasets", "dashboard snapshots", "refresh status", "workspace reports"],
     requiredInputs: ["Microsoft auth", "workspace id", "dataset permissions"],
+    configFields: [
+      { key: "tenantId", label: "Tenant ID", type: "text", required: true },
+      { key: "clientId", label: "Client ID", type: "text", required: true },
+      { key: "clientSecret", label: "Client Secret", type: "password", required: true },
+      { key: "workspaceId", label: "Workspace ID", type: "text", required: true },
+      { key: "datasetId", label: "Dataset ID", type: "text" },
+    ],
+  },
+  {
+    id: "tableau",
+    name: "Tableau",
+    group: "Business Intelligence",
+    lane: "cloud",
+    status: "READY_FOR_CONFIG",
+    description: "Tableau connector for sites, workbooks, views, extracts, and dashboard snapshots.",
+    extracts: ["sites", "workbooks", "views", "extract refreshes", "dashboard snapshots"],
+    requiredInputs: ["server URL", "site id", "personal access token"],
+    configFields: [
+      { key: "serverUrl", label: "Server URL", type: "url", required: true },
+      { key: "siteId", label: "Site ID", type: "text" },
+      { key: "tokenName", label: "Token Name", type: "text", required: true },
+      { key: "tokenSecret", label: "Token Secret", type: "password", required: true },
+    ],
+  },
+  {
+    id: "looker-studio",
+    name: "Looker Studio / Google Data",
+    group: "Business Intelligence",
+    lane: "cloud",
+    status: "READY_FOR_CONFIG",
+    description: "Google-side BI connector for report metadata, exported datasets, and dashboard-ready tables.",
+    extracts: ["reports metadata", "sheet exports", "dashboard-ready tables"],
+    requiredInputs: ["service account JSON", "project id", "source ids"],
+    configFields: [
+      { key: "projectId", label: "Project ID", type: "text" },
+      { key: "serviceAccountJson", label: "Service Account JSON", type: "textarea" },
+      { key: "sourceIds", label: "Source IDs", type: "textarea" },
+    ],
+  },
+  {
+    id: "metabase",
+    name: "Metabase",
+    group: "Business Intelligence",
+    lane: "hybrid",
+    status: "READY_FOR_CONFIG",
+    description: "Metabase connector for cards, dashboards, questions, and exported query results.",
+    extracts: ["dashboards", "cards", "queries", "exports"],
+    requiredInputs: ["base URL", "username/password or API key"],
+    configFields: [
+      { key: "baseUrl", label: "Base URL", type: "url", required: true },
+      { key: "username", label: "Username", type: "text" },
+      { key: "password", label: "Password", type: "password" },
+      { key: "apiKey", label: "API Key", type: "password" },
+    ],
   },
   {
     id: "excel-dashboard",
@@ -118,6 +269,120 @@ const defaultConnectors: DataHubConnector[] = [
     description: "Local dashboard export path for Excel-ready CSV/XLSX datasets and management packs.",
     extracts: ["CSV exports", "XLSX exports", "charts", "summary tables"],
     requiredInputs: ["output folder", "template workbook later"],
+    configFields: [
+      { key: "outputFolder", label: "Output Folder", type: "text", required: true },
+      { key: "templateWorkbook", label: "Template Workbook Path", type: "text" },
+    ],
+  },
+  {
+    id: "google-drive",
+    name: "Google Drive",
+    group: "Storage",
+    lane: "cloud",
+    status: "READY_FOR_CONFIG",
+    description: "Google Drive connector for shared drives, folders, Docs, Sheets, Slides, and file metadata.",
+    extracts: ["files", "folders", "docs", "sheets", "slides", "sharing metadata"],
+    requiredInputs: ["service account or OAuth credentials", "drive ids", "folder ids"],
+    configFields: [
+      { key: "projectId", label: "Project ID", type: "text" },
+      { key: "serviceAccountJson", label: "Service Account JSON", type: "textarea" },
+      { key: "driveIds", label: "Drive IDs", type: "textarea" },
+      { key: "folderIds", label: "Folder IDs", type: "textarea" },
+    ],
+  },
+  {
+    id: "dropbox-business",
+    name: "Dropbox Business",
+    group: "Storage",
+    lane: "cloud",
+    status: "READY_FOR_CONFIG",
+    description: "Dropbox connector for team folders, files, sharing activity, and metadata.",
+    extracts: ["team folders", "files", "sharing activity", "metadata"],
+    requiredInputs: ["app key", "app secret", "refresh token", "team root"],
+    configFields: [
+      { key: "appKey", label: "App Key", type: "text", required: true },
+      { key: "appSecret", label: "App Secret", type: "password", required: true },
+      { key: "refreshToken", label: "Refresh Token", type: "password", required: true },
+      { key: "teamRoot", label: "Team Root", type: "text" },
+    ],
+  },
+  {
+    id: "telegram",
+    name: "Telegram Bot",
+    group: "Messaging",
+    lane: "cloud",
+    status: "READY_FOR_CONFIG",
+    description: "Telegram connector for workflow triggers, employee messages, approvals, and outgoing notifications.",
+    extracts: ["messages", "commands", "approvals", "notifications"],
+    requiredInputs: ["bot token", "allowed chat ids", "webhook URL or polling"],
+    configFields: [
+      { key: "botToken", label: "Bot Token", type: "password", required: true },
+      { key: "allowedChatIds", label: "Allowed Chat IDs", type: "textarea" },
+      { key: "webhookUrl", label: "Webhook URL", type: "url" },
+    ],
+  },
+  {
+    id: "whatsapp-business",
+    name: "WhatsApp Business",
+    group: "Messaging",
+    lane: "cloud",
+    status: "READY_FOR_CONFIG",
+    description: "WhatsApp Business connector for customer messages, templates, workflow triggers, and notifications.",
+    extracts: ["messages", "contacts", "templates", "notifications"],
+    requiredInputs: ["phone number id", "business account id", "access token", "verify token"],
+    configFields: [
+      { key: "phoneNumberId", label: "Phone Number ID", type: "text", required: true },
+      { key: "businessAccountId", label: "Business Account ID", type: "text", required: true },
+      { key: "accessToken", label: "Access Token", type: "password", required: true },
+      { key: "verifyToken", label: "Webhook Verify Token", type: "password" },
+    ],
+  },
+  {
+    id: "slack",
+    name: "Slack",
+    group: "Messaging",
+    lane: "cloud",
+    status: "READY_FOR_CONFIG",
+    description: "Slack connector for channels, messages, approvals, and workflow notifications.",
+    extracts: ["channels", "messages", "users", "notifications"],
+    requiredInputs: ["bot token", "signing secret", "workspace/team id"],
+    configFields: [
+      { key: "botToken", label: "Bot Token", type: "password", required: true },
+      { key: "signingSecret", label: "Signing Secret", type: "password" },
+      { key: "teamId", label: "Team ID", type: "text" },
+    ],
+  },
+  {
+    id: "xero",
+    name: "Xero Accounting",
+    group: "Accounting",
+    lane: "cloud",
+    status: "READY_FOR_CONFIG",
+    description: "Xero connector for invoices, contacts, accounts, payments, bills, and cashflow records.",
+    extracts: ["invoices", "contacts", "accounts", "payments", "bills", "cashflow"],
+    requiredInputs: ["client id", "client secret", "tenant id", "refresh token"],
+    configFields: [
+      { key: "clientId", label: "Client ID", type: "text", required: true },
+      { key: "clientSecret", label: "Client Secret", type: "password", required: true },
+      { key: "tenantId", label: "Tenant ID", type: "text" },
+      { key: "refreshToken", label: "Refresh Token", type: "password" },
+    ],
+  },
+  {
+    id: "quickbooks",
+    name: "QuickBooks",
+    group: "Accounting",
+    lane: "cloud",
+    status: "READY_FOR_CONFIG",
+    description: "QuickBooks connector for customers, invoices, payments, accounts, vendors, and reports.",
+    extracts: ["customers", "invoices", "payments", "accounts", "vendors", "reports"],
+    requiredInputs: ["realm id", "client id", "client secret", "refresh token"],
+    configFields: [
+      { key: "realmId", label: "Realm ID", type: "text", required: true },
+      { key: "clientId", label: "Client ID", type: "text", required: true },
+      { key: "clientSecret", label: "Client Secret", type: "password", required: true },
+      { key: "refreshToken", label: "Refresh Token", type: "password" },
+    ],
   },
   {
     id: "human-agent-runtime",
@@ -128,12 +393,25 @@ const defaultConnectors: DataHubConnector[] = [
     description: "Installed employee-side runtime that reports approved company device, app, file, and work activity.",
     extracts: ["active app", "Office activity", "file activity", "task output", "activity timeline"],
     requiredInputs: ["employee profile", "device enrollment", "company policy"],
+    configFields: [
+      { key: "enrollmentServerUrl", label: "Enrollment Server URL", type: "url", placeholder: "http://localhost:3002" },
+      { key: "enrollmentPolicy", label: "Enrollment Policy", type: "textarea" },
+      { key: "allowedEventTypes", label: "Allowed Event Types", type: "textarea", placeholder: "file_activity\noffice_activity\napp_activity" },
+    ],
   },
 ];
 
 function dataRoot() {
   return resolve(process.env.BOARDROOM_DATA_DIR || join(process.cwd(), "boardroom-data"));
 }
+
+const organizationTypes = ["HOLDING_COMPANY", "COMPANY", "UNIT", "TEAM"];
+const deviceKinds = new Set(["WINDOWS_PC", "MAC", "IOS", "ANDROID", "LINUX", "OTHER"]);
+const osFamilies = new Set(["WINDOWS", "MACOS", "IOS", "ANDROID", "LINUX", "OTHER"]);
+const connectionModes = new Set(["LOCAL_RUNTIME", "MOBILE_RUNTIME", "MDM", "MICROSOFT_365", "GOOGLE_WORKSPACE", "WEBHOOK", "MANUAL"]);
+const fileSourceTypes = new Set(["LOCAL_FOLDER", "SHARED_FOLDER", "NAS", "SHAREPOINT_SYNC", "ONEDRIVE_SYNC", "DROPBOX_SYNC", "GOOGLE_DRIVE_SYNC", "OTHER"]);
+const fileScanModes = new Set(["MANUAL", "SCHEDULED_LATER", "WATCH_LATER"]);
+const textExtensions = new Set([".txt", ".md", ".csv", ".tsv", ".json", ".xml", ".html", ".css", ".js", ".ts", ".log"]);
 
 function connectorsFile() {
   return join(dataRoot(), "config", "connectors.json");
@@ -148,6 +426,73 @@ async function exists(path: string) {
   }
 }
 
+function normalizeOrganizationPath(value: any) {
+  if (value === undefined || value === null) return "";
+  return String(value)
+    .split("/")
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(" / ");
+}
+
+function organizationTypeForDepth(depth: number) {
+  return organizationTypes[Math.min(depth, organizationTypes.length - 1)] ?? "UNIT";
+}
+
+async function ensureOrganizationUnitPath(pathValue: any) {
+  const path = normalizeOrganizationPath(pathValue);
+  if (!path) return null;
+
+  const parts = path.split(" / ");
+  let parentId: string | null = null;
+  let currentPath = "";
+  let unit: any = null;
+
+  for (let index = 0; index < parts.length; index += 1) {
+    const name = parts[index];
+    currentPath = currentPath ? currentPath + " / " + name : name;
+    unit = await prisma.organizationUnit.upsert({
+      where: { path: currentPath },
+      update: { name, type: organizationTypeForDepth(index), parentId },
+      create: { name, type: organizationTypeForDepth(index), path: currentPath, parentId },
+    });
+    parentId = unit.id;
+  }
+
+  return unit?.id ?? null;
+}
+
+function localDeviceIdentity() {
+  const userInfo = os.userInfo();
+  const hostname = os.hostname() || "local-pc";
+  const windowsUser = process.env.USERNAME || userInfo.username || "local-user";
+  return {
+    hostname,
+    windowsUser,
+    platform: `${os.type()} ${os.release()}`,
+    deviceKind: "WINDOWS_PC",
+    osFamily: "WINDOWS",
+    connectionMode: "LOCAL_RUNTIME",
+    capabilities: ["file_activity", "office_local_later", "app_activity_later"],
+    deviceName: `${hostname} / ${windowsUser}`,
+    displayName: process.env.BOARDROOM_LOCAL_HUMAN_NAME || windowsUser,
+  };
+}
+
+function normalizeChoice(value: any, allowed: Set<string>, fallback: string) {
+  const normalized = String(value || fallback).trim().toUpperCase();
+  return allowed.has(normalized) ? normalized : fallback;
+}
+
+function mobileCapabilities(kind: string) {
+  if (kind === "IOS" || kind === "ANDROID") {
+    return ["mobile_app_activity_later", "file_activity_later", "location_policy_later", "notification_bridge_later"];
+  }
+  if (kind === "MAC") return ["file_activity", "office_local_later", "app_activity_later"];
+  if (kind === "LINUX") return ["file_activity", "app_activity_later"];
+  return ["file_activity", "office_local_later", "app_activity_later"];
+}
+
 async function ensureDataHub() {
   const root = dataRoot();
   await Promise.all(folders.map(folder => mkdir(join(root, folder), { recursive: true })));
@@ -160,7 +505,33 @@ async function ensureDataHub() {
 async function readConnectors() {
   await ensureDataHub();
   const text = await readFile(connectorsFile(), "utf8");
-  return JSON.parse(text) as DataHubConnector[];
+  const existing = JSON.parse(text) as DataHubConnector[];
+  const byId = new Map(existing.map((connector) => [connector.id, connector]));
+  let changed = false;
+  const merged = defaultConnectors.map((template) => {
+    const current = byId.get(template.id);
+    if (!current) {
+      changed = true;
+      return { ...template, config: template.config || {} };
+    }
+    const next = {
+      ...template,
+      ...current,
+      configFields: template.configFields || current.configFields || [],
+      requiredInputs: template.requiredInputs || current.requiredInputs || [],
+      extracts: template.extracts || current.extracts || [],
+      config: current.config || {},
+    };
+    if (!current.configFields || current.configFields.length !== (template.configFields || []).length) changed = true;
+    return next;
+  });
+
+  for (const connector of existing) {
+    if (!defaultConnectors.some((template) => template.id === connector.id)) merged.push({ ...connector, config: connector.config || {} });
+  }
+
+  if (changed || merged.length !== existing.length) await writeConnectors(merged);
+  return merged;
 }
 
 async function writeConnectors(connectors: DataHubConnector[]) {
@@ -188,22 +559,409 @@ async function writeSyncLog(connector: DataHubConnector, action: "test" | "sync"
   const folder = join(root, "audit", "connector-syncs", day);
   await mkdir(folder, { recursive: true });
   const file = join(folder, `${now.toISOString().replace(/[:.]/g, "-")}_${connector.id}_${action}.json`);
+  const missing = (connector.configFields || [])
+    .filter((field) => field.required && !connector.config?.[field.key])
+    .map((field) => field.label);
   const payload = {
     connectorId: connector.id,
     connectorName: connector.name,
     action,
-    status: connector.status === "CONFIGURED" ? "READY_TO_IMPLEMENT_LIVE_HANDLER" : "PENDING_CONNECTION_INPUT",
-    message: connector.status === "CONFIGURED"
-      ? "Connector configuration exists. Live handler is not enabled in this build."
-      : "Connector framework exists. Add connection details before live sync.",
+    status: missing.length ? "MISSING_REQUIRED_FIELDS" : "CONFIG_RECEIVED",
+    missingRequiredFields: missing,
+    message: missing.length
+      ? `Missing required connector fields: ${missing.join(", ")}.`
+      : "Connector configuration has been received and stored. Live connection can execute once credentials and the provider handler are enabled.",
     timestamp: now.toISOString(),
   };
   await writeFile(file, JSON.stringify(payload, null, 2), "utf8");
+  const connectorProfile = await upsertConnectorProfileFromTemplate(connector);
+  await prisma.connectorSyncJob.create({
+    data: {
+      connectorId: connectorProfile.id,
+      status: payload.status,
+      jobType: action === "test" ? "CONFIG_TEST" : "MANUAL_SYNC",
+      startedAt: now,
+      completedAt: new Date(),
+      summary: { ...payload, logFile: file },
+      errorMessage: missing.length ? payload.message : null,
+    },
+  });
   return { ...payload, logFile: file };
 }
 
+async function upsertConnectorProfileFromTemplate(connector: DataHubConnector) {
+  const payload = JSON.parse(JSON.stringify({
+    connectorTemplateId: connector.id,
+    name: connector.name,
+    group: connector.group,
+    lane: connector.lane,
+    extracts: connector.extracts || [],
+    requiredInputs: connector.requiredInputs || [],
+    configFields: connector.configFields || [],
+    config: connector.config || {},
+    notes: connector.notes || "",
+  }));
+  const existing = await prisma.connectorProfile.findFirst({ where: { connectorType: connector.id } });
+  if (existing) {
+    return prisma.connectorProfile.update({
+      where: { id: existing.id },
+      data: {
+        label: connector.name,
+        status: connector.status,
+        config: payload,
+      },
+    });
+  }
+  return prisma.connectorProfile.create({
+    data: {
+      label: connector.name,
+      connectorType: connector.id,
+      status: connector.status,
+      config: payload,
+    },
+  });
+}
+
+function normalizeFileSourcePath(pathValue: any) {
+  const raw = String(pathValue || "").trim();
+  if (!raw) throw new Error("Folder path is required.");
+  return resolve(raw);
+}
+
+function parsePositiveLimit(value: any, fallback: number, max: number) {
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 1) return fallback;
+  return Math.min(parsed, max);
+}
+
+async function scanFolderTree(rootPath: string, maxDepth: number, maxFiles: number) {
+  const startedAt = new Date();
+  const rootStats = await stat(rootPath);
+  if (!rootStats.isDirectory()) throw new Error("Folder path must point to a directory.");
+
+  const items: any[] = [];
+  const errors: { path: string; message: string }[] = [];
+  let visitedFolders = 0;
+  let truncated = false;
+
+  async function walk(folderPath: string, depth: number) {
+    if (items.length >= maxFiles) {
+      truncated = true;
+      return;
+    }
+    visitedFolders += 1;
+    let entries: any[] = [];
+    try {
+      entries = await readdir(folderPath, { withFileTypes: true });
+    } catch (error: any) {
+      errors.push({ path: folderPath, message: error.message || "Unable to read folder." });
+      return;
+    }
+
+    for (const entry of entries) {
+      if (items.length >= maxFiles) {
+        truncated = true;
+        return;
+      }
+      const absolutePath = join(folderPath, entry.name);
+      let entryStats: any;
+      try {
+        entryStats = await stat(absolutePath);
+      } catch (error: any) {
+        errors.push({ path: absolutePath, message: error.message || "Unable to inspect item." });
+        continue;
+      }
+
+      const isDirectory = entryStats.isDirectory();
+      const relativePath = relative(rootPath, absolutePath) || entry.name;
+      items.push({
+        absolutePath,
+        relativePath,
+        name: basename(absolutePath),
+        extension: isDirectory ? "" : extname(absolutePath).toLowerCase(),
+        itemType: isDirectory ? "FOLDER" : "FILE",
+        sizeBytes: isDirectory ? null : BigInt(entryStats.size || 0),
+        modifiedAt: entryStats.mtime || null,
+        createdAtFs: entryStats.birthtime || null,
+        metadata: {
+          depth,
+          source: "FILE_SOURCE_SCAN",
+        },
+      });
+
+      if (isDirectory && depth < maxDepth) await walk(absolutePath, depth + 1);
+    }
+  }
+
+  await walk(rootPath, 0);
+  return {
+    items,
+    summary: {
+      startedAt: startedAt.toISOString(),
+      finishedAt: new Date().toISOString(),
+      rootPath,
+      maxDepth,
+      maxFiles,
+      discovered: items.length,
+      foldersVisited: visitedFolders,
+      errors,
+      truncated,
+    },
+  };
+}
+
+function matchMappingRule(rule: any, text: string) {
+  const pattern = String(rule.pattern || "");
+  const haystack = text.toLowerCase();
+  const needle = pattern.toLowerCase();
+  if (!pattern) return false;
+  if (rule.matchType === "STARTS_WITH") return haystack.startsWith(needle);
+  if (rule.matchType === "ENDS_WITH") return haystack.endsWith(needle);
+  if (rule.matchType === "EQUALS") return haystack === needle;
+  if (rule.matchType === "REGEX") {
+    try {
+      return new RegExp(pattern, "i").test(text);
+    } catch {
+      return false;
+    }
+  }
+  return haystack.includes(needle);
+}
+
+async function mappingForPath(pathText: string) {
+  const rules = await prisma.mappingRule.findMany({ where: { isActive: true }, orderBy: [{ priority: "asc" }, { createdAt: "asc" }] });
+  return rules.find((rule) => matchMappingRule(rule, pathText)) || null;
+}
+
+function inferRecordType(extension: string, itemType: string) {
+  if (itemType === "FOLDER") return "FOLDER";
+  if ([".doc", ".docx", ".rtf"].includes(extension)) return "DOCUMENT";
+  if ([".xls", ".xlsx", ".csv", ".tsv"].includes(extension)) return "SPREADSHEET";
+  if ([".ppt", ".pptx"].includes(extension)) return "PRESENTATION";
+  if (extension === ".pdf") return "PDF";
+  if ([".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"].includes(extension)) return "IMAGE";
+  if ([".mp4", ".mov", ".avi", ".mkv"].includes(extension)) return "VIDEO";
+  if ([".mp3", ".wav", ".m4a", ".flac"].includes(extension)) return "AUDIO";
+  return "FILE";
+}
+
+async function readTextPreview(filePath: string, extension: string) {
+  if (!textExtensions.has(extension)) return null;
+  try {
+    const text = await readFile(filePath, "utf8");
+    return text.slice(0, 20_000);
+  } catch {
+    return null;
+  }
+}
+
+function dayKey(date = new Date()) {
+  return date.toISOString().slice(0, 10);
+}
+
+async function writeReadableTrail(input: { trailType: string; title: string; summary?: string; projectKey?: string | null; humanAgentId?: string | null; agentId?: string | null; sessionId?: string | null; payload?: any }) {
+  return prisma.auditTrailEntry.create({
+    data: {
+      dayKey: dayKey(),
+      trailType: input.trailType,
+      title: input.title,
+      summary: input.summary || "",
+      projectKey: input.projectKey || null,
+      humanAgentId: input.humanAgentId || null,
+      agentId: input.agentId || null,
+      sessionId: input.sessionId || null,
+      payload: input.payload || null,
+    },
+  });
+}
+
+async function performFileSourceScan(fileSourceId: string, options: any = {}) {
+  const source = await prisma.fileSource.findUnique({ where: { id: fileSourceId } });
+  if (!source) throw new Error("File source not found.");
+
+  const maxDepth = parsePositiveLimit(options.maxDepth, source.maxDepth, 20);
+  const maxFiles = parsePositiveLimit(options.maxFiles, source.maxFiles, 100000);
+  const scan = await scanFolderTree(source.rootPath, maxDepth, maxFiles);
+
+  for (const item of scan.items) {
+    await prisma.fileInventoryItem.upsert({
+      where: { fileSourceId_absolutePath: { fileSourceId: source.id, absolutePath: item.absolutePath } },
+      update: {
+        relativePath: item.relativePath,
+        name: item.name,
+        extension: item.extension,
+        itemType: item.itemType,
+        sizeBytes: item.sizeBytes,
+        modifiedAt: item.modifiedAt,
+        createdAtFs: item.createdAtFs,
+        metadata: item.metadata,
+        lastSeenAt: new Date(),
+      },
+      create: {
+        fileSourceId: source.id,
+        absolutePath: item.absolutePath,
+        relativePath: item.relativePath,
+        name: item.name,
+        extension: item.extension,
+        itemType: item.itemType,
+        sizeBytes: item.sizeBytes,
+        modifiedAt: item.modifiedAt,
+        createdAtFs: item.createdAtFs,
+        metadata: item.metadata,
+      },
+    });
+  }
+
+  const updated = await prisma.fileSource.update({
+    where: { id: source.id },
+    data: {
+      lastScanAt: new Date(),
+      lastScanSummary: scan.summary,
+      status: scan.summary.errors.length ? "NEEDS_REVIEW" : "READY",
+    },
+    include: { organizationUnit: true, humanAgent: true, _count: { select: { inventoryItems: true } } },
+  });
+
+  const root = await ensureDataHub();
+  const auditFolder = join(root, "audit", "connector-syncs", dayKey());
+  await mkdir(auditFolder, { recursive: true });
+  await writeFile(
+    join(auditFolder, `${new Date().toISOString().replace(/[:.]/g, "-")}_file-source_${source.id}_scan.json`),
+    JSON.stringify({ fileSourceId: source.id, label: source.label, summary: scan.summary }, null, 2),
+    "utf8",
+  );
+
+  return { fileSource: updated, summary: scan.summary };
+}
+
+async function performFileSourceExtract(fileSourceId: string) {
+  const job = await prisma.extractionJob.create({
+    data: { sourceType: "FILE_SOURCE", sourceId: fileSourceId, fileSourceId, status: "RUNNING", startedAt: new Date() },
+  });
+
+  try {
+    const source = await prisma.fileSource.findUnique({ where: { id: fileSourceId }, include: { inventoryItems: true } });
+    if (!source) throw new Error("File source not found.");
+
+    let count = 0;
+    for (const item of source.inventoryItems) {
+      const mapping = await mappingForPath(item.absolutePath);
+      const recordType = mapping?.recordType || inferRecordType(item.extension, item.itemType);
+      const contentText = item.itemType === "FILE" ? await readTextPreview(item.absolutePath, item.extension) : null;
+      const summaryParts = [
+        item.itemType,
+        item.extension || "no extension",
+        item.sizeBytes !== null && item.sizeBytes !== undefined ? `${item.sizeBytes.toString()} bytes` : "",
+      ].filter(Boolean);
+
+      await prisma.cleanRecord.upsert({
+        where: { sourceType_sourceId: { sourceType: "FILE_INVENTORY_ITEM", sourceId: item.id } },
+        update: {
+          recordType,
+          title: item.name,
+          summary: summaryParts.join(" / "),
+          contentText,
+          structuredData: {
+            absolutePath: item.absolutePath,
+            relativePath: item.relativePath,
+            extension: item.extension,
+            itemType: item.itemType,
+            modifiedAt: item.modifiedAt ? item.modifiedAt.toISOString() : null,
+            fileSourceId: source.id,
+            fileSourceLabel: source.label,
+          },
+          sourcePath: item.absolutePath,
+          organizationUnitId: mapping?.organizationUnitId || source.organizationUnitId || null,
+          humanAgentId: mapping?.humanAgentId || source.humanAgentId || null,
+          projectKey: mapping?.projectKey || source.projectKey || null,
+          fileInventoryItemId: item.id,
+          confidence: mapping ? 0.9 : 0.6,
+          status: "ACTIVE",
+        },
+        create: {
+          recordType,
+          title: item.name,
+          summary: summaryParts.join(" / "),
+          contentText,
+          structuredData: {
+            absolutePath: item.absolutePath,
+            relativePath: item.relativePath,
+            extension: item.extension,
+            itemType: item.itemType,
+            modifiedAt: item.modifiedAt ? item.modifiedAt.toISOString() : null,
+            fileSourceId: source.id,
+            fileSourceLabel: source.label,
+          },
+          sourceType: "FILE_INVENTORY_ITEM",
+          sourceId: item.id,
+          sourcePath: item.absolutePath,
+          organizationUnitId: mapping?.organizationUnitId || source.organizationUnitId || null,
+          humanAgentId: mapping?.humanAgentId || source.humanAgentId || null,
+          projectKey: mapping?.projectKey || source.projectKey || null,
+          fileInventoryItemId: item.id,
+          confidence: mapping ? 0.9 : 0.6,
+        },
+      });
+      count += 1;
+    }
+
+    const summary = { extracted: count, fileSourceId: source.id, fileSourceLabel: source.label };
+    const updatedJob = await prisma.extractionJob.update({ where: { id: job.id }, data: { status: "COMPLETED", completedAt: new Date(), recordCount: count, summary } });
+    await writeReadableTrail({ trailType: "EXTRACTION", title: `Extracted ${count} clean records`, summary: `File source: ${source.label}`, projectKey: source.projectKey, humanAgentId: source.humanAgentId, payload: summary });
+    return { job: updatedJob, summary };
+  } catch (error: any) {
+    await prisma.extractionJob.update({ where: { id: job.id }, data: { status: "FAILED", completedAt: new Date(), errorMessage: error.message || "Extraction failed." } }).catch(() => null);
+    throw error;
+  }
+}
+
+export async function runDueDataHubSchedules() {
+  const now = new Date();
+  const schedules = await prisma.syncSchedule.findMany({
+    where: { isEnabled: true, nextRunAt: { lte: now } },
+    take: 10,
+    orderBy: { nextRunAt: "asc" },
+  });
+
+  for (const schedule of schedules) {
+    try {
+      if (schedule.targetType === "FILE_SOURCE" && schedule.action === "SCAN") {
+        await performFileSourceScan(schedule.targetId);
+      } else if (schedule.targetType === "FILE_SOURCE" && schedule.action === "EXTRACT") {
+        await performFileSourceExtract(schedule.targetId);
+      }
+      await prisma.syncSchedule.update({
+        where: { id: schedule.id },
+        data: {
+          lastRunAt: now,
+          lastStatus: "COMPLETED",
+          nextRunAt: new Date(Date.now() + schedule.intervalMinutes * 60_000),
+        },
+      });
+    } catch (error: any) {
+      await prisma.syncSchedule.update({
+        where: { id: schedule.id },
+        data: {
+          lastRunAt: now,
+          lastStatus: `FAILED: ${error.message || "unknown error"}`.slice(0, 500),
+          nextRunAt: new Date(Date.now() + schedule.intervalMinutes * 60_000),
+        },
+      }).catch(() => null);
+    }
+  }
+}
+
 dataHubRouter.get("/overview", async (_req, res) => {
-  const [folders, connectors] = await Promise.all([folderSnapshot(), readConnectors()]);
+  const [folders, connectors, humanAgentCount, humanDeviceCount, fileSourceCount, cleanRecordCount, openTaskCount, artifactCount] = await Promise.all([
+    folderSnapshot(),
+    readConnectors(),
+    prisma.humanAgent.count(),
+    prisma.humanDevice.count(),
+    prisma.fileSource.count(),
+    prisma.cleanRecord.count(),
+    prisma.humanTask.count({ where: { status: { in: ["OPEN", "IN_PROGRESS"] } } }),
+    prisma.businessArtifact.count(),
+  ]);
   res.json({
     folders,
     connectorSummary: {
@@ -219,6 +977,18 @@ dataHubRouter.get("/overview", async (_req, res) => {
       finalDeliverables: "permanent",
       tempExtractionFiles: "7 days",
       failedImportQuarantine: "14 days",
+    },
+    humanAgents: {
+      total: humanAgentCount,
+      devices: humanDeviceCount,
+    },
+    fileSources: {
+      total: fileSourceCount,
+    },
+    cleanRecords: {
+      total: cleanRecordCount,
+      openTasks: openTaskCount,
+      artifacts: artifactCount,
     },
   });
 });
@@ -243,10 +1013,14 @@ dataHubRouter.patch("/connectors/:id", async (req, res) => {
       ? incoming.status
       : connectors[index].status,
     notes: typeof incoming.notes === "string" ? incoming.notes : connectors[index].notes,
+    config: incoming.config && typeof incoming.config === "object" && !Array.isArray(incoming.config)
+      ? incoming.config
+      : connectors[index].config || {},
     updatedAt: new Date().toISOString(),
   };
   await writeConnectors(connectors);
-  res.json({ connector: connectors[index] });
+  const connectorProfile = await upsertConnectorProfileFromTemplate(connectors[index]);
+  res.json({ connector: connectors[index], connectorProfile });
 });
 
 dataHubRouter.post("/connectors/:id/test", async (req, res) => {
@@ -259,4 +1033,834 @@ dataHubRouter.post("/connectors/:id/sync", async (req, res) => {
   const connector = (await readConnectors()).find(item => item.id === req.params.id);
   if (!connector) return res.status(404).json({ error: "Connector not found." });
   res.json(await writeSyncLog(connector, "sync"));
+});
+
+dataHubRouter.get("/human-agents", async (_req, res) => {
+  const humans = await prisma.humanAgent.findMany({
+    include: { organizationUnit: true, devices: { orderBy: { updatedAt: "desc" } } },
+    orderBy: { updatedAt: "desc" },
+  });
+  res.json({ humanAgents: humans });
+});
+
+dataHubRouter.post("/human-agents", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const displayName = String(body.displayName || "").trim();
+    if (!displayName) return res.status(400).json({ error: "Human agent name is required." });
+    const organizationUnitId = await ensureOrganizationUnitPath(body.organizationPath);
+    const humanAgent = await prisma.humanAgent.create({
+      data: {
+        displayName,
+        email: body.email ? String(body.email).trim() : null,
+        phone: body.phone ? String(body.phone).trim() : null,
+        roleTitle: body.roleTitle ? String(body.roleTitle).trim() : null,
+        organizationUnitId,
+      },
+      include: { organizationUnit: true, devices: true },
+    });
+    res.status(201).json({ humanAgent });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to create human agent." });
+  }
+});
+
+dataHubRouter.post("/human-agents/local-device", async (req, res) => {
+  try {
+    const identity = localDeviceIdentity();
+    const body = req.body ?? {};
+    const existingDevice = await prisma.humanDevice.findUnique({
+      where: { hostname_windowsUser: { hostname: identity.hostname, windowsUser: identity.windowsUser } },
+      include: { humanAgent: { include: { organizationUnit: true } } },
+    });
+
+    if (existingDevice) {
+      const device = await prisma.humanDevice.update({
+        where: { id: existingDevice.id },
+        data: {
+          lastSeenAt: new Date(),
+          status: "ENROLLED",
+          deviceKind: identity.deviceKind,
+          osFamily: identity.osFamily,
+          connectionMode: identity.connectionMode,
+          capabilities: identity.capabilities,
+        },
+        include: { humanAgent: { include: { organizationUnit: true } } },
+      });
+      return res.json({ humanAgent: device.humanAgent, device, created: false });
+    }
+
+    const organizationUnitId = await ensureOrganizationUnitPath(body.organizationPath);
+    const humanAgent = await prisma.humanAgent.create({
+      data: {
+        displayName: String(body.displayName || identity.displayName).trim(),
+        email: body.email ? String(body.email).trim() : null,
+        roleTitle: body.roleTitle ? String(body.roleTitle).trim() : "Local Operator",
+        organizationUnitId,
+      },
+    });
+
+    const device = await prisma.humanDevice.create({
+      data: {
+        humanAgentId: humanAgent.id,
+        deviceName: String(body.deviceName || identity.deviceName).trim(),
+        deviceKind: identity.deviceKind,
+        hostname: identity.hostname,
+        platform: identity.platform,
+        osFamily: identity.osFamily,
+        connectionMode: identity.connectionMode,
+        capabilities: identity.capabilities,
+        windowsUser: identity.windowsUser,
+        lastSeenAt: new Date(),
+      },
+    });
+
+    await prisma.humanActivityEvent.create({
+      data: {
+        humanAgentId: humanAgent.id,
+        deviceId: device.id,
+        source: "LOCAL_DEVICE_BOOTSTRAP",
+        eventType: "DEVICE_ENROLLED",
+        summary: `Registered local device ${device.deviceName}`,
+        payload: { hostname: device.hostname, platform: device.platform, windowsUser: device.windowsUser },
+      },
+    });
+
+    res.status(201).json({ humanAgent, device, created: true });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to register local device." });
+  }
+});
+
+dataHubRouter.post("/human-agents/:id/devices", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const humanAgent = await prisma.humanAgent.findUnique({ where: { id: req.params.id } });
+    if (!humanAgent) return res.status(404).json({ error: "Human agent not found." });
+
+    const deviceKind = normalizeChoice(body.deviceKind, deviceKinds, "OTHER");
+    const osFamily = normalizeChoice(body.osFamily, osFamilies, deviceKind === "IOS" ? "IOS" : deviceKind === "ANDROID" ? "ANDROID" : "OTHER");
+    const connectionMode = normalizeChoice(body.connectionMode, connectionModes, deviceKind === "IOS" || deviceKind === "ANDROID" ? "MOBILE_RUNTIME" : "MANUAL");
+    const deviceName = String(body.deviceName || `${humanAgent.displayName} ${deviceKind} device`).trim();
+    const hostname = String(body.hostname || `${deviceKind.toLowerCase()}-${Date.now()}`).trim();
+    const platform = String(body.platform || osFamily).trim();
+
+    const device = await prisma.humanDevice.create({
+      data: {
+        humanAgentId: humanAgent.id,
+        deviceName,
+        deviceKind,
+        hostname,
+        platform,
+        osFamily,
+        connectionMode,
+        capabilities: Array.isArray(body.capabilities) && body.capabilities.length ? body.capabilities.map(String) : mobileCapabilities(deviceKind),
+        windowsUser: body.windowsUser ? String(body.windowsUser).trim() : null,
+        lastSeenAt: null,
+      },
+    });
+
+    await prisma.humanActivityEvent.create({
+      data: {
+        humanAgentId: humanAgent.id,
+        deviceId: device.id,
+        source: "DEVICE_MANUAL_ENROLLMENT",
+        eventType: "DEVICE_CREATED",
+        summary: `Added ${deviceKind} device ${deviceName}`,
+        payload: { deviceKind, osFamily, connectionMode, platform },
+      },
+    });
+
+    res.status(201).json({ device });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to add human device." });
+  }
+});
+
+dataHubRouter.get("/file-sources", async (_req, res) => {
+  const sources = await prisma.fileSource.findMany({
+    include: {
+      organizationUnit: true,
+      humanAgent: true,
+      _count: { select: { inventoryItems: true } },
+    },
+    orderBy: { updatedAt: "desc" },
+  });
+  res.json({ fileSources: sources });
+});
+
+dataHubRouter.post("/file-sources", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const label = String(body.label || "").trim();
+    if (!label) return res.status(400).json({ error: "File source label is required." });
+    const rootPath = normalizeFileSourcePath(body.rootPath);
+    if (!(await exists(rootPath))) return res.status(400).json({ error: "Folder path does not exist or is not accessible." });
+    const folderStats = await stat(rootPath);
+    if (!folderStats.isDirectory()) return res.status(400).json({ error: "Folder path must point to a directory." });
+
+    const organizationUnitId = await ensureOrganizationUnitPath(body.organizationPath);
+    const humanAgentId = body.humanAgentId ? String(body.humanAgentId) : null;
+    if (humanAgentId) {
+      const humanAgent = await prisma.humanAgent.findUnique({ where: { id: humanAgentId } });
+      if (!humanAgent) return res.status(400).json({ error: "Selected human agent does not exist." });
+    }
+
+    const sourceType = normalizeChoice(body.sourceType, fileSourceTypes, "SHARED_FOLDER");
+    const scanMode = normalizeChoice(body.scanMode, fileScanModes, "MANUAL");
+    const source = await prisma.fileSource.create({
+      data: {
+        label,
+        rootPath,
+        sourceType,
+        organizationUnitId,
+        humanAgentId,
+        projectKey: body.projectKey ? String(body.projectKey).trim() : null,
+        scanMode,
+        maxDepth: parsePositiveLimit(body.maxDepth, 4, 20),
+        maxFiles: parsePositiveLimit(body.maxFiles, 2000, 100000),
+      },
+      include: { organizationUnit: true, humanAgent: true, _count: { select: { inventoryItems: true } } },
+    });
+
+    res.status(201).json({ fileSource: source });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to create file source." });
+  }
+});
+
+dataHubRouter.post("/file-sources/:id/scan", async (req, res) => {
+  try {
+    const source = await prisma.fileSource.findUnique({ where: { id: req.params.id } });
+    if (!source) return res.status(404).json({ error: "File source not found." });
+
+    const maxDepth = parsePositiveLimit(req.body?.maxDepth, source.maxDepth, 20);
+    const maxFiles = parsePositiveLimit(req.body?.maxFiles, source.maxFiles, 100000);
+    const scan = await scanFolderTree(source.rootPath, maxDepth, maxFiles);
+
+    for (const item of scan.items) {
+      await prisma.fileInventoryItem.upsert({
+        where: { fileSourceId_absolutePath: { fileSourceId: source.id, absolutePath: item.absolutePath } },
+        update: {
+          relativePath: item.relativePath,
+          name: item.name,
+          extension: item.extension,
+          itemType: item.itemType,
+          sizeBytes: item.sizeBytes,
+          modifiedAt: item.modifiedAt,
+          createdAtFs: item.createdAtFs,
+          metadata: item.metadata,
+          lastSeenAt: new Date(),
+        },
+        create: {
+          fileSourceId: source.id,
+          absolutePath: item.absolutePath,
+          relativePath: item.relativePath,
+          name: item.name,
+          extension: item.extension,
+          itemType: item.itemType,
+          sizeBytes: item.sizeBytes,
+          modifiedAt: item.modifiedAt,
+          createdAtFs: item.createdAtFs,
+          metadata: item.metadata,
+        },
+      });
+    }
+
+    const updated = await prisma.fileSource.update({
+      where: { id: source.id },
+      data: {
+        lastScanAt: new Date(),
+        lastScanSummary: scan.summary,
+        status: scan.summary.errors.length ? "NEEDS_REVIEW" : "READY",
+      },
+      include: { organizationUnit: true, humanAgent: true, _count: { select: { inventoryItems: true } } },
+    });
+
+    const root = await ensureDataHub();
+    const day = new Date().toISOString().slice(0, 10);
+    const auditFolder = join(root, "audit", "connector-syncs", day);
+    await mkdir(auditFolder, { recursive: true });
+    await writeFile(
+      join(auditFolder, `${new Date().toISOString().replace(/[:.]/g, "-")}_file-source_${source.id}_scan.json`),
+      JSON.stringify({ fileSourceId: source.id, label: source.label, summary: scan.summary }, null, 2),
+      "utf8",
+    );
+
+    res.json({ fileSource: updated, summary: scan.summary });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to scan file source." });
+  }
+});
+
+dataHubRouter.post("/file-sources/:id/extract", async (req, res) => {
+  const job = await prisma.extractionJob.create({
+    data: { sourceType: "FILE_SOURCE", sourceId: req.params.id, fileSourceId: req.params.id, status: "RUNNING", startedAt: new Date() },
+  });
+  try {
+    const source = await prisma.fileSource.findUnique({ where: { id: req.params.id }, include: { inventoryItems: true } });
+    if (!source) return res.status(404).json({ error: "File source not found." });
+
+    let count = 0;
+    for (const item of source.inventoryItems) {
+      const mapping = await mappingForPath(item.absolutePath);
+      const recordType = mapping?.recordType || inferRecordType(item.extension, item.itemType);
+      const contentText = item.itemType === "FILE" ? await readTextPreview(item.absolutePath, item.extension) : null;
+      const summaryParts = [
+        item.itemType,
+        item.extension || "no extension",
+        item.sizeBytes !== null && item.sizeBytes !== undefined ? `${item.sizeBytes.toString()} bytes` : "",
+      ].filter(Boolean);
+
+      await prisma.cleanRecord.upsert({
+        where: { sourceType_sourceId: { sourceType: "FILE_INVENTORY_ITEM", sourceId: item.id } },
+        update: {
+          recordType,
+          title: item.name,
+          summary: summaryParts.join(" / "),
+          contentText,
+          structuredData: {
+            absolutePath: item.absolutePath,
+            relativePath: item.relativePath,
+            extension: item.extension,
+            itemType: item.itemType,
+            modifiedAt: item.modifiedAt ? item.modifiedAt.toISOString() : null,
+            fileSourceId: source.id,
+            fileSourceLabel: source.label,
+          },
+          sourcePath: item.absolutePath,
+          organizationUnitId: mapping?.organizationUnitId || source.organizationUnitId || null,
+          humanAgentId: mapping?.humanAgentId || source.humanAgentId || null,
+          projectKey: mapping?.projectKey || source.projectKey || null,
+          fileInventoryItemId: item.id,
+          confidence: mapping ? 0.9 : 0.6,
+          status: "ACTIVE",
+        },
+        create: {
+          recordType,
+          title: item.name,
+          summary: summaryParts.join(" / "),
+          contentText,
+          structuredData: {
+            absolutePath: item.absolutePath,
+            relativePath: item.relativePath,
+            extension: item.extension,
+            itemType: item.itemType,
+            modifiedAt: item.modifiedAt ? item.modifiedAt.toISOString() : null,
+            fileSourceId: source.id,
+            fileSourceLabel: source.label,
+          },
+          sourceType: "FILE_INVENTORY_ITEM",
+          sourceId: item.id,
+          sourcePath: item.absolutePath,
+          organizationUnitId: mapping?.organizationUnitId || source.organizationUnitId || null,
+          humanAgentId: mapping?.humanAgentId || source.humanAgentId || null,
+          projectKey: mapping?.projectKey || source.projectKey || null,
+          fileInventoryItemId: item.id,
+          confidence: mapping ? 0.9 : 0.6,
+        },
+      });
+      count += 1;
+    }
+
+    const summary = { extracted: count, fileSourceId: source.id, fileSourceLabel: source.label };
+    await prisma.extractionJob.update({ where: { id: job.id }, data: { status: "COMPLETED", completedAt: new Date(), recordCount: count, summary } });
+    await writeReadableTrail({ trailType: "EXTRACTION", title: `Extracted ${count} clean records`, summary: `File source: ${source.label}`, projectKey: source.projectKey, humanAgentId: source.humanAgentId, payload: summary });
+    res.json({ ok: true, jobId: job.id, summary });
+  } catch (error: any) {
+    await prisma.extractionJob.update({ where: { id: job.id }, data: { status: "FAILED", completedAt: new Date(), errorMessage: error.message || "Extraction failed." } }).catch(() => null);
+    res.status(400).json({ error: error.message ?? "Unable to extract file source." });
+  }
+});
+
+dataHubRouter.get("/clean-records", async (req, res) => {
+  const limit = parsePositiveLimit(req.query.limit, 100, 1000);
+  const records = await prisma.cleanRecord.findMany({
+    take: limit,
+    include: { organizationUnit: true, humanAgent: true, fileInventoryItem: true },
+    orderBy: { updatedAt: "desc" },
+  });
+  res.json({ cleanRecords: records });
+});
+
+dataHubRouter.get("/mapping-rules", async (_req, res) => {
+  const rules = await prisma.mappingRule.findMany({ include: { organizationUnit: true, humanAgent: true }, orderBy: [{ priority: "asc" }, { createdAt: "desc" }] });
+  res.json({ mappingRules: rules });
+});
+
+dataHubRouter.post("/mapping-rules", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const label = String(body.label || "").trim();
+    const pattern = String(body.pattern || "").trim();
+    if (!label || !pattern) return res.status(400).json({ error: "Mapping rule label and pattern are required." });
+    const organizationUnitId = await ensureOrganizationUnitPath(body.organizationPath);
+    const rule = await prisma.mappingRule.create({
+      data: {
+        label,
+        sourceType: String(body.sourceType || "FILE_PATH"),
+        matchType: String(body.matchType || "CONTAINS").toUpperCase(),
+        pattern,
+        recordType: body.recordType ? String(body.recordType).trim() : null,
+        organizationUnitId,
+        humanAgentId: body.humanAgentId ? String(body.humanAgentId) : null,
+        projectKey: body.projectKey ? String(body.projectKey).trim() : null,
+        priority: parsePositiveLimit(body.priority, 100, 100000),
+        isActive: body.isActive === undefined ? true : Boolean(body.isActive),
+      },
+      include: { organizationUnit: true, humanAgent: true },
+    });
+    res.status(201).json({ mappingRule: rule });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to create mapping rule." });
+  }
+});
+
+dataHubRouter.get("/human-tasks", async (_req, res) => {
+  const tasks = await prisma.humanTask.findMany({ include: { assigneeHumanAgent: true, sourceRecord: true }, orderBy: { updatedAt: "desc" } });
+  res.json({ humanTasks: tasks });
+});
+
+dataHubRouter.post("/human-tasks", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const title = String(body.title || "").trim();
+    if (!title) return res.status(400).json({ error: "Task title is required." });
+    const task = await prisma.humanTask.create({
+      data: {
+        title,
+        description: body.description ? String(body.description) : "",
+        status: body.status ? String(body.status) : "OPEN",
+        assigneeHumanAgentId: body.assigneeHumanAgentId ? String(body.assigneeHumanAgentId) : null,
+        workflowId: body.workflowId ? String(body.workflowId) : null,
+        sessionId: body.sessionId ? String(body.sessionId) : null,
+        sourceRecordId: body.sourceRecordId ? String(body.sourceRecordId) : null,
+        dueAt: body.dueAt ? new Date(body.dueAt) : null,
+      },
+      include: { assigneeHumanAgent: true, sourceRecord: true },
+    });
+    await writeReadableTrail({ trailType: "HUMAN_TASK", title: `Task created: ${task.title}`, summary: task.description, humanAgentId: task.assigneeHumanAgentId, sessionId: task.sessionId, payload: { taskId: task.id } });
+    res.status(201).json({ humanTask: task });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to create human task." });
+  }
+});
+
+dataHubRouter.patch("/human-tasks/:id", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const status = body.status ? String(body.status) : undefined;
+    const task = await prisma.humanTask.update({
+      where: { id: req.params.id },
+      data: {
+        ...(status ? { status, completedAt: status === "DONE" || status === "CLOSED" ? new Date() : undefined } : {}),
+        ...(body.description !== undefined ? { description: String(body.description) } : {}),
+        ...(body.assigneeHumanAgentId !== undefined ? { assigneeHumanAgentId: body.assigneeHumanAgentId || null } : {}),
+      },
+      include: { assigneeHumanAgent: true, sourceRecord: true },
+    });
+    res.json({ humanTask: task });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to update human task." });
+  }
+});
+
+dataHubRouter.get("/audit-trails", async (req, res) => {
+  const limit = parsePositiveLimit(req.query.limit, 100, 1000);
+  const entries = await prisma.auditTrailEntry.findMany({ take: limit, include: { humanAgent: true }, orderBy: { createdAt: "desc" } });
+  res.json({ auditTrails: entries });
+});
+
+dataHubRouter.post("/artifacts", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const title = String(body.title || "").trim();
+    if (!title) return res.status(400).json({ error: "Artifact title is required." });
+    const artifact = await prisma.businessArtifact.create({
+      data: {
+        title,
+        artifactType: body.artifactType ? String(body.artifactType) : "FILE",
+        filePath: body.filePath ? String(body.filePath) : null,
+        mimeType: body.mimeType ? String(body.mimeType) : null,
+        projectKey: body.projectKey ? String(body.projectKey) : null,
+        sourceRecordId: body.sourceRecordId ? String(body.sourceRecordId) : null,
+        sessionId: body.sessionId ? String(body.sessionId) : null,
+        metadata: body.metadata || null,
+      },
+    });
+    res.status(201).json({ artifact });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to register artifact." });
+  }
+});
+
+dataHubRouter.get("/access-rules", async (_req, res) => {
+  const rules = await prisma.accessRule.findMany({ orderBy: { updatedAt: "desc" } });
+  res.json({ accessRules: rules });
+});
+
+dataHubRouter.post("/access-rules", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const rule = await prisma.accessRule.create({
+      data: {
+        subjectType: String(body.subjectType || "ADMIN"),
+        subjectId: body.subjectId ? String(body.subjectId) : null,
+        resourceType: String(body.resourceType || "ALL"),
+        resourceId: body.resourceId ? String(body.resourceId) : null,
+        role: String(body.role || "OWNER"),
+        effect: body.effect === "DENY" ? "DENY" : "ALLOW",
+      },
+    });
+    res.status(201).json({ accessRule: rule });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to create access rule." });
+  }
+});
+
+dataHubRouter.get("/workflow-stages", async (req, res) => {
+  const where = req.query.workflowId ? { workflowId: String(req.query.workflowId) } : {};
+  const stages = await prisma.workflowStage.findMany({
+    where,
+    include: { policies: { include: { permissionRules: true } }, fileBindings: true },
+    orderBy: [{ position: "asc" }, { updatedAt: "desc" }],
+  });
+  res.json({ workflowStages: stages });
+});
+
+dataHubRouter.post("/workflow-stages", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const workflowId = String(body.workflowId || "").trim();
+    const name = String(body.name || "").trim();
+    if (!workflowId) return res.status(400).json({ error: "workflowId is required." });
+    if (!name) return res.status(400).json({ error: "Stage name is required." });
+    const stageKey = String(body.stageKey || name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "stage").trim();
+    const stage = await prisma.workflowStage.upsert({
+      where: { workflowId_stageKey: { workflowId, stageKey } },
+      update: {
+        name,
+        description: body.description ? String(body.description) : "",
+        position: Number.isInteger(Number(body.position)) ? Number(body.position) : 0,
+        isStart: Boolean(body.isStart),
+        isFinal: Boolean(body.isFinal),
+      },
+      create: {
+        workflowId,
+        name,
+        stageKey,
+        description: body.description ? String(body.description) : "",
+        position: Number.isInteger(Number(body.position)) ? Number(body.position) : 0,
+        isStart: Boolean(body.isStart),
+        isFinal: Boolean(body.isFinal),
+      },
+    });
+    await writeReadableTrail({ trailType: "WORKFLOW_STAGE", title: `Workflow stage saved: ${stage.name}`, payload: { stageId: stage.id, workflowId } });
+    res.status(201).json({ workflowStage: stage });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to save workflow stage." });
+  }
+});
+
+dataHubRouter.get("/workflow-stage-policies", async (req, res) => {
+  const where = req.query.workflowStageId ? { workflowStageId: String(req.query.workflowStageId) } : {};
+  const policies = await prisma.workflowStagePolicy.findMany({
+    where,
+    include: { workflowStage: true, permissionRules: true },
+    orderBy: { updatedAt: "desc" },
+  });
+  res.json({ workflowStagePolicies: policies });
+});
+
+dataHubRouter.post("/workflow-stage-policies", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const workflowStageId = String(body.workflowStageId || "").trim();
+    const name = String(body.name || "").trim();
+    if (!workflowStageId) return res.status(400).json({ error: "workflowStageId is required." });
+    if (!name) return res.status(400).json({ error: "Policy name is required." });
+    const policy = await prisma.workflowStagePolicy.create({
+      data: {
+        workflowStageId,
+        name,
+        policyType: String(body.policyType || "ACCESS"),
+        appliesTo: String(body.appliesTo || "FILES"),
+        onEvent: String(body.onEvent || "ENTER_STAGE"),
+        isActive: body.isActive === undefined ? true : Boolean(body.isActive),
+        metadata: body.metadata || null,
+      },
+    });
+    await writeReadableTrail({ trailType: "WORKFLOW_STAGE_POLICY", title: `Stage policy created: ${policy.name}`, payload: { policyId: policy.id, workflowStageId } });
+    res.status(201).json({ workflowStagePolicy: policy });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to create workflow stage policy." });
+  }
+});
+
+dataHubRouter.post("/workflow-stage-permission-rules", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const policyId = String(body.policyId || "").trim();
+    if (!policyId) return res.status(400).json({ error: "policyId is required." });
+    const rule = await prisma.workflowStagePermissionRule.create({
+      data: {
+        policyId,
+        subjectType: String(body.subjectType || "ROLE"),
+        subjectId: body.subjectId ? String(body.subjectId) : null,
+        subjectRole: body.subjectRole ? String(body.subjectRole) : null,
+        resourceType: String(body.resourceType || "BOUND_FILE"),
+        resourceId: body.resourceId ? String(body.resourceId) : null,
+        action: String(body.action || "VIEW"),
+        effect: body.effect === "DENY" ? "DENY" : "ALLOW",
+        priority: Number.isInteger(Number(body.priority)) ? Number(body.priority) : 100,
+        conditions: body.conditions || null,
+      },
+    });
+    res.status(201).json({ workflowStagePermissionRule: rule });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to create workflow stage permission rule." });
+  }
+});
+
+dataHubRouter.get("/workflow-file-bindings", async (req, res) => {
+  const where: any = {};
+  if (req.query.workflowId) where.workflowId = String(req.query.workflowId);
+  if (req.query.workflowStageId) where.workflowStageId = String(req.query.workflowStageId);
+  const bindings = await prisma.workflowFileBinding.findMany({
+    where,
+    include: { workflow: true, workflowStage: true, fileInventoryItem: true, businessArtifact: true },
+    orderBy: { updatedAt: "desc" },
+  });
+  res.json({ workflowFileBindings: bindings });
+});
+
+dataHubRouter.post("/workflow-file-bindings", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const workflowId = String(body.workflowId || "").trim();
+    if (!workflowId) return res.status(400).json({ error: "workflowId is required." });
+    const binding = await prisma.workflowFileBinding.create({
+      data: {
+        workflowId,
+        workflowStageId: body.workflowStageId ? String(body.workflowStageId) : null,
+        fileInventoryItemId: body.fileInventoryItemId ? String(body.fileInventoryItemId) : null,
+        businessArtifactId: body.businessArtifactId ? String(body.businessArtifactId) : null,
+        projectKey: body.projectKey ? String(body.projectKey) : null,
+        bindingRole: String(body.bindingRole || "WORKING_FILE"),
+        requiredState: body.requiredState ? String(body.requiredState) : null,
+        currentState: body.currentState ? String(body.currentState) : null,
+        metadata: body.metadata || null,
+      },
+    });
+    res.status(201).json({ workflowFileBinding: binding });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to create workflow file binding." });
+  }
+});
+
+dataHubRouter.get("/workflow-permission-actions", async (req, res) => {
+  const where: any = {};
+  if (req.query.workflowId) where.workflowId = String(req.query.workflowId);
+  if (req.query.workflowStageId) where.workflowStageId = String(req.query.workflowStageId);
+  if (req.query.status) where.status = String(req.query.status);
+  const actions = await prisma.workflowPermissionAction.findMany({
+    where,
+    include: { workflow: true, workflowStage: true, workflowFileBinding: true, connectorProfile: true },
+    orderBy: { requestedAt: "desc" },
+  });
+  res.json({ workflowPermissionActions: actions });
+});
+
+dataHubRouter.post("/workflow-permission-actions", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const workflowId = String(body.workflowId || "").trim();
+    if (!workflowId) return res.status(400).json({ error: "workflowId is required." });
+    const action = await prisma.workflowPermissionAction.create({
+      data: {
+        workflowId,
+        workflowStageId: body.workflowStageId ? String(body.workflowStageId) : null,
+        workflowFileBindingId: body.workflowFileBindingId ? String(body.workflowFileBindingId) : null,
+        connectorProfileId: body.connectorProfileId ? String(body.connectorProfileId) : null,
+        actionType: String(body.actionType || "SET_PERMISSION"),
+        providerAction: body.providerAction ? String(body.providerAction) : null,
+        subjectType: String(body.subjectType || "ROLE"),
+        subjectId: body.subjectId ? String(body.subjectId) : null,
+        subjectRole: body.subjectRole ? String(body.subjectRole) : null,
+        resourceType: String(body.resourceType || "BOUND_FILE"),
+        resourceId: body.resourceId ? String(body.resourceId) : null,
+        requestedEffect: body.requestedEffect === "DENY" ? "DENY" : "ALLOW",
+        status: String(body.status || "PLANNED"),
+        payload: body.payload || null,
+      },
+    });
+    await writeReadableTrail({ trailType: "PERMISSION_ACTION", title: `Permission action planned: ${action.actionType}`, payload: { actionId: action.id, workflowId } });
+    res.status(201).json({ workflowPermissionAction: action });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to create workflow permission action." });
+  }
+});
+
+dataHubRouter.post("/workflow-permission-actions/:id/mark-executed", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const action = await prisma.workflowPermissionAction.update({
+      where: { id: req.params.id },
+      data: {
+        status: String(body.status || "EXECUTED"),
+        result: body.result || null,
+        errorMessage: body.errorMessage ? String(body.errorMessage) : null,
+        executedAt: new Date(),
+      },
+    });
+    res.json({ workflowPermissionAction: action });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to update workflow permission action." });
+  }
+});
+
+dataHubRouter.get("/file-version-snapshots", async (req, res) => {
+  const where: any = {};
+  if (req.query.workflowId) where.workflowId = String(req.query.workflowId);
+  if (req.query.workflowStageId) where.workflowStageId = String(req.query.workflowStageId);
+  if (req.query.fileInventoryItemId) where.fileInventoryItemId = String(req.query.fileInventoryItemId);
+  const snapshots = await prisma.fileVersionSnapshot.findMany({
+    where,
+    include: { workflow: true, workflowStage: true, workflowFileBinding: true, fileInventoryItem: true, businessArtifact: true },
+    orderBy: { createdAt: "desc" },
+  });
+  res.json({ fileVersionSnapshots: snapshots });
+});
+
+dataHubRouter.post("/file-version-snapshots", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const snapshot = await prisma.fileVersionSnapshot.create({
+      data: {
+        workflowId: body.workflowId ? String(body.workflowId) : null,
+        workflowStageId: body.workflowStageId ? String(body.workflowStageId) : null,
+        workflowFileBindingId: body.workflowFileBindingId ? String(body.workflowFileBindingId) : null,
+        fileInventoryItemId: body.fileInventoryItemId ? String(body.fileInventoryItemId) : null,
+        businessArtifactId: body.businessArtifactId ? String(body.businessArtifactId) : null,
+        sourceType: String(body.sourceType || "FILE"),
+        sourceId: body.sourceId ? String(body.sourceId) : null,
+        versionLabel: body.versionLabel ? String(body.versionLabel) : null,
+        filePath: body.filePath ? String(body.filePath) : null,
+        checksum: body.checksum ? String(body.checksum) : null,
+        sizeBytes: body.sizeBytes ? BigInt(body.sizeBytes) : null,
+        snapshotReason: String(body.snapshotReason || "STAGE_TRANSITION"),
+        metadata: body.metadata || null,
+      },
+    });
+    res.status(201).json({ fileVersionSnapshot: { ...snapshot, sizeBytes: snapshot.sizeBytes?.toString() ?? null } });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to create file version snapshot." });
+  }
+});
+
+dataHubRouter.get("/conflict-events", async (req, res) => {
+  const where: any = {};
+  if (req.query.workflowId) where.workflowId = String(req.query.workflowId);
+  if (req.query.status) where.status = String(req.query.status);
+  const conflicts = await prisma.conflictEvent.findMany({
+    where,
+    include: { workflow: true, workflowStage: true, workflowFileBinding: true, fileInventoryItem: true, businessArtifact: true },
+    orderBy: { detectedAt: "desc" },
+  });
+  res.json({ conflictEvents: conflicts });
+});
+
+dataHubRouter.post("/conflict-events", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const title = String(body.title || "").trim();
+    if (!title) return res.status(400).json({ error: "Conflict title is required." });
+    const conflict = await prisma.conflictEvent.create({
+      data: {
+        workflowId: body.workflowId ? String(body.workflowId) : null,
+        workflowStageId: body.workflowStageId ? String(body.workflowStageId) : null,
+        workflowFileBindingId: body.workflowFileBindingId ? String(body.workflowFileBindingId) : null,
+        fileInventoryItemId: body.fileInventoryItemId ? String(body.fileInventoryItemId) : null,
+        businessArtifactId: body.businessArtifactId ? String(body.businessArtifactId) : null,
+        conflictType: String(body.conflictType || "UNKNOWN"),
+        severity: String(body.severity || "MEDIUM"),
+        status: String(body.status || "OPEN"),
+        title,
+        summary: body.summary ? String(body.summary) : "",
+        detectedBy: String(body.detectedBy || "BOARDROOM"),
+        payload: body.payload || null,
+      },
+    });
+    await writeReadableTrail({ trailType: "CONFLICT_EVENT", title: `Conflict detected: ${conflict.title}`, summary: conflict.summary, payload: { conflictId: conflict.id } });
+    res.status(201).json({ conflictEvent: conflict });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to create conflict event." });
+  }
+});
+
+dataHubRouter.patch("/conflict-events/:id", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const status = body.status ? String(body.status) : undefined;
+    const conflict = await prisma.conflictEvent.update({
+      where: { id: req.params.id },
+      data: {
+        ...(status ? { status, resolvedAt: status === "RESOLVED" || status === "CLOSED" ? new Date() : undefined } : {}),
+        ...(body.resolution !== undefined ? { resolution: body.resolution || null } : {}),
+        ...(body.summary !== undefined ? { summary: String(body.summary) } : {}),
+      },
+    });
+    res.json({ conflictEvent: conflict });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to update conflict event." });
+  }
+});
+
+dataHubRouter.get("/sync-schedules", async (_req, res) => {
+  const schedules = await prisma.syncSchedule.findMany({ orderBy: { updatedAt: "desc" } });
+  res.json({ syncSchedules: schedules });
+});
+
+dataHubRouter.post("/sync-schedules", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const schedule = await prisma.syncSchedule.create({
+      data: {
+        label: String(body.label || "New sync schedule"),
+        targetType: String(body.targetType || "FILE_SOURCE"),
+        targetId: String(body.targetId || ""),
+        action: String(body.action || "SYNC"),
+        intervalMinutes: parsePositiveLimit(body.intervalMinutes, 60, 525600),
+        isEnabled: Boolean(body.isEnabled),
+        nextRunAt: body.nextRunAt ? new Date(body.nextRunAt) : null,
+      },
+    });
+    res.status(201).json({ syncSchedule: schedule });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to create sync schedule." });
+  }
+});
+
+dataHubRouter.get("/connector-profiles", async (_req, res) => {
+  const connectors = await prisma.connectorProfile.findMany({ include: { syncJobs: { take: 3, orderBy: { createdAt: "desc" } } }, orderBy: { updatedAt: "desc" } });
+  res.json({ connectorProfiles: connectors });
+});
+
+dataHubRouter.post("/connector-profiles", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const label = String(body.label || "").trim();
+    if (!label) return res.status(400).json({ error: "Connector label is required." });
+    const connector = await prisma.connectorProfile.create({
+      data: {
+        label,
+        connectorType: String(body.connectorType || "GENERIC"),
+        status: String(body.status || "READY_FOR_CONFIG"),
+        config: body.config || null,
+      },
+    });
+    res.status(201).json({ connectorProfile: connector });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to create connector profile." });
+  }
 });

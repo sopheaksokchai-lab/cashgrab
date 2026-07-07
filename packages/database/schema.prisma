@@ -145,6 +145,82 @@ model Workflow {
   tasks       WorkflowTask[]
   mergeGates  WorkflowMergeGate[]
   triggers    WorkflowTrigger[]
+  stages      WorkflowStage[]
+  fileBindings WorkflowFileBinding[]
+  permissionActions WorkflowPermissionAction[]
+  versionSnapshots FileVersionSnapshot[]
+  conflictEvents ConflictEvent[]
+}
+
+model WorkflowStage {
+  id          String   @id @default(uuid())
+  workflowId  String
+  name        String
+  description String   @default("")
+  stageKey    String
+  position    Int      @default(0)
+  isStart     Boolean  @default(false)
+  isFinal     Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workflow    Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  policies    WorkflowStagePolicy[]
+  fileBindings WorkflowFileBinding[]
+  permissionActions WorkflowPermissionAction[]
+  versionSnapshots FileVersionSnapshot[]
+  conflictEvents ConflictEvent[]
+
+  @@unique([workflowId, stageKey])
+  @@index([workflowId])
+  @@index([position])
+}
+
+model WorkflowStagePolicy {
+  id              String   @id @default(uuid())
+  workflowStageId String
+  name            String
+  policyType      String   @default("ACCESS")
+  appliesTo       String   @default("FILES")
+  onEvent         String   @default("ENTER_STAGE")
+  isActive        Boolean  @default(true)
+  metadata        Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  workflowStage   WorkflowStage @relation(fields: [workflowStageId], references: [id], onDelete: Cascade)
+  permissionRules WorkflowStagePermissionRule[]
+
+  @@index([workflowStageId])
+  @@index([policyType])
+  @@index([onEvent])
+  @@index([isActive])
+}
+
+model WorkflowStagePermissionRule {
+  id            String   @id @default(uuid())
+  policyId      String
+  subjectType   String
+  subjectId     String?
+  subjectRole   String?
+  resourceType  String   @default("BOUND_FILE")
+  resourceId    String?
+  action        String
+  effect        String   @default("ALLOW")
+  priority      Int      @default(100)
+  conditions    Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  policy        WorkflowStagePolicy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+
+  @@index([policyId])
+  @@index([subjectType])
+  @@index([subjectId])
+  @@index([resourceType])
+  @@index([resourceId])
+  @@index([action])
+  @@index([effect])
 }
 
 model OrganizationUnit {
@@ -159,9 +235,509 @@ model OrganizationUnit {
   parent   OrganizationUnit?  @relation("OrganizationTree", fields: [parentId], references: [id], onDelete: Cascade)
   children OrganizationUnit[] @relation("OrganizationTree")
   agents   AgentConfig[]
+  humanAgents HumanAgent[]
+  fileSources FileSource[]
+  cleanRecords CleanRecord[]
+  mappingRules MappingRule[]
 
   @@index([parentId])
   @@index([type])
+}
+
+model HumanAgent {
+  id                 String   @id @default(uuid())
+  displayName        String
+  email              String?
+  phone              String?
+  roleTitle          String?
+  organizationUnitId String?
+  status             String   @default("ACTIVE")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  organizationUnit OrganizationUnit? @relation(fields: [organizationUnitId], references: [id], onDelete: SetNull)
+  devices          HumanDevice[]
+  activityEvents   HumanActivityEvent[]
+  fileSources      FileSource[]
+  cleanRecords     CleanRecord[]
+  assignedTasks    HumanTask[]
+  auditTrails      AuditTrailEntry[]
+  mappingRules      MappingRule[]
+
+  @@index([organizationUnitId])
+  @@index([status])
+}
+
+model HumanDevice {
+  id             String    @id @default(uuid())
+  humanAgentId   String
+  deviceName     String
+  deviceKind     String    @default("WINDOWS_PC")
+  hostname       String
+  platform       String
+  osFamily       String    @default("WINDOWS")
+  connectionMode String    @default("LOCAL_RUNTIME")
+  capabilities   String[]  @default([])
+  windowsUser    String?
+  enrollmentKey  String    @unique @default(uuid())
+  status         String    @default("ENROLLED")
+  lastSeenAt     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  humanAgent     HumanAgent @relation(fields: [humanAgentId], references: [id], onDelete: Cascade)
+  activityEvents HumanActivityEvent[]
+
+  @@unique([hostname, windowsUser])
+  @@index([humanAgentId])
+  @@index([deviceKind])
+  @@index([osFamily])
+  @@index([status])
+}
+
+model HumanActivityEvent {
+  id           String   @id @default(uuid())
+  humanAgentId String?
+  deviceId     String?
+  source       String
+  eventType    String
+  summary      String   @default("")
+  payload      Json?
+  createdAt    DateTime @default(now())
+
+  humanAgent HumanAgent? @relation(fields: [humanAgentId], references: [id], onDelete: SetNull)
+  device     HumanDevice? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  @@index([humanAgentId])
+  @@index([deviceId])
+  @@index([source])
+  @@index([eventType])
+  @@index([createdAt])
+}
+
+model FileSource {
+  id                 String   @id @default(uuid())
+  label              String
+  rootPath           String
+  sourceType         String   @default("SHARED_FOLDER")
+  organizationUnitId String?
+  humanAgentId       String?
+  projectKey         String?
+  scanMode           String   @default("MANUAL")
+  maxDepth           Int      @default(4)
+  maxFiles           Int      @default(2000)
+  status             String   @default("READY")
+  lastScanAt         DateTime?
+  lastScanSummary    Json?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  organizationUnit OrganizationUnit? @relation(fields: [organizationUnitId], references: [id], onDelete: SetNull)
+  humanAgent       HumanAgent?       @relation(fields: [humanAgentId], references: [id], onDelete: SetNull)
+  inventoryItems   FileInventoryItem[]
+  extractionJobs   ExtractionJob[]
+
+  @@index([organizationUnitId])
+  @@index([humanAgentId])
+  @@index([projectKey])
+  @@index([status])
+}
+
+model FileInventoryItem {
+  id             String   @id @default(uuid())
+  fileSourceId   String
+  absolutePath   String
+  relativePath   String
+  name           String
+  extension      String
+  itemType       String
+  sizeBytes      BigInt?
+  modifiedAt     DateTime?
+  createdAtFs    DateTime?
+  metadata       Json?
+  firstSeenAt    DateTime @default(now())
+  lastSeenAt     DateTime @default(now())
+
+  fileSource FileSource @relation(fields: [fileSourceId], references: [id], onDelete: Cascade)
+  cleanRecords CleanRecord[]
+  workflowFileBindings WorkflowFileBinding[]
+  versionSnapshots FileVersionSnapshot[]
+  conflictEvents ConflictEvent[]
+
+  @@unique([fileSourceId, absolutePath])
+  @@index([fileSourceId])
+  @@index([extension])
+  @@index([itemType])
+  @@index([modifiedAt])
+}
+
+model WorkflowFileBinding {
+  id                  String   @id @default(uuid())
+  workflowId          String
+  workflowStageId     String?
+  fileInventoryItemId String?
+  businessArtifactId  String?
+  projectKey          String?
+  bindingRole         String   @default("WORKING_FILE")
+  requiredState       String?
+  currentState        String?
+  metadata            Json?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  workflow          Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  workflowStage     WorkflowStage? @relation(fields: [workflowStageId], references: [id], onDelete: SetNull)
+  fileInventoryItem FileInventoryItem? @relation(fields: [fileInventoryItemId], references: [id], onDelete: SetNull)
+  businessArtifact  BusinessArtifact? @relation(fields: [businessArtifactId], references: [id], onDelete: SetNull)
+  permissionActions WorkflowPermissionAction[]
+  versionSnapshots  FileVersionSnapshot[]
+  conflictEvents    ConflictEvent[]
+
+  @@index([workflowId])
+  @@index([workflowStageId])
+  @@index([fileInventoryItemId])
+  @@index([businessArtifactId])
+  @@index([projectKey])
+  @@index([bindingRole])
+  @@index([currentState])
+}
+
+model ConnectorProfile {
+  id          String   @id @default(uuid())
+  label       String
+  connectorType String
+  status      String   @default("READY_FOR_CONFIG")
+  config      Json?
+  lastSyncAt  DateTime?
+  lastSyncSummary Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  syncJobs    ConnectorSyncJob[]
+  permissionActions WorkflowPermissionAction[]
+
+  @@index([connectorType])
+  @@index([status])
+}
+
+model ConnectorSyncJob {
+  id           String   @id @default(uuid())
+  connectorId  String
+  status       String   @default("QUEUED")
+  jobType      String   @default("MANUAL_SYNC")
+  startedAt    DateTime?
+  completedAt  DateTime?
+  summary      Json?
+  errorMessage String?
+  createdAt    DateTime @default(now())
+
+  connector    ConnectorProfile @relation(fields: [connectorId], references: [id], onDelete: Cascade)
+
+  @@index([connectorId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model ExtractionJob {
+  id           String   @id @default(uuid())
+  sourceType   String
+  sourceId     String
+  fileSourceId String?
+  status       String   @default("QUEUED")
+  mode         String   @default("METADATA_AND_TEXT")
+  recordCount  Int      @default(0)
+  startedAt    DateTime?
+  completedAt  DateTime?
+  errorMessage String?
+  summary      Json?
+  createdAt    DateTime @default(now())
+
+  fileSource   FileSource? @relation(fields: [fileSourceId], references: [id], onDelete: SetNull)
+
+  @@index([sourceType])
+  @@index([sourceId])
+  @@index([fileSourceId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model CleanRecord {
+  id                 String   @id @default(uuid())
+  recordType         String
+  title              String
+  summary            String   @default("")
+  contentText        String?
+  structuredData     Json?
+  sourceType         String
+  sourceId           String?
+  sourcePath         String?
+  organizationUnitId String?
+  humanAgentId       String?
+  fileInventoryItemId String?
+  projectKey         String?
+  confidence         Float?
+  status             String   @default("ACTIVE")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  organizationUnit   OrganizationUnit? @relation(fields: [organizationUnitId], references: [id], onDelete: SetNull)
+  humanAgent         HumanAgent? @relation(fields: [humanAgentId], references: [id], onDelete: SetNull)
+  fileInventoryItem  FileInventoryItem? @relation(fields: [fileInventoryItemId], references: [id], onDelete: SetNull)
+  tasks              HumanTask[]
+  artifacts          BusinessArtifact[]
+
+  @@index([recordType])
+  @@index([sourceType])
+  @@index([sourceId])
+  @@index([organizationUnitId])
+  @@index([humanAgentId])
+  @@index([fileInventoryItemId])
+  @@index([projectKey])
+  @@index([status])
+  @@index([createdAt])
+  @@unique([sourceType, sourceId])
+}
+
+model MappingRule {
+  id                 String   @id @default(uuid())
+  label              String
+  sourceType         String   @default("FILE_PATH")
+  matchType          String   @default("CONTAINS")
+  pattern            String
+  recordType         String?
+  organizationUnitId String?
+  humanAgentId       String?
+  projectKey         String?
+  priority           Int      @default(100)
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  organizationUnit   OrganizationUnit? @relation(fields: [organizationUnitId], references: [id], onDelete: SetNull)
+  humanAgent         HumanAgent? @relation(fields: [humanAgentId], references: [id], onDelete: SetNull)
+
+  @@index([sourceType])
+  @@index([isActive])
+  @@index([priority])
+}
+
+model HumanTask {
+  id                 String   @id @default(uuid())
+  title              String
+  description        String   @default("")
+  status             String   @default("OPEN")
+  assigneeHumanAgentId String?
+  workflowId         String?
+  sessionId          String?
+  sourceRecordId     String?
+  dueAt              DateTime?
+  completedAt        DateTime?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  assigneeHumanAgent HumanAgent? @relation(fields: [assigneeHumanAgentId], references: [id], onDelete: SetNull)
+  sourceRecord       CleanRecord? @relation(fields: [sourceRecordId], references: [id], onDelete: SetNull)
+
+  @@index([assigneeHumanAgentId])
+  @@index([workflowId])
+  @@index([sessionId])
+  @@index([sourceRecordId])
+  @@index([status])
+  @@index([dueAt])
+}
+
+model AccessRule {
+  id           String   @id @default(uuid())
+  subjectType  String
+  subjectId    String?
+  resourceType String
+  resourceId   String?
+  role         String
+  effect       String   @default("ALLOW")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([subjectType])
+  @@index([subjectId])
+  @@index([resourceType])
+  @@index([resourceId])
+  @@index([role])
+}
+
+model AuditTrailEntry {
+  id           String   @id @default(uuid())
+  dayKey       String
+  trailType    String
+  projectKey   String?
+  humanAgentId String?
+  agentId      String?
+  sessionId    String?
+  title        String
+  summary      String   @default("")
+  payload      Json?
+  createdAt    DateTime @default(now())
+
+  humanAgent   HumanAgent? @relation(fields: [humanAgentId], references: [id], onDelete: SetNull)
+
+  @@index([dayKey])
+  @@index([trailType])
+  @@index([projectKey])
+  @@index([humanAgentId])
+  @@index([agentId])
+  @@index([sessionId])
+  @@index([createdAt])
+}
+
+model BusinessArtifact {
+  id             String   @id @default(uuid())
+  title          String
+  artifactType   String
+  filePath       String?
+  mimeType       String?
+  projectKey     String?
+  sourceRecordId String?
+  sessionId      String?
+  metadata       Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  sourceRecord CleanRecord? @relation(fields: [sourceRecordId], references: [id], onDelete: SetNull)
+  workflowFileBindings WorkflowFileBinding[]
+  versionSnapshots FileVersionSnapshot[]
+  conflictEvents ConflictEvent[]
+
+  @@index([artifactType])
+  @@index([projectKey])
+  @@index([sourceRecordId])
+  @@index([sessionId])
+  @@index([createdAt])
+}
+
+model WorkflowPermissionAction {
+  id                    String   @id @default(uuid())
+  workflowId            String
+  workflowStageId       String?
+  workflowFileBindingId String?
+  connectorProfileId    String?
+  actionType            String
+  providerAction        String?
+  subjectType           String
+  subjectId             String?
+  subjectRole           String?
+  resourceType          String
+  resourceId            String?
+  requestedEffect       String   @default("ALLOW")
+  status                String   @default("PLANNED")
+  payload               Json?
+  result                Json?
+  errorMessage          String?
+  requestedAt           DateTime @default(now())
+  executedAt            DateTime?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  workflow            Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  workflowStage       WorkflowStage? @relation(fields: [workflowStageId], references: [id], onDelete: SetNull)
+  workflowFileBinding WorkflowFileBinding? @relation(fields: [workflowFileBindingId], references: [id], onDelete: SetNull)
+  connectorProfile    ConnectorProfile? @relation(fields: [connectorProfileId], references: [id], onDelete: SetNull)
+
+  @@index([workflowId])
+  @@index([workflowStageId])
+  @@index([workflowFileBindingId])
+  @@index([connectorProfileId])
+  @@index([actionType])
+  @@index([status])
+  @@index([requestedAt])
+}
+
+model FileVersionSnapshot {
+  id                    String   @id @default(uuid())
+  workflowId            String?
+  workflowStageId       String?
+  workflowFileBindingId String?
+  fileInventoryItemId   String?
+  businessArtifactId    String?
+  sourceType            String   @default("FILE")
+  sourceId              String?
+  versionLabel          String?
+  filePath              String?
+  checksum              String?
+  sizeBytes             BigInt?
+  snapshotReason        String   @default("STAGE_TRANSITION")
+  metadata              Json?
+  createdAt             DateTime @default(now())
+
+  workflow            Workflow? @relation(fields: [workflowId], references: [id], onDelete: SetNull)
+  workflowStage       WorkflowStage? @relation(fields: [workflowStageId], references: [id], onDelete: SetNull)
+  workflowFileBinding WorkflowFileBinding? @relation(fields: [workflowFileBindingId], references: [id], onDelete: SetNull)
+  fileInventoryItem   FileInventoryItem? @relation(fields: [fileInventoryItemId], references: [id], onDelete: SetNull)
+  businessArtifact    BusinessArtifact? @relation(fields: [businessArtifactId], references: [id], onDelete: SetNull)
+
+  @@index([workflowId])
+  @@index([workflowStageId])
+  @@index([workflowFileBindingId])
+  @@index([fileInventoryItemId])
+  @@index([businessArtifactId])
+  @@index([sourceType])
+  @@index([sourceId])
+  @@index([createdAt])
+}
+
+model ConflictEvent {
+  id                    String   @id @default(uuid())
+  workflowId            String?
+  workflowStageId       String?
+  workflowFileBindingId String?
+  fileInventoryItemId   String?
+  businessArtifactId    String?
+  conflictType          String
+  severity              String   @default("MEDIUM")
+  status                String   @default("OPEN")
+  title                 String
+  summary               String   @default("")
+  detectedBy            String   @default("BOARDROOM")
+  payload               Json?
+  resolution            Json?
+  detectedAt            DateTime @default(now())
+  resolvedAt            DateTime?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  workflow            Workflow? @relation(fields: [workflowId], references: [id], onDelete: SetNull)
+  workflowStage       WorkflowStage? @relation(fields: [workflowStageId], references: [id], onDelete: SetNull)
+  workflowFileBinding WorkflowFileBinding? @relation(fields: [workflowFileBindingId], references: [id], onDelete: SetNull)
+  fileInventoryItem   FileInventoryItem? @relation(fields: [fileInventoryItemId], references: [id], onDelete: SetNull)
+  businessArtifact    BusinessArtifact? @relation(fields: [businessArtifactId], references: [id], onDelete: SetNull)
+
+  @@index([workflowId])
+  @@index([workflowStageId])
+  @@index([workflowFileBindingId])
+  @@index([fileInventoryItemId])
+  @@index([businessArtifactId])
+  @@index([conflictType])
+  @@index([severity])
+  @@index([status])
+  @@index([detectedAt])
+}
+
+model SyncSchedule {
+  id           String   @id @default(uuid())
+  label        String
+  targetType   String
+  targetId     String
+  action       String   @default("SYNC")
+  intervalMinutes Int   @default(60)
+  isEnabled    Boolean  @default(false)
+  nextRunAt    DateTime?
+  lastRunAt    DateTime?
+  lastStatus   String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([targetType])
+  @@index([targetId])
+  @@index([isEnabled])
+  @@index([nextRunAt])
 }
 
 model ProviderAccount {

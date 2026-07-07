@@ -202,6 +202,11 @@ export type WorkflowWhereInput = {
   tasks?: Prisma.WorkflowTaskListRelationFilter
   mergeGates?: Prisma.WorkflowMergeGateListRelationFilter
   triggers?: Prisma.WorkflowTriggerListRelationFilter
+  stages?: Prisma.WorkflowStageListRelationFilter
+  fileBindings?: Prisma.WorkflowFileBindingListRelationFilter
+  permissionActions?: Prisma.WorkflowPermissionActionListRelationFilter
+  versionSnapshots?: Prisma.FileVersionSnapshotListRelationFilter
+  conflictEvents?: Prisma.ConflictEventListRelationFilter
 }
 
 export type WorkflowOrderByWithRelationInput = {
@@ -216,6 +221,11 @@ export type WorkflowOrderByWithRelationInput = {
   tasks?: Prisma.WorkflowTaskOrderByRelationAggregateInput
   mergeGates?: Prisma.WorkflowMergeGateOrderByRelationAggregateInput
   triggers?: Prisma.WorkflowTriggerOrderByRelationAggregateInput
+  stages?: Prisma.WorkflowStageOrderByRelationAggregateInput
+  fileBindings?: Prisma.WorkflowFileBindingOrderByRelationAggregateInput
+  permissionActions?: Prisma.WorkflowPermissionActionOrderByRelationAggregateInput
+  versionSnapshots?: Prisma.FileVersionSnapshotOrderByRelationAggregateInput
+  conflictEvents?: Prisma.ConflictEventOrderByRelationAggregateInput
 }
 
 export type WorkflowWhereUniqueInput = Prisma.AtLeast<{
@@ -233,6 +243,11 @@ export type WorkflowWhereUniqueInput = Prisma.AtLeast<{
   tasks?: Prisma.WorkflowTaskListRelationFilter
   mergeGates?: Prisma.WorkflowMergeGateListRelationFilter
   triggers?: Prisma.WorkflowTriggerListRelationFilter
+  stages?: Prisma.WorkflowStageListRelationFilter
+  fileBindings?: Prisma.WorkflowFileBindingListRelationFilter
+  permissionActions?: Prisma.WorkflowPermissionActionListRelationFilter
+  versionSnapshots?: Prisma.FileVersionSnapshotListRelationFilter
+  conflictEvents?: Prisma.ConflictEventListRelationFilter
 }, "id" | "name">
 
 export type WorkflowOrderByWithAggregationInput = {
@@ -273,6 +288,11 @@ export type WorkflowCreateInput = {
   tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutWorkflowInput
   mergeGates?: Prisma.WorkflowMergeGateCreateNestedManyWithoutWorkflowInput
   triggers?: Prisma.WorkflowTriggerCreateNestedManyWithoutWorkflowInput
+  stages?: Prisma.WorkflowStageCreateNestedManyWithoutWorkflowInput
+  fileBindings?: Prisma.WorkflowFileBindingCreateNestedManyWithoutWorkflowInput
+  permissionActions?: Prisma.WorkflowPermissionActionCreateNestedManyWithoutWorkflowInput
+  versionSnapshots?: Prisma.FileVersionSnapshotCreateNestedManyWithoutWorkflowInput
+  conflictEvents?: Prisma.ConflictEventCreateNestedManyWithoutWorkflowInput
 }
 
 export type WorkflowUncheckedCreateInput = {
@@ -287,6 +307,11 @@ export type WorkflowUncheckedCreateInput = {
   tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutWorkflowInput
   mergeGates?: Prisma.WorkflowMergeGateUncheckedCreateNestedManyWithoutWorkflowInput
   triggers?: Prisma.WorkflowTriggerUncheckedCreateNestedManyWithoutWorkflowInput
+  stages?: Prisma.WorkflowStageUncheckedCreateNestedManyWithoutWorkflowInput
+  fileBindings?: Prisma.WorkflowFileBindingUncheckedCreateNestedManyWithoutWorkflowInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedCreateNestedManyWithoutWorkflowInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedCreateNestedManyWithoutWorkflowInput
+  conflictEvents?: Prisma.ConflictEventUncheckedCreateNestedManyWithoutWorkflowInput
 }
 
 export type WorkflowUpdateInput = {
@@ -301,6 +326,11 @@ export type WorkflowUpdateInput = {
   tasks?: Prisma.WorkflowTaskUpdateManyWithoutWorkflowNestedInput
   mergeGates?: Prisma.WorkflowMergeGateUpdateManyWithoutWorkflowNestedInput
   triggers?: Prisma.WorkflowTriggerUpdateManyWithoutWorkflowNestedInput
+  stages?: Prisma.WorkflowStageUpdateManyWithoutWorkflowNestedInput
+  fileBindings?: Prisma.WorkflowFileBindingUpdateManyWithoutWorkflowNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUpdateManyWithoutWorkflowNestedInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUpdateManyWithoutWorkflowNestedInput
+  conflictEvents?: Prisma.ConflictEventUpdateManyWithoutWorkflowNestedInput
 }
 
 export type WorkflowUncheckedUpdateInput = {
@@ -315,6 +345,11 @@ export type WorkflowUncheckedUpdateInput = {
   tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutWorkflowNestedInput
   mergeGates?: Prisma.WorkflowMergeGateUncheckedUpdateManyWithoutWorkflowNestedInput
   triggers?: Prisma.WorkflowTriggerUncheckedUpdateManyWithoutWorkflowNestedInput
+  stages?: Prisma.WorkflowStageUncheckedUpdateManyWithoutWorkflowNestedInput
+  fileBindings?: Prisma.WorkflowFileBindingUncheckedUpdateManyWithoutWorkflowNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedUpdateManyWithoutWorkflowNestedInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedUpdateManyWithoutWorkflowNestedInput
+  conflictEvents?: Prisma.ConflictEventUncheckedUpdateManyWithoutWorkflowNestedInput
 }
 
 export type WorkflowCreateManyInput = {
@@ -395,6 +430,80 @@ export type BoolFieldUpdateOperationsInput = {
   set?: boolean
 }
 
+export type WorkflowCreateNestedOneWithoutStagesInput = {
+  create?: Prisma.XOR<Prisma.WorkflowCreateWithoutStagesInput, Prisma.WorkflowUncheckedCreateWithoutStagesInput>
+  connectOrCreate?: Prisma.WorkflowCreateOrConnectWithoutStagesInput
+  connect?: Prisma.WorkflowWhereUniqueInput
+}
+
+export type WorkflowUpdateOneRequiredWithoutStagesNestedInput = {
+  create?: Prisma.XOR<Prisma.WorkflowCreateWithoutStagesInput, Prisma.WorkflowUncheckedCreateWithoutStagesInput>
+  connectOrCreate?: Prisma.WorkflowCreateOrConnectWithoutStagesInput
+  upsert?: Prisma.WorkflowUpsertWithoutStagesInput
+  connect?: Prisma.WorkflowWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WorkflowUpdateToOneWithWhereWithoutStagesInput, Prisma.WorkflowUpdateWithoutStagesInput>, Prisma.WorkflowUncheckedUpdateWithoutStagesInput>
+}
+
+export type WorkflowCreateNestedOneWithoutFileBindingsInput = {
+  create?: Prisma.XOR<Prisma.WorkflowCreateWithoutFileBindingsInput, Prisma.WorkflowUncheckedCreateWithoutFileBindingsInput>
+  connectOrCreate?: Prisma.WorkflowCreateOrConnectWithoutFileBindingsInput
+  connect?: Prisma.WorkflowWhereUniqueInput
+}
+
+export type WorkflowUpdateOneRequiredWithoutFileBindingsNestedInput = {
+  create?: Prisma.XOR<Prisma.WorkflowCreateWithoutFileBindingsInput, Prisma.WorkflowUncheckedCreateWithoutFileBindingsInput>
+  connectOrCreate?: Prisma.WorkflowCreateOrConnectWithoutFileBindingsInput
+  upsert?: Prisma.WorkflowUpsertWithoutFileBindingsInput
+  connect?: Prisma.WorkflowWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WorkflowUpdateToOneWithWhereWithoutFileBindingsInput, Prisma.WorkflowUpdateWithoutFileBindingsInput>, Prisma.WorkflowUncheckedUpdateWithoutFileBindingsInput>
+}
+
+export type WorkflowCreateNestedOneWithoutPermissionActionsInput = {
+  create?: Prisma.XOR<Prisma.WorkflowCreateWithoutPermissionActionsInput, Prisma.WorkflowUncheckedCreateWithoutPermissionActionsInput>
+  connectOrCreate?: Prisma.WorkflowCreateOrConnectWithoutPermissionActionsInput
+  connect?: Prisma.WorkflowWhereUniqueInput
+}
+
+export type WorkflowUpdateOneRequiredWithoutPermissionActionsNestedInput = {
+  create?: Prisma.XOR<Prisma.WorkflowCreateWithoutPermissionActionsInput, Prisma.WorkflowUncheckedCreateWithoutPermissionActionsInput>
+  connectOrCreate?: Prisma.WorkflowCreateOrConnectWithoutPermissionActionsInput
+  upsert?: Prisma.WorkflowUpsertWithoutPermissionActionsInput
+  connect?: Prisma.WorkflowWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WorkflowUpdateToOneWithWhereWithoutPermissionActionsInput, Prisma.WorkflowUpdateWithoutPermissionActionsInput>, Prisma.WorkflowUncheckedUpdateWithoutPermissionActionsInput>
+}
+
+export type WorkflowCreateNestedOneWithoutVersionSnapshotsInput = {
+  create?: Prisma.XOR<Prisma.WorkflowCreateWithoutVersionSnapshotsInput, Prisma.WorkflowUncheckedCreateWithoutVersionSnapshotsInput>
+  connectOrCreate?: Prisma.WorkflowCreateOrConnectWithoutVersionSnapshotsInput
+  connect?: Prisma.WorkflowWhereUniqueInput
+}
+
+export type WorkflowUpdateOneWithoutVersionSnapshotsNestedInput = {
+  create?: Prisma.XOR<Prisma.WorkflowCreateWithoutVersionSnapshotsInput, Prisma.WorkflowUncheckedCreateWithoutVersionSnapshotsInput>
+  connectOrCreate?: Prisma.WorkflowCreateOrConnectWithoutVersionSnapshotsInput
+  upsert?: Prisma.WorkflowUpsertWithoutVersionSnapshotsInput
+  disconnect?: Prisma.WorkflowWhereInput | boolean
+  delete?: Prisma.WorkflowWhereInput | boolean
+  connect?: Prisma.WorkflowWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WorkflowUpdateToOneWithWhereWithoutVersionSnapshotsInput, Prisma.WorkflowUpdateWithoutVersionSnapshotsInput>, Prisma.WorkflowUncheckedUpdateWithoutVersionSnapshotsInput>
+}
+
+export type WorkflowCreateNestedOneWithoutConflictEventsInput = {
+  create?: Prisma.XOR<Prisma.WorkflowCreateWithoutConflictEventsInput, Prisma.WorkflowUncheckedCreateWithoutConflictEventsInput>
+  connectOrCreate?: Prisma.WorkflowCreateOrConnectWithoutConflictEventsInput
+  connect?: Prisma.WorkflowWhereUniqueInput
+}
+
+export type WorkflowUpdateOneWithoutConflictEventsNestedInput = {
+  create?: Prisma.XOR<Prisma.WorkflowCreateWithoutConflictEventsInput, Prisma.WorkflowUncheckedCreateWithoutConflictEventsInput>
+  connectOrCreate?: Prisma.WorkflowCreateOrConnectWithoutConflictEventsInput
+  upsert?: Prisma.WorkflowUpsertWithoutConflictEventsInput
+  disconnect?: Prisma.WorkflowWhereInput | boolean
+  delete?: Prisma.WorkflowWhereInput | boolean
+  connect?: Prisma.WorkflowWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WorkflowUpdateToOneWithWhereWithoutConflictEventsInput, Prisma.WorkflowUpdateWithoutConflictEventsInput>, Prisma.WorkflowUncheckedUpdateWithoutConflictEventsInput>
+}
+
 export type WorkflowCreateNestedOneWithoutTriggersInput = {
   create?: Prisma.XOR<Prisma.WorkflowCreateWithoutTriggersInput, Prisma.WorkflowUncheckedCreateWithoutTriggersInput>
   connectOrCreate?: Prisma.WorkflowCreateOrConnectWithoutTriggersInput
@@ -457,6 +566,446 @@ export type WorkflowUpdateOneWithoutMergeGatesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.WorkflowUpdateToOneWithWhereWithoutMergeGatesInput, Prisma.WorkflowUpdateWithoutMergeGatesInput>, Prisma.WorkflowUncheckedUpdateWithoutMergeGatesInput>
 }
 
+export type WorkflowCreateWithoutStagesInput = {
+  id?: string
+  name: string
+  description?: string
+  mode?: $Enums.WorkflowMode
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.OrchestrationLineCreateNestedManyWithoutWorkflowInput
+  tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutWorkflowInput
+  mergeGates?: Prisma.WorkflowMergeGateCreateNestedManyWithoutWorkflowInput
+  triggers?: Prisma.WorkflowTriggerCreateNestedManyWithoutWorkflowInput
+  fileBindings?: Prisma.WorkflowFileBindingCreateNestedManyWithoutWorkflowInput
+  permissionActions?: Prisma.WorkflowPermissionActionCreateNestedManyWithoutWorkflowInput
+  versionSnapshots?: Prisma.FileVersionSnapshotCreateNestedManyWithoutWorkflowInput
+  conflictEvents?: Prisma.ConflictEventCreateNestedManyWithoutWorkflowInput
+}
+
+export type WorkflowUncheckedCreateWithoutStagesInput = {
+  id?: string
+  name: string
+  description?: string
+  mode?: $Enums.WorkflowMode
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutWorkflowInput
+  tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutWorkflowInput
+  mergeGates?: Prisma.WorkflowMergeGateUncheckedCreateNestedManyWithoutWorkflowInput
+  triggers?: Prisma.WorkflowTriggerUncheckedCreateNestedManyWithoutWorkflowInput
+  fileBindings?: Prisma.WorkflowFileBindingUncheckedCreateNestedManyWithoutWorkflowInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedCreateNestedManyWithoutWorkflowInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedCreateNestedManyWithoutWorkflowInput
+  conflictEvents?: Prisma.ConflictEventUncheckedCreateNestedManyWithoutWorkflowInput
+}
+
+export type WorkflowCreateOrConnectWithoutStagesInput = {
+  where: Prisma.WorkflowWhereUniqueInput
+  create: Prisma.XOR<Prisma.WorkflowCreateWithoutStagesInput, Prisma.WorkflowUncheckedCreateWithoutStagesInput>
+}
+
+export type WorkflowUpsertWithoutStagesInput = {
+  update: Prisma.XOR<Prisma.WorkflowUpdateWithoutStagesInput, Prisma.WorkflowUncheckedUpdateWithoutStagesInput>
+  create: Prisma.XOR<Prisma.WorkflowCreateWithoutStagesInput, Prisma.WorkflowUncheckedCreateWithoutStagesInput>
+  where?: Prisma.WorkflowWhereInput
+}
+
+export type WorkflowUpdateToOneWithWhereWithoutStagesInput = {
+  where?: Prisma.WorkflowWhereInput
+  data: Prisma.XOR<Prisma.WorkflowUpdateWithoutStagesInput, Prisma.WorkflowUncheckedUpdateWithoutStagesInput>
+}
+
+export type WorkflowUpdateWithoutStagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumWorkflowModeFieldUpdateOperationsInput | $Enums.WorkflowMode
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.OrchestrationLineUpdateManyWithoutWorkflowNestedInput
+  tasks?: Prisma.WorkflowTaskUpdateManyWithoutWorkflowNestedInput
+  mergeGates?: Prisma.WorkflowMergeGateUpdateManyWithoutWorkflowNestedInput
+  triggers?: Prisma.WorkflowTriggerUpdateManyWithoutWorkflowNestedInput
+  fileBindings?: Prisma.WorkflowFileBindingUpdateManyWithoutWorkflowNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUpdateManyWithoutWorkflowNestedInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUpdateManyWithoutWorkflowNestedInput
+  conflictEvents?: Prisma.ConflictEventUpdateManyWithoutWorkflowNestedInput
+}
+
+export type WorkflowUncheckedUpdateWithoutStagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumWorkflowModeFieldUpdateOperationsInput | $Enums.WorkflowMode
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutWorkflowNestedInput
+  tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutWorkflowNestedInput
+  mergeGates?: Prisma.WorkflowMergeGateUncheckedUpdateManyWithoutWorkflowNestedInput
+  triggers?: Prisma.WorkflowTriggerUncheckedUpdateManyWithoutWorkflowNestedInput
+  fileBindings?: Prisma.WorkflowFileBindingUncheckedUpdateManyWithoutWorkflowNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedUpdateManyWithoutWorkflowNestedInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedUpdateManyWithoutWorkflowNestedInput
+  conflictEvents?: Prisma.ConflictEventUncheckedUpdateManyWithoutWorkflowNestedInput
+}
+
+export type WorkflowCreateWithoutFileBindingsInput = {
+  id?: string
+  name: string
+  description?: string
+  mode?: $Enums.WorkflowMode
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.OrchestrationLineCreateNestedManyWithoutWorkflowInput
+  tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutWorkflowInput
+  mergeGates?: Prisma.WorkflowMergeGateCreateNestedManyWithoutWorkflowInput
+  triggers?: Prisma.WorkflowTriggerCreateNestedManyWithoutWorkflowInput
+  stages?: Prisma.WorkflowStageCreateNestedManyWithoutWorkflowInput
+  permissionActions?: Prisma.WorkflowPermissionActionCreateNestedManyWithoutWorkflowInput
+  versionSnapshots?: Prisma.FileVersionSnapshotCreateNestedManyWithoutWorkflowInput
+  conflictEvents?: Prisma.ConflictEventCreateNestedManyWithoutWorkflowInput
+}
+
+export type WorkflowUncheckedCreateWithoutFileBindingsInput = {
+  id?: string
+  name: string
+  description?: string
+  mode?: $Enums.WorkflowMode
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutWorkflowInput
+  tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutWorkflowInput
+  mergeGates?: Prisma.WorkflowMergeGateUncheckedCreateNestedManyWithoutWorkflowInput
+  triggers?: Prisma.WorkflowTriggerUncheckedCreateNestedManyWithoutWorkflowInput
+  stages?: Prisma.WorkflowStageUncheckedCreateNestedManyWithoutWorkflowInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedCreateNestedManyWithoutWorkflowInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedCreateNestedManyWithoutWorkflowInput
+  conflictEvents?: Prisma.ConflictEventUncheckedCreateNestedManyWithoutWorkflowInput
+}
+
+export type WorkflowCreateOrConnectWithoutFileBindingsInput = {
+  where: Prisma.WorkflowWhereUniqueInput
+  create: Prisma.XOR<Prisma.WorkflowCreateWithoutFileBindingsInput, Prisma.WorkflowUncheckedCreateWithoutFileBindingsInput>
+}
+
+export type WorkflowUpsertWithoutFileBindingsInput = {
+  update: Prisma.XOR<Prisma.WorkflowUpdateWithoutFileBindingsInput, Prisma.WorkflowUncheckedUpdateWithoutFileBindingsInput>
+  create: Prisma.XOR<Prisma.WorkflowCreateWithoutFileBindingsInput, Prisma.WorkflowUncheckedCreateWithoutFileBindingsInput>
+  where?: Prisma.WorkflowWhereInput
+}
+
+export type WorkflowUpdateToOneWithWhereWithoutFileBindingsInput = {
+  where?: Prisma.WorkflowWhereInput
+  data: Prisma.XOR<Prisma.WorkflowUpdateWithoutFileBindingsInput, Prisma.WorkflowUncheckedUpdateWithoutFileBindingsInput>
+}
+
+export type WorkflowUpdateWithoutFileBindingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumWorkflowModeFieldUpdateOperationsInput | $Enums.WorkflowMode
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.OrchestrationLineUpdateManyWithoutWorkflowNestedInput
+  tasks?: Prisma.WorkflowTaskUpdateManyWithoutWorkflowNestedInput
+  mergeGates?: Prisma.WorkflowMergeGateUpdateManyWithoutWorkflowNestedInput
+  triggers?: Prisma.WorkflowTriggerUpdateManyWithoutWorkflowNestedInput
+  stages?: Prisma.WorkflowStageUpdateManyWithoutWorkflowNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUpdateManyWithoutWorkflowNestedInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUpdateManyWithoutWorkflowNestedInput
+  conflictEvents?: Prisma.ConflictEventUpdateManyWithoutWorkflowNestedInput
+}
+
+export type WorkflowUncheckedUpdateWithoutFileBindingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumWorkflowModeFieldUpdateOperationsInput | $Enums.WorkflowMode
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutWorkflowNestedInput
+  tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutWorkflowNestedInput
+  mergeGates?: Prisma.WorkflowMergeGateUncheckedUpdateManyWithoutWorkflowNestedInput
+  triggers?: Prisma.WorkflowTriggerUncheckedUpdateManyWithoutWorkflowNestedInput
+  stages?: Prisma.WorkflowStageUncheckedUpdateManyWithoutWorkflowNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedUpdateManyWithoutWorkflowNestedInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedUpdateManyWithoutWorkflowNestedInput
+  conflictEvents?: Prisma.ConflictEventUncheckedUpdateManyWithoutWorkflowNestedInput
+}
+
+export type WorkflowCreateWithoutPermissionActionsInput = {
+  id?: string
+  name: string
+  description?: string
+  mode?: $Enums.WorkflowMode
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.OrchestrationLineCreateNestedManyWithoutWorkflowInput
+  tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutWorkflowInput
+  mergeGates?: Prisma.WorkflowMergeGateCreateNestedManyWithoutWorkflowInput
+  triggers?: Prisma.WorkflowTriggerCreateNestedManyWithoutWorkflowInput
+  stages?: Prisma.WorkflowStageCreateNestedManyWithoutWorkflowInput
+  fileBindings?: Prisma.WorkflowFileBindingCreateNestedManyWithoutWorkflowInput
+  versionSnapshots?: Prisma.FileVersionSnapshotCreateNestedManyWithoutWorkflowInput
+  conflictEvents?: Prisma.ConflictEventCreateNestedManyWithoutWorkflowInput
+}
+
+export type WorkflowUncheckedCreateWithoutPermissionActionsInput = {
+  id?: string
+  name: string
+  description?: string
+  mode?: $Enums.WorkflowMode
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutWorkflowInput
+  tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutWorkflowInput
+  mergeGates?: Prisma.WorkflowMergeGateUncheckedCreateNestedManyWithoutWorkflowInput
+  triggers?: Prisma.WorkflowTriggerUncheckedCreateNestedManyWithoutWorkflowInput
+  stages?: Prisma.WorkflowStageUncheckedCreateNestedManyWithoutWorkflowInput
+  fileBindings?: Prisma.WorkflowFileBindingUncheckedCreateNestedManyWithoutWorkflowInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedCreateNestedManyWithoutWorkflowInput
+  conflictEvents?: Prisma.ConflictEventUncheckedCreateNestedManyWithoutWorkflowInput
+}
+
+export type WorkflowCreateOrConnectWithoutPermissionActionsInput = {
+  where: Prisma.WorkflowWhereUniqueInput
+  create: Prisma.XOR<Prisma.WorkflowCreateWithoutPermissionActionsInput, Prisma.WorkflowUncheckedCreateWithoutPermissionActionsInput>
+}
+
+export type WorkflowUpsertWithoutPermissionActionsInput = {
+  update: Prisma.XOR<Prisma.WorkflowUpdateWithoutPermissionActionsInput, Prisma.WorkflowUncheckedUpdateWithoutPermissionActionsInput>
+  create: Prisma.XOR<Prisma.WorkflowCreateWithoutPermissionActionsInput, Prisma.WorkflowUncheckedCreateWithoutPermissionActionsInput>
+  where?: Prisma.WorkflowWhereInput
+}
+
+export type WorkflowUpdateToOneWithWhereWithoutPermissionActionsInput = {
+  where?: Prisma.WorkflowWhereInput
+  data: Prisma.XOR<Prisma.WorkflowUpdateWithoutPermissionActionsInput, Prisma.WorkflowUncheckedUpdateWithoutPermissionActionsInput>
+}
+
+export type WorkflowUpdateWithoutPermissionActionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumWorkflowModeFieldUpdateOperationsInput | $Enums.WorkflowMode
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.OrchestrationLineUpdateManyWithoutWorkflowNestedInput
+  tasks?: Prisma.WorkflowTaskUpdateManyWithoutWorkflowNestedInput
+  mergeGates?: Prisma.WorkflowMergeGateUpdateManyWithoutWorkflowNestedInput
+  triggers?: Prisma.WorkflowTriggerUpdateManyWithoutWorkflowNestedInput
+  stages?: Prisma.WorkflowStageUpdateManyWithoutWorkflowNestedInput
+  fileBindings?: Prisma.WorkflowFileBindingUpdateManyWithoutWorkflowNestedInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUpdateManyWithoutWorkflowNestedInput
+  conflictEvents?: Prisma.ConflictEventUpdateManyWithoutWorkflowNestedInput
+}
+
+export type WorkflowUncheckedUpdateWithoutPermissionActionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumWorkflowModeFieldUpdateOperationsInput | $Enums.WorkflowMode
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutWorkflowNestedInput
+  tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutWorkflowNestedInput
+  mergeGates?: Prisma.WorkflowMergeGateUncheckedUpdateManyWithoutWorkflowNestedInput
+  triggers?: Prisma.WorkflowTriggerUncheckedUpdateManyWithoutWorkflowNestedInput
+  stages?: Prisma.WorkflowStageUncheckedUpdateManyWithoutWorkflowNestedInput
+  fileBindings?: Prisma.WorkflowFileBindingUncheckedUpdateManyWithoutWorkflowNestedInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedUpdateManyWithoutWorkflowNestedInput
+  conflictEvents?: Prisma.ConflictEventUncheckedUpdateManyWithoutWorkflowNestedInput
+}
+
+export type WorkflowCreateWithoutVersionSnapshotsInput = {
+  id?: string
+  name: string
+  description?: string
+  mode?: $Enums.WorkflowMode
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.OrchestrationLineCreateNestedManyWithoutWorkflowInput
+  tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutWorkflowInput
+  mergeGates?: Prisma.WorkflowMergeGateCreateNestedManyWithoutWorkflowInput
+  triggers?: Prisma.WorkflowTriggerCreateNestedManyWithoutWorkflowInput
+  stages?: Prisma.WorkflowStageCreateNestedManyWithoutWorkflowInput
+  fileBindings?: Prisma.WorkflowFileBindingCreateNestedManyWithoutWorkflowInput
+  permissionActions?: Prisma.WorkflowPermissionActionCreateNestedManyWithoutWorkflowInput
+  conflictEvents?: Prisma.ConflictEventCreateNestedManyWithoutWorkflowInput
+}
+
+export type WorkflowUncheckedCreateWithoutVersionSnapshotsInput = {
+  id?: string
+  name: string
+  description?: string
+  mode?: $Enums.WorkflowMode
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutWorkflowInput
+  tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutWorkflowInput
+  mergeGates?: Prisma.WorkflowMergeGateUncheckedCreateNestedManyWithoutWorkflowInput
+  triggers?: Prisma.WorkflowTriggerUncheckedCreateNestedManyWithoutWorkflowInput
+  stages?: Prisma.WorkflowStageUncheckedCreateNestedManyWithoutWorkflowInput
+  fileBindings?: Prisma.WorkflowFileBindingUncheckedCreateNestedManyWithoutWorkflowInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedCreateNestedManyWithoutWorkflowInput
+  conflictEvents?: Prisma.ConflictEventUncheckedCreateNestedManyWithoutWorkflowInput
+}
+
+export type WorkflowCreateOrConnectWithoutVersionSnapshotsInput = {
+  where: Prisma.WorkflowWhereUniqueInput
+  create: Prisma.XOR<Prisma.WorkflowCreateWithoutVersionSnapshotsInput, Prisma.WorkflowUncheckedCreateWithoutVersionSnapshotsInput>
+}
+
+export type WorkflowUpsertWithoutVersionSnapshotsInput = {
+  update: Prisma.XOR<Prisma.WorkflowUpdateWithoutVersionSnapshotsInput, Prisma.WorkflowUncheckedUpdateWithoutVersionSnapshotsInput>
+  create: Prisma.XOR<Prisma.WorkflowCreateWithoutVersionSnapshotsInput, Prisma.WorkflowUncheckedCreateWithoutVersionSnapshotsInput>
+  where?: Prisma.WorkflowWhereInput
+}
+
+export type WorkflowUpdateToOneWithWhereWithoutVersionSnapshotsInput = {
+  where?: Prisma.WorkflowWhereInput
+  data: Prisma.XOR<Prisma.WorkflowUpdateWithoutVersionSnapshotsInput, Prisma.WorkflowUncheckedUpdateWithoutVersionSnapshotsInput>
+}
+
+export type WorkflowUpdateWithoutVersionSnapshotsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumWorkflowModeFieldUpdateOperationsInput | $Enums.WorkflowMode
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.OrchestrationLineUpdateManyWithoutWorkflowNestedInput
+  tasks?: Prisma.WorkflowTaskUpdateManyWithoutWorkflowNestedInput
+  mergeGates?: Prisma.WorkflowMergeGateUpdateManyWithoutWorkflowNestedInput
+  triggers?: Prisma.WorkflowTriggerUpdateManyWithoutWorkflowNestedInput
+  stages?: Prisma.WorkflowStageUpdateManyWithoutWorkflowNestedInput
+  fileBindings?: Prisma.WorkflowFileBindingUpdateManyWithoutWorkflowNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUpdateManyWithoutWorkflowNestedInput
+  conflictEvents?: Prisma.ConflictEventUpdateManyWithoutWorkflowNestedInput
+}
+
+export type WorkflowUncheckedUpdateWithoutVersionSnapshotsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumWorkflowModeFieldUpdateOperationsInput | $Enums.WorkflowMode
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutWorkflowNestedInput
+  tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutWorkflowNestedInput
+  mergeGates?: Prisma.WorkflowMergeGateUncheckedUpdateManyWithoutWorkflowNestedInput
+  triggers?: Prisma.WorkflowTriggerUncheckedUpdateManyWithoutWorkflowNestedInput
+  stages?: Prisma.WorkflowStageUncheckedUpdateManyWithoutWorkflowNestedInput
+  fileBindings?: Prisma.WorkflowFileBindingUncheckedUpdateManyWithoutWorkflowNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedUpdateManyWithoutWorkflowNestedInput
+  conflictEvents?: Prisma.ConflictEventUncheckedUpdateManyWithoutWorkflowNestedInput
+}
+
+export type WorkflowCreateWithoutConflictEventsInput = {
+  id?: string
+  name: string
+  description?: string
+  mode?: $Enums.WorkflowMode
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.OrchestrationLineCreateNestedManyWithoutWorkflowInput
+  tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutWorkflowInput
+  mergeGates?: Prisma.WorkflowMergeGateCreateNestedManyWithoutWorkflowInput
+  triggers?: Prisma.WorkflowTriggerCreateNestedManyWithoutWorkflowInput
+  stages?: Prisma.WorkflowStageCreateNestedManyWithoutWorkflowInput
+  fileBindings?: Prisma.WorkflowFileBindingCreateNestedManyWithoutWorkflowInput
+  permissionActions?: Prisma.WorkflowPermissionActionCreateNestedManyWithoutWorkflowInput
+  versionSnapshots?: Prisma.FileVersionSnapshotCreateNestedManyWithoutWorkflowInput
+}
+
+export type WorkflowUncheckedCreateWithoutConflictEventsInput = {
+  id?: string
+  name: string
+  description?: string
+  mode?: $Enums.WorkflowMode
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutWorkflowInput
+  tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutWorkflowInput
+  mergeGates?: Prisma.WorkflowMergeGateUncheckedCreateNestedManyWithoutWorkflowInput
+  triggers?: Prisma.WorkflowTriggerUncheckedCreateNestedManyWithoutWorkflowInput
+  stages?: Prisma.WorkflowStageUncheckedCreateNestedManyWithoutWorkflowInput
+  fileBindings?: Prisma.WorkflowFileBindingUncheckedCreateNestedManyWithoutWorkflowInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedCreateNestedManyWithoutWorkflowInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedCreateNestedManyWithoutWorkflowInput
+}
+
+export type WorkflowCreateOrConnectWithoutConflictEventsInput = {
+  where: Prisma.WorkflowWhereUniqueInput
+  create: Prisma.XOR<Prisma.WorkflowCreateWithoutConflictEventsInput, Prisma.WorkflowUncheckedCreateWithoutConflictEventsInput>
+}
+
+export type WorkflowUpsertWithoutConflictEventsInput = {
+  update: Prisma.XOR<Prisma.WorkflowUpdateWithoutConflictEventsInput, Prisma.WorkflowUncheckedUpdateWithoutConflictEventsInput>
+  create: Prisma.XOR<Prisma.WorkflowCreateWithoutConflictEventsInput, Prisma.WorkflowUncheckedCreateWithoutConflictEventsInput>
+  where?: Prisma.WorkflowWhereInput
+}
+
+export type WorkflowUpdateToOneWithWhereWithoutConflictEventsInput = {
+  where?: Prisma.WorkflowWhereInput
+  data: Prisma.XOR<Prisma.WorkflowUpdateWithoutConflictEventsInput, Prisma.WorkflowUncheckedUpdateWithoutConflictEventsInput>
+}
+
+export type WorkflowUpdateWithoutConflictEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumWorkflowModeFieldUpdateOperationsInput | $Enums.WorkflowMode
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.OrchestrationLineUpdateManyWithoutWorkflowNestedInput
+  tasks?: Prisma.WorkflowTaskUpdateManyWithoutWorkflowNestedInput
+  mergeGates?: Prisma.WorkflowMergeGateUpdateManyWithoutWorkflowNestedInput
+  triggers?: Prisma.WorkflowTriggerUpdateManyWithoutWorkflowNestedInput
+  stages?: Prisma.WorkflowStageUpdateManyWithoutWorkflowNestedInput
+  fileBindings?: Prisma.WorkflowFileBindingUpdateManyWithoutWorkflowNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUpdateManyWithoutWorkflowNestedInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUpdateManyWithoutWorkflowNestedInput
+}
+
+export type WorkflowUncheckedUpdateWithoutConflictEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumWorkflowModeFieldUpdateOperationsInput | $Enums.WorkflowMode
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutWorkflowNestedInput
+  tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutWorkflowNestedInput
+  mergeGates?: Prisma.WorkflowMergeGateUncheckedUpdateManyWithoutWorkflowNestedInput
+  triggers?: Prisma.WorkflowTriggerUncheckedUpdateManyWithoutWorkflowNestedInput
+  stages?: Prisma.WorkflowStageUncheckedUpdateManyWithoutWorkflowNestedInput
+  fileBindings?: Prisma.WorkflowFileBindingUncheckedUpdateManyWithoutWorkflowNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedUpdateManyWithoutWorkflowNestedInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedUpdateManyWithoutWorkflowNestedInput
+}
+
 export type WorkflowCreateWithoutTriggersInput = {
   id?: string
   name: string
@@ -468,6 +1017,11 @@ export type WorkflowCreateWithoutTriggersInput = {
   lines?: Prisma.OrchestrationLineCreateNestedManyWithoutWorkflowInput
   tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutWorkflowInput
   mergeGates?: Prisma.WorkflowMergeGateCreateNestedManyWithoutWorkflowInput
+  stages?: Prisma.WorkflowStageCreateNestedManyWithoutWorkflowInput
+  fileBindings?: Prisma.WorkflowFileBindingCreateNestedManyWithoutWorkflowInput
+  permissionActions?: Prisma.WorkflowPermissionActionCreateNestedManyWithoutWorkflowInput
+  versionSnapshots?: Prisma.FileVersionSnapshotCreateNestedManyWithoutWorkflowInput
+  conflictEvents?: Prisma.ConflictEventCreateNestedManyWithoutWorkflowInput
 }
 
 export type WorkflowUncheckedCreateWithoutTriggersInput = {
@@ -481,6 +1035,11 @@ export type WorkflowUncheckedCreateWithoutTriggersInput = {
   lines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutWorkflowInput
   tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutWorkflowInput
   mergeGates?: Prisma.WorkflowMergeGateUncheckedCreateNestedManyWithoutWorkflowInput
+  stages?: Prisma.WorkflowStageUncheckedCreateNestedManyWithoutWorkflowInput
+  fileBindings?: Prisma.WorkflowFileBindingUncheckedCreateNestedManyWithoutWorkflowInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedCreateNestedManyWithoutWorkflowInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedCreateNestedManyWithoutWorkflowInput
+  conflictEvents?: Prisma.ConflictEventUncheckedCreateNestedManyWithoutWorkflowInput
 }
 
 export type WorkflowCreateOrConnectWithoutTriggersInput = {
@@ -510,6 +1069,11 @@ export type WorkflowUpdateWithoutTriggersInput = {
   lines?: Prisma.OrchestrationLineUpdateManyWithoutWorkflowNestedInput
   tasks?: Prisma.WorkflowTaskUpdateManyWithoutWorkflowNestedInput
   mergeGates?: Prisma.WorkflowMergeGateUpdateManyWithoutWorkflowNestedInput
+  stages?: Prisma.WorkflowStageUpdateManyWithoutWorkflowNestedInput
+  fileBindings?: Prisma.WorkflowFileBindingUpdateManyWithoutWorkflowNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUpdateManyWithoutWorkflowNestedInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUpdateManyWithoutWorkflowNestedInput
+  conflictEvents?: Prisma.ConflictEventUpdateManyWithoutWorkflowNestedInput
 }
 
 export type WorkflowUncheckedUpdateWithoutTriggersInput = {
@@ -523,6 +1087,11 @@ export type WorkflowUncheckedUpdateWithoutTriggersInput = {
   lines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutWorkflowNestedInput
   tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutWorkflowNestedInput
   mergeGates?: Prisma.WorkflowMergeGateUncheckedUpdateManyWithoutWorkflowNestedInput
+  stages?: Prisma.WorkflowStageUncheckedUpdateManyWithoutWorkflowNestedInput
+  fileBindings?: Prisma.WorkflowFileBindingUncheckedUpdateManyWithoutWorkflowNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedUpdateManyWithoutWorkflowNestedInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedUpdateManyWithoutWorkflowNestedInput
+  conflictEvents?: Prisma.ConflictEventUncheckedUpdateManyWithoutWorkflowNestedInput
 }
 
 export type WorkflowCreateWithoutLinesInput = {
@@ -536,6 +1105,11 @@ export type WorkflowCreateWithoutLinesInput = {
   tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutWorkflowInput
   mergeGates?: Prisma.WorkflowMergeGateCreateNestedManyWithoutWorkflowInput
   triggers?: Prisma.WorkflowTriggerCreateNestedManyWithoutWorkflowInput
+  stages?: Prisma.WorkflowStageCreateNestedManyWithoutWorkflowInput
+  fileBindings?: Prisma.WorkflowFileBindingCreateNestedManyWithoutWorkflowInput
+  permissionActions?: Prisma.WorkflowPermissionActionCreateNestedManyWithoutWorkflowInput
+  versionSnapshots?: Prisma.FileVersionSnapshotCreateNestedManyWithoutWorkflowInput
+  conflictEvents?: Prisma.ConflictEventCreateNestedManyWithoutWorkflowInput
 }
 
 export type WorkflowUncheckedCreateWithoutLinesInput = {
@@ -549,6 +1123,11 @@ export type WorkflowUncheckedCreateWithoutLinesInput = {
   tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutWorkflowInput
   mergeGates?: Prisma.WorkflowMergeGateUncheckedCreateNestedManyWithoutWorkflowInput
   triggers?: Prisma.WorkflowTriggerUncheckedCreateNestedManyWithoutWorkflowInput
+  stages?: Prisma.WorkflowStageUncheckedCreateNestedManyWithoutWorkflowInput
+  fileBindings?: Prisma.WorkflowFileBindingUncheckedCreateNestedManyWithoutWorkflowInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedCreateNestedManyWithoutWorkflowInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedCreateNestedManyWithoutWorkflowInput
+  conflictEvents?: Prisma.ConflictEventUncheckedCreateNestedManyWithoutWorkflowInput
 }
 
 export type WorkflowCreateOrConnectWithoutLinesInput = {
@@ -578,6 +1157,11 @@ export type WorkflowUpdateWithoutLinesInput = {
   tasks?: Prisma.WorkflowTaskUpdateManyWithoutWorkflowNestedInput
   mergeGates?: Prisma.WorkflowMergeGateUpdateManyWithoutWorkflowNestedInput
   triggers?: Prisma.WorkflowTriggerUpdateManyWithoutWorkflowNestedInput
+  stages?: Prisma.WorkflowStageUpdateManyWithoutWorkflowNestedInput
+  fileBindings?: Prisma.WorkflowFileBindingUpdateManyWithoutWorkflowNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUpdateManyWithoutWorkflowNestedInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUpdateManyWithoutWorkflowNestedInput
+  conflictEvents?: Prisma.ConflictEventUpdateManyWithoutWorkflowNestedInput
 }
 
 export type WorkflowUncheckedUpdateWithoutLinesInput = {
@@ -591,6 +1175,11 @@ export type WorkflowUncheckedUpdateWithoutLinesInput = {
   tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutWorkflowNestedInput
   mergeGates?: Prisma.WorkflowMergeGateUncheckedUpdateManyWithoutWorkflowNestedInput
   triggers?: Prisma.WorkflowTriggerUncheckedUpdateManyWithoutWorkflowNestedInput
+  stages?: Prisma.WorkflowStageUncheckedUpdateManyWithoutWorkflowNestedInput
+  fileBindings?: Prisma.WorkflowFileBindingUncheckedUpdateManyWithoutWorkflowNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedUpdateManyWithoutWorkflowNestedInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedUpdateManyWithoutWorkflowNestedInput
+  conflictEvents?: Prisma.ConflictEventUncheckedUpdateManyWithoutWorkflowNestedInput
 }
 
 export type WorkflowCreateWithoutTasksInput = {
@@ -604,6 +1193,11 @@ export type WorkflowCreateWithoutTasksInput = {
   lines?: Prisma.OrchestrationLineCreateNestedManyWithoutWorkflowInput
   mergeGates?: Prisma.WorkflowMergeGateCreateNestedManyWithoutWorkflowInput
   triggers?: Prisma.WorkflowTriggerCreateNestedManyWithoutWorkflowInput
+  stages?: Prisma.WorkflowStageCreateNestedManyWithoutWorkflowInput
+  fileBindings?: Prisma.WorkflowFileBindingCreateNestedManyWithoutWorkflowInput
+  permissionActions?: Prisma.WorkflowPermissionActionCreateNestedManyWithoutWorkflowInput
+  versionSnapshots?: Prisma.FileVersionSnapshotCreateNestedManyWithoutWorkflowInput
+  conflictEvents?: Prisma.ConflictEventCreateNestedManyWithoutWorkflowInput
 }
 
 export type WorkflowUncheckedCreateWithoutTasksInput = {
@@ -617,6 +1211,11 @@ export type WorkflowUncheckedCreateWithoutTasksInput = {
   lines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutWorkflowInput
   mergeGates?: Prisma.WorkflowMergeGateUncheckedCreateNestedManyWithoutWorkflowInput
   triggers?: Prisma.WorkflowTriggerUncheckedCreateNestedManyWithoutWorkflowInput
+  stages?: Prisma.WorkflowStageUncheckedCreateNestedManyWithoutWorkflowInput
+  fileBindings?: Prisma.WorkflowFileBindingUncheckedCreateNestedManyWithoutWorkflowInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedCreateNestedManyWithoutWorkflowInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedCreateNestedManyWithoutWorkflowInput
+  conflictEvents?: Prisma.ConflictEventUncheckedCreateNestedManyWithoutWorkflowInput
 }
 
 export type WorkflowCreateOrConnectWithoutTasksInput = {
@@ -646,6 +1245,11 @@ export type WorkflowUpdateWithoutTasksInput = {
   lines?: Prisma.OrchestrationLineUpdateManyWithoutWorkflowNestedInput
   mergeGates?: Prisma.WorkflowMergeGateUpdateManyWithoutWorkflowNestedInput
   triggers?: Prisma.WorkflowTriggerUpdateManyWithoutWorkflowNestedInput
+  stages?: Prisma.WorkflowStageUpdateManyWithoutWorkflowNestedInput
+  fileBindings?: Prisma.WorkflowFileBindingUpdateManyWithoutWorkflowNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUpdateManyWithoutWorkflowNestedInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUpdateManyWithoutWorkflowNestedInput
+  conflictEvents?: Prisma.ConflictEventUpdateManyWithoutWorkflowNestedInput
 }
 
 export type WorkflowUncheckedUpdateWithoutTasksInput = {
@@ -659,6 +1263,11 @@ export type WorkflowUncheckedUpdateWithoutTasksInput = {
   lines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutWorkflowNestedInput
   mergeGates?: Prisma.WorkflowMergeGateUncheckedUpdateManyWithoutWorkflowNestedInput
   triggers?: Prisma.WorkflowTriggerUncheckedUpdateManyWithoutWorkflowNestedInput
+  stages?: Prisma.WorkflowStageUncheckedUpdateManyWithoutWorkflowNestedInput
+  fileBindings?: Prisma.WorkflowFileBindingUncheckedUpdateManyWithoutWorkflowNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedUpdateManyWithoutWorkflowNestedInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedUpdateManyWithoutWorkflowNestedInput
+  conflictEvents?: Prisma.ConflictEventUncheckedUpdateManyWithoutWorkflowNestedInput
 }
 
 export type WorkflowCreateWithoutMergeGatesInput = {
@@ -672,6 +1281,11 @@ export type WorkflowCreateWithoutMergeGatesInput = {
   lines?: Prisma.OrchestrationLineCreateNestedManyWithoutWorkflowInput
   tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutWorkflowInput
   triggers?: Prisma.WorkflowTriggerCreateNestedManyWithoutWorkflowInput
+  stages?: Prisma.WorkflowStageCreateNestedManyWithoutWorkflowInput
+  fileBindings?: Prisma.WorkflowFileBindingCreateNestedManyWithoutWorkflowInput
+  permissionActions?: Prisma.WorkflowPermissionActionCreateNestedManyWithoutWorkflowInput
+  versionSnapshots?: Prisma.FileVersionSnapshotCreateNestedManyWithoutWorkflowInput
+  conflictEvents?: Prisma.ConflictEventCreateNestedManyWithoutWorkflowInput
 }
 
 export type WorkflowUncheckedCreateWithoutMergeGatesInput = {
@@ -685,6 +1299,11 @@ export type WorkflowUncheckedCreateWithoutMergeGatesInput = {
   lines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutWorkflowInput
   tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutWorkflowInput
   triggers?: Prisma.WorkflowTriggerUncheckedCreateNestedManyWithoutWorkflowInput
+  stages?: Prisma.WorkflowStageUncheckedCreateNestedManyWithoutWorkflowInput
+  fileBindings?: Prisma.WorkflowFileBindingUncheckedCreateNestedManyWithoutWorkflowInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedCreateNestedManyWithoutWorkflowInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedCreateNestedManyWithoutWorkflowInput
+  conflictEvents?: Prisma.ConflictEventUncheckedCreateNestedManyWithoutWorkflowInput
 }
 
 export type WorkflowCreateOrConnectWithoutMergeGatesInput = {
@@ -714,6 +1333,11 @@ export type WorkflowUpdateWithoutMergeGatesInput = {
   lines?: Prisma.OrchestrationLineUpdateManyWithoutWorkflowNestedInput
   tasks?: Prisma.WorkflowTaskUpdateManyWithoutWorkflowNestedInput
   triggers?: Prisma.WorkflowTriggerUpdateManyWithoutWorkflowNestedInput
+  stages?: Prisma.WorkflowStageUpdateManyWithoutWorkflowNestedInput
+  fileBindings?: Prisma.WorkflowFileBindingUpdateManyWithoutWorkflowNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUpdateManyWithoutWorkflowNestedInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUpdateManyWithoutWorkflowNestedInput
+  conflictEvents?: Prisma.ConflictEventUpdateManyWithoutWorkflowNestedInput
 }
 
 export type WorkflowUncheckedUpdateWithoutMergeGatesInput = {
@@ -727,6 +1351,11 @@ export type WorkflowUncheckedUpdateWithoutMergeGatesInput = {
   lines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutWorkflowNestedInput
   tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutWorkflowNestedInput
   triggers?: Prisma.WorkflowTriggerUncheckedUpdateManyWithoutWorkflowNestedInput
+  stages?: Prisma.WorkflowStageUncheckedUpdateManyWithoutWorkflowNestedInput
+  fileBindings?: Prisma.WorkflowFileBindingUncheckedUpdateManyWithoutWorkflowNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedUpdateManyWithoutWorkflowNestedInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedUpdateManyWithoutWorkflowNestedInput
+  conflictEvents?: Prisma.ConflictEventUncheckedUpdateManyWithoutWorkflowNestedInput
 }
 
 
@@ -739,6 +1368,11 @@ export type WorkflowCountOutputType = {
   tasks: number
   mergeGates: number
   triggers: number
+  stages: number
+  fileBindings: number
+  permissionActions: number
+  versionSnapshots: number
+  conflictEvents: number
 }
 
 export type WorkflowCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -746,6 +1380,11 @@ export type WorkflowCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   tasks?: boolean | WorkflowCountOutputTypeCountTasksArgs
   mergeGates?: boolean | WorkflowCountOutputTypeCountMergeGatesArgs
   triggers?: boolean | WorkflowCountOutputTypeCountTriggersArgs
+  stages?: boolean | WorkflowCountOutputTypeCountStagesArgs
+  fileBindings?: boolean | WorkflowCountOutputTypeCountFileBindingsArgs
+  permissionActions?: boolean | WorkflowCountOutputTypeCountPermissionActionsArgs
+  versionSnapshots?: boolean | WorkflowCountOutputTypeCountVersionSnapshotsArgs
+  conflictEvents?: boolean | WorkflowCountOutputTypeCountConflictEventsArgs
 }
 
 /**
@@ -786,6 +1425,41 @@ export type WorkflowCountOutputTypeCountTriggersArgs<ExtArgs extends runtime.Typ
   where?: Prisma.WorkflowTriggerWhereInput
 }
 
+/**
+ * WorkflowCountOutputType without action
+ */
+export type WorkflowCountOutputTypeCountStagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WorkflowStageWhereInput
+}
+
+/**
+ * WorkflowCountOutputType without action
+ */
+export type WorkflowCountOutputTypeCountFileBindingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WorkflowFileBindingWhereInput
+}
+
+/**
+ * WorkflowCountOutputType without action
+ */
+export type WorkflowCountOutputTypeCountPermissionActionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WorkflowPermissionActionWhereInput
+}
+
+/**
+ * WorkflowCountOutputType without action
+ */
+export type WorkflowCountOutputTypeCountVersionSnapshotsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FileVersionSnapshotWhereInput
+}
+
+/**
+ * WorkflowCountOutputType without action
+ */
+export type WorkflowCountOutputTypeCountConflictEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ConflictEventWhereInput
+}
+
 
 export type WorkflowSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -799,6 +1473,11 @@ export type WorkflowSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   tasks?: boolean | Prisma.Workflow$tasksArgs<ExtArgs>
   mergeGates?: boolean | Prisma.Workflow$mergeGatesArgs<ExtArgs>
   triggers?: boolean | Prisma.Workflow$triggersArgs<ExtArgs>
+  stages?: boolean | Prisma.Workflow$stagesArgs<ExtArgs>
+  fileBindings?: boolean | Prisma.Workflow$fileBindingsArgs<ExtArgs>
+  permissionActions?: boolean | Prisma.Workflow$permissionActionsArgs<ExtArgs>
+  versionSnapshots?: boolean | Prisma.Workflow$versionSnapshotsArgs<ExtArgs>
+  conflictEvents?: boolean | Prisma.Workflow$conflictEventsArgs<ExtArgs>
   _count?: boolean | Prisma.WorkflowCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["workflow"]>
 
@@ -838,6 +1517,11 @@ export type WorkflowInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   tasks?: boolean | Prisma.Workflow$tasksArgs<ExtArgs>
   mergeGates?: boolean | Prisma.Workflow$mergeGatesArgs<ExtArgs>
   triggers?: boolean | Prisma.Workflow$triggersArgs<ExtArgs>
+  stages?: boolean | Prisma.Workflow$stagesArgs<ExtArgs>
+  fileBindings?: boolean | Prisma.Workflow$fileBindingsArgs<ExtArgs>
+  permissionActions?: boolean | Prisma.Workflow$permissionActionsArgs<ExtArgs>
+  versionSnapshots?: boolean | Prisma.Workflow$versionSnapshotsArgs<ExtArgs>
+  conflictEvents?: boolean | Prisma.Workflow$conflictEventsArgs<ExtArgs>
   _count?: boolean | Prisma.WorkflowCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type WorkflowIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -850,6 +1534,11 @@ export type $WorkflowPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     tasks: Prisma.$WorkflowTaskPayload<ExtArgs>[]
     mergeGates: Prisma.$WorkflowMergeGatePayload<ExtArgs>[]
     triggers: Prisma.$WorkflowTriggerPayload<ExtArgs>[]
+    stages: Prisma.$WorkflowStagePayload<ExtArgs>[]
+    fileBindings: Prisma.$WorkflowFileBindingPayload<ExtArgs>[]
+    permissionActions: Prisma.$WorkflowPermissionActionPayload<ExtArgs>[]
+    versionSnapshots: Prisma.$FileVersionSnapshotPayload<ExtArgs>[]
+    conflictEvents: Prisma.$ConflictEventPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1257,6 +1946,11 @@ export interface Prisma__WorkflowClient<T, Null = never, ExtArgs extends runtime
   tasks<T extends Prisma.Workflow$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workflow$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   mergeGates<T extends Prisma.Workflow$mergeGatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workflow$mergeGatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowMergeGatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   triggers<T extends Prisma.Workflow$triggersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workflow$triggersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowTriggerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  stages<T extends Prisma.Workflow$stagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workflow$stagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowStagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  fileBindings<T extends Prisma.Workflow$fileBindingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workflow$fileBindingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowFileBindingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  permissionActions<T extends Prisma.Workflow$permissionActionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workflow$permissionActionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowPermissionActionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  versionSnapshots<T extends Prisma.Workflow$versionSnapshotsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workflow$versionSnapshotsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FileVersionSnapshotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  conflictEvents<T extends Prisma.Workflow$conflictEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workflow$conflictEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConflictEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1779,6 +2473,126 @@ export type Workflow$triggersArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.WorkflowTriggerScalarFieldEnum | Prisma.WorkflowTriggerScalarFieldEnum[]
+}
+
+/**
+ * Workflow.stages
+ */
+export type Workflow$stagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WorkflowStage
+   */
+  select?: Prisma.WorkflowStageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WorkflowStage
+   */
+  omit?: Prisma.WorkflowStageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WorkflowStageInclude<ExtArgs> | null
+  where?: Prisma.WorkflowStageWhereInput
+  orderBy?: Prisma.WorkflowStageOrderByWithRelationInput | Prisma.WorkflowStageOrderByWithRelationInput[]
+  cursor?: Prisma.WorkflowStageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WorkflowStageScalarFieldEnum | Prisma.WorkflowStageScalarFieldEnum[]
+}
+
+/**
+ * Workflow.fileBindings
+ */
+export type Workflow$fileBindingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WorkflowFileBinding
+   */
+  select?: Prisma.WorkflowFileBindingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WorkflowFileBinding
+   */
+  omit?: Prisma.WorkflowFileBindingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WorkflowFileBindingInclude<ExtArgs> | null
+  where?: Prisma.WorkflowFileBindingWhereInput
+  orderBy?: Prisma.WorkflowFileBindingOrderByWithRelationInput | Prisma.WorkflowFileBindingOrderByWithRelationInput[]
+  cursor?: Prisma.WorkflowFileBindingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WorkflowFileBindingScalarFieldEnum | Prisma.WorkflowFileBindingScalarFieldEnum[]
+}
+
+/**
+ * Workflow.permissionActions
+ */
+export type Workflow$permissionActionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WorkflowPermissionAction
+   */
+  select?: Prisma.WorkflowPermissionActionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WorkflowPermissionAction
+   */
+  omit?: Prisma.WorkflowPermissionActionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WorkflowPermissionActionInclude<ExtArgs> | null
+  where?: Prisma.WorkflowPermissionActionWhereInput
+  orderBy?: Prisma.WorkflowPermissionActionOrderByWithRelationInput | Prisma.WorkflowPermissionActionOrderByWithRelationInput[]
+  cursor?: Prisma.WorkflowPermissionActionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WorkflowPermissionActionScalarFieldEnum | Prisma.WorkflowPermissionActionScalarFieldEnum[]
+}
+
+/**
+ * Workflow.versionSnapshots
+ */
+export type Workflow$versionSnapshotsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FileVersionSnapshot
+   */
+  select?: Prisma.FileVersionSnapshotSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FileVersionSnapshot
+   */
+  omit?: Prisma.FileVersionSnapshotOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FileVersionSnapshotInclude<ExtArgs> | null
+  where?: Prisma.FileVersionSnapshotWhereInput
+  orderBy?: Prisma.FileVersionSnapshotOrderByWithRelationInput | Prisma.FileVersionSnapshotOrderByWithRelationInput[]
+  cursor?: Prisma.FileVersionSnapshotWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FileVersionSnapshotScalarFieldEnum | Prisma.FileVersionSnapshotScalarFieldEnum[]
+}
+
+/**
+ * Workflow.conflictEvents
+ */
+export type Workflow$conflictEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ConflictEvent
+   */
+  select?: Prisma.ConflictEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ConflictEvent
+   */
+  omit?: Prisma.ConflictEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConflictEventInclude<ExtArgs> | null
+  where?: Prisma.ConflictEventWhereInput
+  orderBy?: Prisma.ConflictEventOrderByWithRelationInput | Prisma.ConflictEventOrderByWithRelationInput[]
+  cursor?: Prisma.ConflictEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConflictEventScalarFieldEnum | Prisma.ConflictEventScalarFieldEnum[]
 }
 
 /**

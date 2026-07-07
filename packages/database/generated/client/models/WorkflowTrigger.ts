@@ -515,10 +515,6 @@ export type EnumWorkflowTriggerStatusFieldUpdateOperationsInput = {
   set?: $Enums.WorkflowTriggerStatus
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type WorkflowTriggerCreateWithoutWorkflowInput = {
   id?: string
   type: $Enums.WorkflowTriggerType

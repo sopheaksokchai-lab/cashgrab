@@ -20,7 +20,48 @@
       "client secret",
       "redirect URL",
       "Graph scopes"
-    ]
+    ],
+    "configFields": [
+      {
+        "key": "tenantId",
+        "label": "Tenant ID",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "clientId",
+        "label": "Client ID",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "clientSecret",
+        "label": "Client Secret",
+        "type": "password",
+        "required": true
+      },
+      {
+        "key": "redirectUrl",
+        "label": "Redirect URL",
+        "type": "url",
+        "placeholder": "http://localhost:3002/api/data-hub/oauth/microsoft/callback"
+      },
+      {
+        "key": "scopes",
+        "label": "Graph Scopes",
+        "type": "textarea",
+        "placeholder": "Files.Read.All, Sites.Read.All, Mail.Read, Calendars.Read, User.Read.All"
+      }
+    ],
+    "config": {
+      "tenantId": "",
+      "scopes": "",
+      "redirectUrl": "",
+      "clientId": "",
+      "clientSecret": ""
+    },
+    "notes": "",
+    "updatedAt": "2026-07-07T05:19:27.771Z"
   },
   {
     "id": "office-local",
@@ -41,7 +82,27 @@
       "installed Human Agent runtime",
       "Windows user permission",
       "watched folders"
-    ]
+    ],
+    "configFields": [
+      {
+        "key": "runtimeDownloadUrl",
+        "label": "Runtime Download URL",
+        "type": "url"
+      },
+      {
+        "key": "watchFolders",
+        "label": "Watched Folders",
+        "type": "textarea",
+        "placeholder": "One folder path per line"
+      },
+      {
+        "key": "heartbeatSeconds",
+        "label": "Heartbeat Seconds",
+        "type": "number",
+        "placeholder": "60"
+      }
+    ],
+    "config": {}
   },
   {
     "id": "shared-folder",
@@ -61,7 +122,33 @@
       "folder path",
       "read permission",
       "scan schedule"
-    ]
+    ],
+    "configFields": [
+      {
+        "key": "rootPaths",
+        "label": "Root Folder Paths",
+        "type": "textarea",
+        "required": true,
+        "placeholder": "\\\\SERVER01\\Finance\n\\\\NAS01\\Projects"
+      },
+      {
+        "key": "username",
+        "label": "Username / Service Account",
+        "type": "text"
+      },
+      {
+        "key": "password",
+        "label": "Password",
+        "type": "password"
+      },
+      {
+        "key": "scanSchedule",
+        "label": "Scan Schedule",
+        "type": "text",
+        "placeholder": "manual, hourly, nightly"
+      }
+    ],
+    "config": {}
   },
   {
     "id": "exchange-on-prem",
@@ -82,7 +169,38 @@
       "auth method",
       "mailbox scope",
       "admin permission"
-    ]
+    ],
+    "configFields": [
+      {
+        "key": "exchangeUrl",
+        "label": "Exchange URL",
+        "type": "url",
+        "required": true
+      },
+      {
+        "key": "authMode",
+        "label": "Auth Mode",
+        "type": "text",
+        "placeholder": "EWS, IMAP, SMTP, OAuth"
+      },
+      {
+        "key": "username",
+        "label": "Username",
+        "type": "text"
+      },
+      {
+        "key": "password",
+        "label": "Password",
+        "type": "password"
+      },
+      {
+        "key": "mailboxScope",
+        "label": "Mailbox Scope",
+        "type": "textarea",
+        "placeholder": "Mailbox emails or groups"
+      }
+    ],
+    "config": {}
   },
   {
     "id": "salesforce",
@@ -106,7 +224,177 @@
       "client secret",
       "instance URL",
       "OAuth callback"
-    ]
+    ],
+    "configFields": [
+      {
+        "key": "instanceUrl",
+        "label": "Instance URL",
+        "type": "url",
+        "required": true
+      },
+      {
+        "key": "clientId",
+        "label": "Client ID",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "clientSecret",
+        "label": "Client Secret",
+        "type": "password",
+        "required": true
+      },
+      {
+        "key": "redirectUrl",
+        "label": "Redirect URL",
+        "type": "url"
+      },
+      {
+        "key": "apiVersion",
+        "label": "API Version",
+        "type": "text",
+        "placeholder": "v61.0"
+      }
+    ],
+    "config": {}
+  },
+  {
+    "id": "hubspot",
+    "name": "HubSpot",
+    "group": "CRM",
+    "lane": "cloud",
+    "status": "READY_FOR_CONFIG",
+    "description": "HubSpot connector for contacts, companies, deals, tickets, tasks, notes, and owners.",
+    "extracts": [
+      "contacts",
+      "companies",
+      "deals",
+      "tickets",
+      "tasks",
+      "notes",
+      "owners"
+    ],
+    "requiredInputs": [
+      "private app token or OAuth app",
+      "portal scope",
+      "field mapping"
+    ],
+    "configFields": [
+      {
+        "key": "accessToken",
+        "label": "Private App Token",
+        "type": "password",
+        "required": true
+      },
+      {
+        "key": "portalId",
+        "label": "Portal ID",
+        "type": "text"
+      },
+      {
+        "key": "fieldMapping",
+        "label": "Field Mapping JSON",
+        "type": "textarea"
+      }
+    ],
+    "config": {}
+  },
+  {
+    "id": "zoho-crm",
+    "name": "Zoho CRM",
+    "group": "CRM",
+    "lane": "cloud",
+    "status": "READY_FOR_CONFIG",
+    "description": "Zoho CRM connector for leads, accounts, contacts, deals, tasks, and notes.",
+    "extracts": [
+      "leads",
+      "accounts",
+      "contacts",
+      "deals",
+      "tasks",
+      "notes"
+    ],
+    "requiredInputs": [
+      "client id",
+      "client secret",
+      "refresh token",
+      "region"
+    ],
+    "configFields": [
+      {
+        "key": "region",
+        "label": "Region",
+        "type": "text",
+        "placeholder": "com, eu, in, com.au"
+      },
+      {
+        "key": "clientId",
+        "label": "Client ID",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "clientSecret",
+        "label": "Client Secret",
+        "type": "password",
+        "required": true
+      },
+      {
+        "key": "refreshToken",
+        "label": "Refresh Token",
+        "type": "password",
+        "required": true
+      }
+    ],
+    "config": {}
+  },
+  {
+    "id": "dynamics-365",
+    "name": "Microsoft Dynamics 365",
+    "group": "CRM",
+    "lane": "cloud",
+    "status": "READY_FOR_CONFIG",
+    "description": "Dynamics connector for accounts, contacts, opportunities, activities, and cases.",
+    "extracts": [
+      "accounts",
+      "contacts",
+      "opportunities",
+      "activities",
+      "cases"
+    ],
+    "requiredInputs": [
+      "tenant id",
+      "client id",
+      "client secret",
+      "environment URL"
+    ],
+    "configFields": [
+      {
+        "key": "environmentUrl",
+        "label": "Environment URL",
+        "type": "url",
+        "required": true
+      },
+      {
+        "key": "tenantId",
+        "label": "Tenant ID",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "clientId",
+        "label": "Client ID",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "clientSecret",
+        "label": "Client Secret",
+        "type": "password",
+        "required": true
+      }
+    ],
+    "config": {}
   },
   {
     "id": "generic-crm",
@@ -127,7 +415,30 @@
       "API base URL or export folder",
       "auth method",
       "field mapping"
-    ]
+    ],
+    "configFields": [
+      {
+        "key": "apiBaseUrl",
+        "label": "API Base URL",
+        "type": "url"
+      },
+      {
+        "key": "apiKey",
+        "label": "API Key",
+        "type": "password"
+      },
+      {
+        "key": "exportFolder",
+        "label": "Export Folder",
+        "type": "text"
+      },
+      {
+        "key": "fieldMapping",
+        "label": "Field Mapping JSON",
+        "type": "textarea"
+      }
+    ],
+    "config": {}
   },
   {
     "id": "power-bi",
@@ -146,7 +457,163 @@
       "Microsoft auth",
       "workspace id",
       "dataset permissions"
-    ]
+    ],
+    "configFields": [
+      {
+        "key": "tenantId",
+        "label": "Tenant ID",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "clientId",
+        "label": "Client ID",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "clientSecret",
+        "label": "Client Secret",
+        "type": "password",
+        "required": true
+      },
+      {
+        "key": "workspaceId",
+        "label": "Workspace ID",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "datasetId",
+        "label": "Dataset ID",
+        "type": "text"
+      }
+    ],
+    "config": {}
+  },
+  {
+    "id": "tableau",
+    "name": "Tableau",
+    "group": "Business Intelligence",
+    "lane": "cloud",
+    "status": "READY_FOR_CONFIG",
+    "description": "Tableau connector for sites, workbooks, views, extracts, and dashboard snapshots.",
+    "extracts": [
+      "sites",
+      "workbooks",
+      "views",
+      "extract refreshes",
+      "dashboard snapshots"
+    ],
+    "requiredInputs": [
+      "server URL",
+      "site id",
+      "personal access token"
+    ],
+    "configFields": [
+      {
+        "key": "serverUrl",
+        "label": "Server URL",
+        "type": "url",
+        "required": true
+      },
+      {
+        "key": "siteId",
+        "label": "Site ID",
+        "type": "text"
+      },
+      {
+        "key": "tokenName",
+        "label": "Token Name",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "tokenSecret",
+        "label": "Token Secret",
+        "type": "password",
+        "required": true
+      }
+    ],
+    "config": {}
+  },
+  {
+    "id": "looker-studio",
+    "name": "Looker Studio / Google Data",
+    "group": "Business Intelligence",
+    "lane": "cloud",
+    "status": "READY_FOR_CONFIG",
+    "description": "Google-side BI connector for report metadata, exported datasets, and dashboard-ready tables.",
+    "extracts": [
+      "reports metadata",
+      "sheet exports",
+      "dashboard-ready tables"
+    ],
+    "requiredInputs": [
+      "service account JSON",
+      "project id",
+      "source ids"
+    ],
+    "configFields": [
+      {
+        "key": "projectId",
+        "label": "Project ID",
+        "type": "text"
+      },
+      {
+        "key": "serviceAccountJson",
+        "label": "Service Account JSON",
+        "type": "textarea"
+      },
+      {
+        "key": "sourceIds",
+        "label": "Source IDs",
+        "type": "textarea"
+      }
+    ],
+    "config": {}
+  },
+  {
+    "id": "metabase",
+    "name": "Metabase",
+    "group": "Business Intelligence",
+    "lane": "hybrid",
+    "status": "READY_FOR_CONFIG",
+    "description": "Metabase connector for cards, dashboards, questions, and exported query results.",
+    "extracts": [
+      "dashboards",
+      "cards",
+      "queries",
+      "exports"
+    ],
+    "requiredInputs": [
+      "base URL",
+      "username/password or API key"
+    ],
+    "configFields": [
+      {
+        "key": "baseUrl",
+        "label": "Base URL",
+        "type": "url",
+        "required": true
+      },
+      {
+        "key": "username",
+        "label": "Username",
+        "type": "text"
+      },
+      {
+        "key": "password",
+        "label": "Password",
+        "type": "password"
+      },
+      {
+        "key": "apiKey",
+        "label": "API Key",
+        "type": "password"
+      }
+    ],
+    "config": {}
   },
   {
     "id": "excel-dashboard",
@@ -164,7 +631,328 @@
     "requiredInputs": [
       "output folder",
       "template workbook later"
-    ]
+    ],
+    "configFields": [
+      {
+        "key": "outputFolder",
+        "label": "Output Folder",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "templateWorkbook",
+        "label": "Template Workbook Path",
+        "type": "text"
+      }
+    ],
+    "config": {}
+  },
+  {
+    "id": "google-drive",
+    "name": "Google Drive",
+    "group": "Storage",
+    "lane": "cloud",
+    "status": "READY_FOR_CONFIG",
+    "description": "Google Drive connector for shared drives, folders, Docs, Sheets, Slides, and file metadata.",
+    "extracts": [
+      "files",
+      "folders",
+      "docs",
+      "sheets",
+      "slides",
+      "sharing metadata"
+    ],
+    "requiredInputs": [
+      "service account or OAuth credentials",
+      "drive ids",
+      "folder ids"
+    ],
+    "configFields": [
+      {
+        "key": "projectId",
+        "label": "Project ID",
+        "type": "text"
+      },
+      {
+        "key": "serviceAccountJson",
+        "label": "Service Account JSON",
+        "type": "textarea"
+      },
+      {
+        "key": "driveIds",
+        "label": "Drive IDs",
+        "type": "textarea"
+      },
+      {
+        "key": "folderIds",
+        "label": "Folder IDs",
+        "type": "textarea"
+      }
+    ],
+    "config": {}
+  },
+  {
+    "id": "dropbox-business",
+    "name": "Dropbox Business",
+    "group": "Storage",
+    "lane": "cloud",
+    "status": "READY_FOR_CONFIG",
+    "description": "Dropbox connector for team folders, files, sharing activity, and metadata.",
+    "extracts": [
+      "team folders",
+      "files",
+      "sharing activity",
+      "metadata"
+    ],
+    "requiredInputs": [
+      "app key",
+      "app secret",
+      "refresh token",
+      "team root"
+    ],
+    "configFields": [
+      {
+        "key": "appKey",
+        "label": "App Key",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "appSecret",
+        "label": "App Secret",
+        "type": "password",
+        "required": true
+      },
+      {
+        "key": "refreshToken",
+        "label": "Refresh Token",
+        "type": "password",
+        "required": true
+      },
+      {
+        "key": "teamRoot",
+        "label": "Team Root",
+        "type": "text"
+      }
+    ],
+    "config": {}
+  },
+  {
+    "id": "telegram",
+    "name": "Telegram Bot",
+    "group": "Messaging",
+    "lane": "cloud",
+    "status": "READY_FOR_CONFIG",
+    "description": "Telegram connector for workflow triggers, employee messages, approvals, and outgoing notifications.",
+    "extracts": [
+      "messages",
+      "commands",
+      "approvals",
+      "notifications"
+    ],
+    "requiredInputs": [
+      "bot token",
+      "allowed chat ids",
+      "webhook URL or polling"
+    ],
+    "configFields": [
+      {
+        "key": "botToken",
+        "label": "Bot Token",
+        "type": "password",
+        "required": true
+      },
+      {
+        "key": "allowedChatIds",
+        "label": "Allowed Chat IDs",
+        "type": "textarea"
+      },
+      {
+        "key": "webhookUrl",
+        "label": "Webhook URL",
+        "type": "url"
+      }
+    ],
+    "config": {}
+  },
+  {
+    "id": "whatsapp-business",
+    "name": "WhatsApp Business",
+    "group": "Messaging",
+    "lane": "cloud",
+    "status": "READY_FOR_CONFIG",
+    "description": "WhatsApp Business connector for customer messages, templates, workflow triggers, and notifications.",
+    "extracts": [
+      "messages",
+      "contacts",
+      "templates",
+      "notifications"
+    ],
+    "requiredInputs": [
+      "phone number id",
+      "business account id",
+      "access token",
+      "verify token"
+    ],
+    "configFields": [
+      {
+        "key": "phoneNumberId",
+        "label": "Phone Number ID",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "businessAccountId",
+        "label": "Business Account ID",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "accessToken",
+        "label": "Access Token",
+        "type": "password",
+        "required": true
+      },
+      {
+        "key": "verifyToken",
+        "label": "Webhook Verify Token",
+        "type": "password"
+      }
+    ],
+    "config": {}
+  },
+  {
+    "id": "slack",
+    "name": "Slack",
+    "group": "Messaging",
+    "lane": "cloud",
+    "status": "READY_FOR_CONFIG",
+    "description": "Slack connector for channels, messages, approvals, and workflow notifications.",
+    "extracts": [
+      "channels",
+      "messages",
+      "users",
+      "notifications"
+    ],
+    "requiredInputs": [
+      "bot token",
+      "signing secret",
+      "workspace/team id"
+    ],
+    "configFields": [
+      {
+        "key": "botToken",
+        "label": "Bot Token",
+        "type": "password",
+        "required": true
+      },
+      {
+        "key": "signingSecret",
+        "label": "Signing Secret",
+        "type": "password"
+      },
+      {
+        "key": "teamId",
+        "label": "Team ID",
+        "type": "text"
+      }
+    ],
+    "config": {}
+  },
+  {
+    "id": "xero",
+    "name": "Xero Accounting",
+    "group": "Accounting",
+    "lane": "cloud",
+    "status": "READY_FOR_CONFIG",
+    "description": "Xero connector for invoices, contacts, accounts, payments, bills, and cashflow records.",
+    "extracts": [
+      "invoices",
+      "contacts",
+      "accounts",
+      "payments",
+      "bills",
+      "cashflow"
+    ],
+    "requiredInputs": [
+      "client id",
+      "client secret",
+      "tenant id",
+      "refresh token"
+    ],
+    "configFields": [
+      {
+        "key": "clientId",
+        "label": "Client ID",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "clientSecret",
+        "label": "Client Secret",
+        "type": "password",
+        "required": true
+      },
+      {
+        "key": "tenantId",
+        "label": "Tenant ID",
+        "type": "text"
+      },
+      {
+        "key": "refreshToken",
+        "label": "Refresh Token",
+        "type": "password"
+      }
+    ],
+    "config": {}
+  },
+  {
+    "id": "quickbooks",
+    "name": "QuickBooks",
+    "group": "Accounting",
+    "lane": "cloud",
+    "status": "READY_FOR_CONFIG",
+    "description": "QuickBooks connector for customers, invoices, payments, accounts, vendors, and reports.",
+    "extracts": [
+      "customers",
+      "invoices",
+      "payments",
+      "accounts",
+      "vendors",
+      "reports"
+    ],
+    "requiredInputs": [
+      "realm id",
+      "client id",
+      "client secret",
+      "refresh token"
+    ],
+    "configFields": [
+      {
+        "key": "realmId",
+        "label": "Realm ID",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "clientId",
+        "label": "Client ID",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "clientSecret",
+        "label": "Client Secret",
+        "type": "password",
+        "required": true
+      },
+      {
+        "key": "refreshToken",
+        "label": "Refresh Token",
+        "type": "password"
+      }
+    ],
+    "config": {}
   },
   {
     "id": "human-agent-runtime",
@@ -184,6 +972,26 @@
       "employee profile",
       "device enrollment",
       "company policy"
-    ]
+    ],
+    "configFields": [
+      {
+        "key": "enrollmentServerUrl",
+        "label": "Enrollment Server URL",
+        "type": "url",
+        "placeholder": "http://localhost:3002"
+      },
+      {
+        "key": "enrollmentPolicy",
+        "label": "Enrollment Policy",
+        "type": "textarea"
+      },
+      {
+        "key": "allowedEventTypes",
+        "label": "Allowed Event Types",
+        "type": "textarea",
+        "placeholder": "file_activity\noffice_activity\napp_activity"
+      }
+    ],
+    "config": {}
   }
 ]

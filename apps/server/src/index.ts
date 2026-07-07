@@ -9,7 +9,7 @@ import { providerAccountsRouter } from "./routes/provider-accounts";
 import { triggersRouter, runDueRandomTriggers } from "./routes/triggers";
 import { factoryStatusRouter } from "./routes/factory-status";
 import { localModelsRouter } from "./routes/local-models";
-import { dataHubRouter } from "./routes/data-hub";
+import { dataHubRouter, runDueDataHubSchedules } from "./routes/data-hub";
 import { APP_RUN_ID, logAppEvent, startIntervalScheduler } from "@repo/core";
 
 const app = express();
@@ -50,4 +50,5 @@ app.listen(port, () => {
   console.log(`[Boardroom] App run log id: ${APP_RUN_ID}`);
   logAppEvent("APP_STARTED", { port, url: `http://localhost:${port}` });
   startIntervalScheduler(runDueRandomTriggers, Number(process.env.BOARDROOM_TRIGGER_POLL_MS ?? 30_000));
+  startIntervalScheduler(runDueDataHubSchedules, Number(process.env.BOARDROOM_DATAHUB_POLL_MS ?? 60_000));
 });
