@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Company Command Center</title>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/panels.css">
+<link rel="stylesheet" href="/css/workflow.css">
+<link rel="stylesheet" href="/css/settings.css">
+<link rel="stylesheet" href="/css/editors.css">
+<link rel="stylesheet" href="/css/white-collar.css">
+</head>
+<body>
+
+<div class="titlebar">
+  <span>&#128421;</span> <span id="titleText">Company Command Center</span>
+  <div class="winbtns">
+    <div class="winbtn" data-action="windowMinimize">_</div>
+    <div class="winbtn" data-action="windowMaximize">&#9633;</div>
+    <div class="winbtn" data-action="windowClose">&times;</div>
+  </div>
+</div>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="panel bevel-out menu" role="tablist" aria-label="Main Menu">
+      <div class="panel-title">Main Menu</div>
+      <div class="tabbtn active" role="tab" tabindex="0" data-tab="overview" data-action="tabOverview"><span class="mico">&#128187;</span> Overview</div>
+      <div class="tabbtn" role="tab" tabindex="0" data-tab="agents" data-action="tabAgents"><span class="mico">&#128101;</span> Agents</div>
+      <div class="tabbtn" role="tab" tabindex="0" data-tab="workflows" data-action="tabWorkflows"><span class="mico">&#128279;</span> Workflows</div>
+      <div class="tabbtn" role="tab" tabindex="0" data-tab="runs" data-action="tabRuns"><span class="mico">&#128220;</span> Runs / Logs</div>
+      <div class="tabbtn" role="tab" tabindex="0" data-tab="reports" data-action="tabReports"><span class="mico">&#128200;</span> Reports</div>
+      <div class="tabbtn" role="tab" tabindex="0" data-tab="data-hub" data-action="tabDataHub"><span class="mico">&#128451;</span> Data Hub</div>
+      <div class="tabbtn" role="tab" tabindex="0" data-tab="integrations" data-action="tabIntegrations"><span class="mico">&#128268;</span> Integrations</div>
+      <div class="tabbtn" role="tab" tabindex="0" data-tab="script-import" data-action="tabScriptImport"><span class="mico">&#128229;</span> Script Import</div>
+      <div class="tabbtn" role="tab" tabindex="0" data-tab="settings" data-action="tabSettings"><span class="mico">&#9881;</span> Settings</div>
+      <div class="tabbtn" role="tab" tabindex="0" data-tab="help" data-action="tabHelp"><span class="mico">&#10067;</span> Help</div>
+      <div class="tabbtn" role="tab" tabindex="0" data-tab="exit" data-action="tabExit"><span class="mico">&#128682;</span> Exit</div>
+    </div>
+    <div class="panel bevel-out">
+      <div class="panel-title">System Status</div>
+      <div class="sysstatus">
+        <span id="sysHealth" class="ok">Checking systems...</span><br>
+        Server: <span id="sysServer">-</span><br>
+        Database: <span id="sysDb">-</span><br>
+        User: admin<br>
+        Role: <span id="sysRole">Administrator</span><br>
+        Time: <span id="sysTime">-</span>
+      </div>
+    </div>
+    <div class="panel bevel-out godmode-dock">
+      <div class="menubtn" id="godmodeBtn" tabindex="-1" data-action="toggleGodMode"><span class="mico">&#9889;</span> <span id="gmLabel">GodMode: OFF</span></div>
+    </div>
+  </aside>
+  <main>
+    <div class="tabshell">
+      <section class="tabpane active" id="tab-overview" data-pane="overview">
+        <div class="panel bevel-out"><div class="panel-title">Agent Overview</div><div class="cards overview-cards" id="agentCards"><em style="padding:8px;color:#8a8a8a">Loading agents...</em></div></div>
+        <div class="panel bevel-out"><div class="panel-title">Workflow Diagram</div><div class="flowwrap" id="workflowCanvas"><div class="workflow-empty">Loading live workflow...</div></div></div>
+        <div class="panel bevel-out"><div class="panel-title">Recent Runs / Logs</div><div class="runsbox bevel-in"><table><thead><tr><th>Time</th><th>Session</th><th>Status</th><th>Agent</th><th>Message</th></tr></thead><tbody id="runsBody"><tr><td colspan="5">Loading ledger...</td></tr></tbody></table></div></div>
+      </section>
+      <section class="tabpane" id="tab-agents" data-pane="agents">
+        <div class="panel bevel-out"><div class="panel-title">Agents</div><div class="cards" id="agentsTabCards"></div></div>
+        <div class="panel bevel-out"><div class="panel-title">Agent Config Editor</div><div id="agentDetailPanel"></div></div>
+      </section>
+      <section class="tabpane" id="tab-workflows" data-pane="workflows">
+        <div class="panel bevel-out"><div class="panel-title">Workflow Diagram</div><div class="flowwrap" id="workflowCanvasLarge"><div class="workflow-empty">Loading live workflow...</div></div></div>
+        <div class="panel bevel-out"><div class="panel-title">Workflow Lines</div><div id="workflowLineTable" class="runsbox bevel-in"></div></div>
+        <div class="panel bevel-out"><div class="panel-title">Triggers</div><div id="workflowTriggerPanel" class="runsbox bevel-in"></div></div>
+        <div class="panel bevel-out"><div class="panel-title">Factory Status</div><div id="factoryStatusPanel" class="runsbox bevel-in"></div></div>
+      </section>
+      <section class="tabpane" id="tab-runs" data-pane="runs">
+        <div class="panel bevel-out"><div class="panel-title">Session Log Viewer</div><div class="session-viewer"><div class="session-list bevel-in" id="sessionList">No sessions loaded.</div><div class="session-detail bevel-in"><div id="sessionDetailStatus" class="editor-status">Select a session.</div><pre id="sessionDetailOutput">No session selected.</pre></div></div></div>
+        <div class="panel bevel-out"><div class="panel-title">Runs / Logs</div><div class="runsbox bevel-in"><table><thead><tr><th>Time</th><th>Session</th><th>Status</th><th>Agent</th><th>Message</th></tr></thead><tbody id="runsTabBody"><tr><td colspan="5">Loading ledger...</td></tr></tbody></table></div></div>
+      </section>
+      <section class="tabpane" id="tab-reports" data-pane="reports">
+        <div class="panel bevel-out"><div class="panel-title">Reports</div><div class="placeholder-page"><div class="placeholder-card bevel-in"><h4>Ledger Summary</h4><p id="reportLedgerSummary">Waiting for run data.</p></div><div class="placeholder-card bevel-in"><h4>Agent Activity</h4><p id="reportAgentSummary">Waiting for agent data.</p></div><div class="placeholder-card bevel-in"><h4>Workflow Health</h4><p id="reportWorkflowSummary">Waiting for workflow data.</p></div></div></div>
+      </section>
+      <section class="tabpane" id="tab-data-hub" data-pane="data-hub">
+        <div class="panel bevel-out"><div class="panel-title">Central Data Hub</div><div id="dataHubPanel"></div></div>
+      </section>
+      <section class="tabpane" id="tab-integrations" data-pane="integrations">
+        <div class="panel bevel-out"><div class="panel-title">Integrations</div><div id="integrationPanel"></div></div>
+      </section>
+      <section class="tabpane" id="tab-script-import" data-pane="script-import">
+        <div class="panel bevel-out"><div class="panel-title">Script Import</div><div id="scriptImportPanel"></div></div>
+      </section>
+      <section class="tabpane" id="tab-settings" data-pane="settings">
+        <div class="panel bevel-out">
+          <div class="settings-top"><b>Hotkeys</b><span>/</span><span>Options</span><span>/</span><span>Interface</span><span style="margin-left:auto">About</span></div>
+          <h2 class="settings-title">Hotkeys Settings</h2>
+          <div id="hotkeyGrid" class="hotkey-grid"></div>
+          <div class="dashboard-grid">
+            <div class="info-box bevel-in"><h4>Hotkey Options</h4><label class="option-row"><input type="checkbox" id="hkCaptureTabs" checked> Use Tab / Shift+Tab for instant menu switching</label><label class="option-row"><input type="checkbox" id="hkAllowCtrl" checked> Allow Ctrl / Alt / Shift combinations</label><label class="option-row"><input type="checkbox" id="hkPersist" checked> Save custom hotkeys in this browser</label></div>
+            <div class="info-box bevel-in"><h4>Hotkey Maintenance</h4><button class="mini-btn" data-action="resetHotkeys">Reset Hotkeys</button><button class="mini-btn" data-action="refreshHotkeys">Refresh Hotkey List</button></div>
+          </div>
+          <div id="providerAccountPanel"></div>
+        </div>
+      </section>
+      <section class="tabpane" id="tab-help" data-pane="help">
+        <div class="panel bevel-out"><div class="panel-title">Help</div><div class="placeholder-page"><div class="placeholder-card bevel-in"><h4>Navigation</h4><p>Use Tab and Shift+Tab to switch menu tabs instantly. Use the Settings tab to assign direct hotkeys.</p></div><div class="placeholder-card bevel-in"><h4>God Mode</h4><p>God Mode stays as a toggle, not a tab. Its controls appear inside the overview lane when enabled.</p></div><div class="placeholder-card bevel-in"><h4>Workflow</h4><p>The workflow diagram is rendered from live database lines and refreshed with the dashboard.</p></div></div></div>
+      </section>
+      <section class="tabpane" id="tab-exit" data-pane="exit">
+        <div class="panel bevel-out"><div class="panel-title">Exit</div><div class="placeholder-page"><div class="placeholder-card bevel-in"><h4>Close Session</h4><p>This browser tab can be closed normally. The server keeps running until stopped in the terminal.</p><button class="mini-btn" data-action="windowClose">Close Notice</button></div></div></div>
+      </section>
+    </div>
+    <div class="panel bevel-out" id="gmPanel">
+      <div class="panel-title">&#9889; Control Console - full operator authority</div>
+      <div class="gmgrid">
+        <div class="gmbox bevel-in"><h4>Target session</h4><input class="gminput" id="gmSession" placeholder="session id..."><button class="gmbtn" data-action="gmPeek">Peek</button> <button class="gmbtn" data-action="gmKill">Kill switch</button></div>
+        <div class="gmbox bevel-in"><h4>Force hop (bypasses all rules)</h4><select class="gmselect" id="gmFrom"></select><select class="gmselect" id="gmTo"></select><textarea class="gmtextarea" id="gmPayload">{"status": "APPROVED"}</textarea><button class="gmbtn" data-action="gmForceHop">Force hop</button></div>
+        <div class="gmbox bevel-in"><h4>Direct line (agent answers you only)</h4><select class="gmselect" id="gmDirectAgent"></select><textarea class="gmtextarea" id="gmDirectMsg" placeholder="your instruction..."></textarea><button class="gmbtn" data-action="gmDirect">Send direct</button></div>
+      </div>
+      <div id="gmConsole">god mode console ready_</div>
+    </div>
+  </main>
+</div>
+<footer>
+  <div class="toolbtn" data-action="newRun">&#128721; Kill Session<b>F2</b></div>
+  <div class="toolbtn" data-action="viewDetails">&#128269; View Details<b>F3</b></div>
+  <div class="toolbtn" data-action="editWorkflow">&#128279; Edit Workflow<b>F4</b></div>
+  <div class="toolbtn" data-action="refreshAll">&#128260; Refresh<b>F5</b></div>
+  <div class="toolbtn" data-action="exportReport">&#128424; Export Report<b>F6</b></div>
+  <div class="toolbtn" data-action="tabHelp">&#10067; Help<b>F1</b></div>
+</footer>
+<div class="agent-picker-backdrop" id="workflowLaunchBackdrop"><div class="workflow-launcher bevel-out"><div class="panel-title">Start Workflow</div><label class="workflow-launch-field">Workflow ID<select class="editor-input" id="workflowLaunchSelect"></select></label><div class="workflow-launch-label">Entry Agent</div><div id="workflowLaunchAgentGrid" class="agent-picker-grid workflow-launch-agent-grid"></div><label class="workflow-launch-field">Prompt<textarea class="prompt-textarea workflow-launch-prompt" id="workflowLaunchPrompt" placeholder="Write the job request that starts this workflow..."></textarea></label><div class="workflow-launch-actions"><button class="mini-btn" data-action="startWorkflowLaunch">Send</button><button class="mini-btn" data-action="closeWorkflowLauncher">Close</button><span id="workflowLaunchStatus" class="editor-status">Ready.</span></div></div></div>
+<div class="agent-picker-backdrop" id="agentPickerBackdrop"><div class="agent-picker bevel-out"><div class="panel-title" id="agentPickerTitle">Send Output To Agent</div><div id="agentPickerGrid" class="agent-picker-grid"></div><button class="mini-btn" data-action="closeAgentPicker">Close</button></div></div>
+<div class="agent-picker-backdrop" id="agentDetailBackdrop"><div class="agent-detail-dialog bevel-out"><div class="panel-title" id="agentDetailTitle">Agent Details</div><div id="agentDetailBody"></div><button class="mini-btn" data-action="closeAgentPicker">Close</button></div></div>
+<script type="module" src="/js/app.js?v=factory02"></script>
+</body>
+</html>

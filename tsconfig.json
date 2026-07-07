@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022"],
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "forceConsistentCasingInFileNames": true,
+    "types": ["node"],
+    "paths": {
+      "@repo/database": ["./packages/database/src/index.ts"],
+      "@repo/core": ["./packages/core/src/index.ts"]
+    }
+  },
+  "include": [
+    "apps/**/*.ts",
+    "packages/**/*.ts",
+    "seed-database.ts",
+    "prisma.config.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "**/node_modules",
+    "packages/database/node_modules QUARANTINE"
+  ]
+}

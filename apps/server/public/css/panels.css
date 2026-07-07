@@ -1,0 +1,38 @@
+.panel { background: var(--panel); padding: 6px; }
+.panel-title { color: var(--yellow); font-weight: bold; font-size: 12px; padding: 2px 4px 6px; }
+.menu { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; }
+.menubtn, .tabbtn { display: flex; align-items: center; gap: 8px; padding: 7px 10px; min-height: 35px; background: #303030; color: var(--text); cursor: pointer; font-size: 12px; user-select: none; border: 2px solid; border-color: #6e6e6e #060606 #060606 #6e6e6e; }
+.menubtn:hover, .tabbtn:hover, .tabbtn:focus { background: #3a3a3a; outline: 1px dotted var(--yellow); outline-offset: -5px; }
+.menubtn:active, .tabbtn.active { border-color: #060606 #6e6e6e #6e6e6e #060606; background: #08085b; color: #fff; }
+.mico { width: 22px; text-align: center; font-size: 16px; }
+#godmodeBtn.on { background: #7a0d0d; color: #ffdcdc; border-color: #060606 #b33 #b33 #060606; text-shadow: 0 0 4px var(--red); animation: gmpulse 1.4s infinite; }
+@keyframes gmpulse { 50% { background: #941414; } }
+.sysstatus { font-size: 11px; line-height: 1.8; padding: 4px; }
+.cards { display: flex; gap: 8px; flex-wrap: wrap; padding: 4px; }
+.overview-cards { flex-wrap: nowrap; }
+.overview-cards .agentcard { flex: 1 1 0; min-width: 145px; max-width: 230px; }
+.agentcard { width: 190px; background: #1f1f1f; padding: 5px; }
+.agentcard .cardname { text-align: center; color: var(--yellow); font-weight: bold; padding: 3px 0 6px; }
+.cardbody { display: flex; gap: 7px; }
+.avatar { width: 52px; height: 52px; flex: 0 0 auto; font-size: 20px; font-weight: bold; display: flex; align-items: center; justify-content: center; color: #101010; }
+.cardmeta { font-size: 10px; line-height: 1.65; overflow: hidden; white-space: nowrap; }
+.cardmeta b { color: #bfbfbf; font-weight: normal; }
+.cardbtn, .gmbtn, .mini-btn { margin-top: 6px; padding: 5px 8px; background: #303030; color: var(--text); cursor: pointer; font-size: 11px; border: 2px solid; border-color: #6e6e6e #060606 #060606 #6e6e6e; }
+.cardbtn { width: 100%; }
+.cardbtn:active, .gmbtn:active, .mini-btn:active { border-color: #060606 #6e6e6e #6e6e6e #060606; }
+.dashboard-grid { display: flex; gap: 10px; flex-wrap: wrap; padding: 4px; }
+.info-box { flex: 1 1 240px; background: #1f1f1f; padding: 8px; }
+.info-box h4 { color: var(--yellow); font-size: 11px; padding-bottom: 6px; }
+.runsbox { max-height: 300px; overflow-y: auto; margin: 4px; }
+.placeholder-page { min-height: 220px; display: grid; grid-template-columns: repeat(3, minmax(200px, 1fr)); gap: 8px; padding: 4px; }
+.placeholder-card { background: #1f1f1f; padding: 10px; min-height: 110px; }
+.placeholder-card h4 { color: var(--yellow); margin-bottom: 8px; }
+.toolbtn { flex: 1; padding: 9px 4px; background: #303030; color: var(--text); text-align: center; font-size: 12px; cursor: pointer; user-select: none; border: 2px solid; border-color: #6e6e6e #060606 #060606 #6e6e6e; }
+.toolbtn:hover { background: #3a3a3a; }
+.toolbtn:active { border-color: #060606 #6e6e6e #6e6e6e #060606; }
+.toolbtn b { display: block; font-size: 10px; color: var(--muted); padding-top: 2px; }
+.view-error { padding: 8px; color: var(--red); font-family: Consolas, monospace; }
+
+.godmode-dock { flex: 0 0 auto; }
+#godmodeBtn { justify-content: center; }
+#godmodeBtn:not(.on) { background: #202020; color: #bdbdbd; text-shadow: none; animation: none; }

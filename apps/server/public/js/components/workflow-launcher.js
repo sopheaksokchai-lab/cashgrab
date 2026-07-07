@@ -1,0 +1,118 @@
+import { api } from "../core/api.js";
+import { state } from "../core/state.js";
+import { $, esc, colorFor, initials, prettyName } from "../core/dom.js";
+import { refreshRuns } from "../views/runs.js";
+
+let selectedWorkflowId = "";
+let selectedAgentName = "";
+let launcherLines = [];
+
+function setStatus(message, bad = false) {
+  const el = $("#workflowLaunchStatus");
+  if (!el) return;
+  el.textContent = message;
+  el.className = "editor-status" + (bad ? " bad" : "");
+}
+
+function workflowOptions() {
+  return state.workflows.map(workflow => {
+    const label = workflow.name + " / " + workflow.mode + " / " + workflow.id;
+    return '<option value="' + esc(workflow.id) + '"' + (String(workflow.id) === String(selectedWorkflowId) ? " selected" : "") + ">" + esc(label) + "</option>";
+  }).join("");
+}
+
+function workflowAgentNames() {
+  const names = new Set();
+  launcherLines.forEach(line => {
+    if (line.from) names.add(line.from);
+    if (line.to) names.add(line.to);
+  });
+  return names;
+}
+
+function agentsForSelectedWorkflow() {
+  const names = workflowAgentNames();
+  if (!names.size) return state.agents;
+  return state.agents.filter(agent => names.has(agent.name));
+}
+
+function renderAgentGrid() {
+  const grid = $("#workflowLaunchAgentGrid");
+  if (!grid) return;
+  const agents = agentsForSelectedWorkflow();
+  if (!selectedAgentName || !agents.some(agent => agent.name === selectedAgentName)) selectedAgentName = agents[0]?.name || "";
+  grid.innerHTML = agents.length
+    ? agents.map(agent => '<button class="agent-choice workflow-launch-agent' + (agent.name === selectedAgentName ? ' selected' : '') + '" data-agent-name="' + esc(agent.name) + '"><span class="avatar bevel-in" style="background:' + colorFor(agent.name) + '">' + esc(initials(agent.name)) + '</span><span><b>' + esc(prettyName(agent.name)) + '</b><br><small>' + esc(agent.provider) + ' / ' + esc(agent.status) + '</small></span></button>').join("")
+    : '<div class="workflow-launch-empty">No agents available for this workflow.</div>';
+}
+
+async function loadWorkflowLines(workflowId) {
+  selectedWorkflowId = workflowId || state.selectedWorkflowId || state.workflows[0]?.id || "";
+  if (!selectedWorkflowId) {
+    launcherLines = [];
+    renderAgentGrid();
+    return;
+  }
+  launcherLines = await api.workflow(selectedWorkflowId);
+  state.selectedWorkflowId = selectedWorkflowId;
+  renderAgentGrid();
+}
+
+async function ensureLaunchData() {
+  if (!state.workflows.length) state.workflows = await api.workflows();
+  if (!state.agents.length) state.agents = await api.agents();
+  selectedWorkflowId = state.selectedWorkflowId || state.workflows[0]?.id || "";
+}
+
+export async function openWorkflowLauncher() {
+  const modal = $("#workflowLaunchBackdrop");
+  const select = $("#workflowLaunchSelect");
+  const prompt = $("#workflowLaunchPrompt");
+  if (!modal || !select || !prompt) return;
+  modal.classList.add("on");
+  setStatus("Loading workflow launcher...");
+  try {
+    await ensureLaunchData();
+    select.innerHTML = workflowOptions();
+    select.value = selectedWorkflowId;
+    await loadWorkflowLines(selectedWorkflowId);
+    setStatus(selectedWorkflowId ? "Choose the entry agent, write the job prompt, then start workflow." : "Create a workflow first.", !selectedWorkflowId);
+    prompt.focus();
+  } catch (error) {
+    setStatus("Launcher failed: " + error.message, true);
+  }
+}
+
+export function closeWorkflowLauncher() {
+  $("#workflowLaunchBackdrop")?.classList.remove("on");
+}
+
+export async function selectWorkflowForLaunch(workflowId) {
+  try {
+    setStatus("Loading agents for selected workflow...");
+    await loadWorkflowLines(workflowId);
+    setStatus("Choose the entry agent, write the job prompt, then start workflow.");
+  } catch (error) {
+    setStatus("Workflow load failed: " + error.message, true);
+  }
+}
+
+export function selectWorkflowLaunchAgent(source) {
+  selectedAgentName = source?.dataset?.agentName || "";
+  renderAgentGrid();
+}
+
+export async function startWorkflowLaunch() {
+  const message = $("#workflowLaunchPrompt")?.value.trim() || "";
+  if (!selectedWorkflowId) return setStatus("Select a workflow first.", true);
+  if (!selectedAgentName) return setStatus("Select the starting agent first.", true);
+  if (!message) return setStatus("Write the workflow prompt first.", true);
+  try {
+    setStatus("Starting workflow from " + selectedAgentName + "...");
+    const result = await api.startSession({ message, mode: "workflow", agent: selectedAgentName, workflowId: selectedWorkflowId });
+    setStatus("Workflow started. Session " + result.sessionId.slice(0, 8) + " is now running.");
+    refreshRuns();
+  } catch (error) {
+    setStatus("Workflow failed to start: " + error.message, true);
+  }
+}

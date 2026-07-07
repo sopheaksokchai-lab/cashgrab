@@ -1,0 +1,13 @@
+.titlebar { background: linear-gradient(90deg, #00007f, #1084d0); color: #fff; font-weight: bold; font-size: 13px; padding: 4px 8px; display: flex; align-items: center; gap: 8px; border-bottom: 2px solid #060606; flex: 0 0 auto; }
+body.godmode .titlebar { background: linear-gradient(90deg, #5c0000, #c0392b); }
+.titlebar .winbtns { margin-left: auto; display: flex; gap: 3px; }
+.winbtn { width: 20px; height: 18px; background: #c0c0c0; color: #000; font-size: 11px; font-weight: bold; text-align: center; line-height: 16px; cursor: pointer; user-select: none; border: 2px solid; border-color: #fff #404040 #404040 #fff; }
+.layout { display: flex; flex: 1 1 auto; min-height: 0; gap: 6px; padding: 6px; background: #1c1c1c; }
+.sidebar { width: 222px; flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; }
+main { flex: 1 1 auto; min-width: 0; overflow: hidden; display: flex; flex-direction: column; gap: 6px; }
+.tabshell { flex: 1 1 auto; min-height: 0; display: grid; }
+.tabpane { grid-area: 1 / 1; display: none; flex-direction: column; gap: 6px; min-height: 0; overflow: auto; }
+.tabpane.active { display: flex; }
+.twocol { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr); gap: 6px; }
+footer { flex: 0 0 auto; display: flex; gap: 6px; padding: 6px; background: #1c1c1c; border-top: 2px solid #060606; }
+@media (max-width: 920px) { .layout { overflow-x: auto; } main { min-width: 760px; } .hotkey-grid, .twocol, .placeholder-page { grid-template-columns: 1fr; } }

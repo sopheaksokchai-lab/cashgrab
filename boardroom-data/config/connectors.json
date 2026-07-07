@@ -1,0 +1,189 @@
+[
+  {
+    "id": "microsoft-365",
+    "name": "Microsoft 365 / Graph",
+    "group": "Microsoft Office",
+    "lane": "cloud",
+    "status": "READY_FOR_CONFIG",
+    "description": "Cloud Office connector for Word, Excel, PowerPoint, Outlook, OneDrive, SharePoint, and Teams data.",
+    "extracts": [
+      "documents",
+      "spreadsheets",
+      "presentations",
+      "email activity",
+      "file sharing",
+      "Teams activity"
+    ],
+    "requiredInputs": [
+      "tenant id",
+      "client id",
+      "client secret",
+      "redirect URL",
+      "Graph scopes"
+    ]
+  },
+  {
+    "id": "office-local",
+    "name": "Local Office / COM",
+    "group": "Microsoft Office",
+    "lane": "local",
+    "status": "PLANNED",
+    "description": "Local Human Agent runtime connector for offline Word, Excel, PowerPoint, and Outlook activity.",
+    "extracts": [
+      "file opened",
+      "file saved",
+      "word count change",
+      "slide count change",
+      "Excel sheet/row changes",
+      "PDF export"
+    ],
+    "requiredInputs": [
+      "installed Human Agent runtime",
+      "Windows user permission",
+      "watched folders"
+    ]
+  },
+  {
+    "id": "shared-folder",
+    "name": "Shared Folder / NAS",
+    "group": "On-Prem",
+    "lane": "on-prem",
+    "status": "READY_FOR_CONFIG",
+    "description": "On-prem folder scanner for company file servers, NAS folders, and local office folders.",
+    "extracts": [
+      "file created",
+      "file modified",
+      "file copied",
+      "metadata",
+      "text/tables later"
+    ],
+    "requiredInputs": [
+      "folder path",
+      "read permission",
+      "scan schedule"
+    ]
+  },
+  {
+    "id": "exchange-on-prem",
+    "name": "Exchange On-Prem",
+    "group": "On-Prem",
+    "lane": "on-prem",
+    "status": "READY_FOR_CONFIG",
+    "description": "On-prem Exchange connector for mail, calendar, attachments, transport logs, or mailbox activity where allowed.",
+    "extracts": [
+      "emails",
+      "attachments",
+      "calendar events",
+      "mailbox activity",
+      "transport logs"
+    ],
+    "requiredInputs": [
+      "Exchange URL",
+      "auth method",
+      "mailbox scope",
+      "admin permission"
+    ]
+  },
+  {
+    "id": "salesforce",
+    "name": "Salesforce",
+    "group": "CRM",
+    "lane": "cloud",
+    "status": "READY_FOR_CONFIG",
+    "description": "CRM connector for leads, contacts, accounts, opportunities, tasks, notes, and pipeline activity.",
+    "extracts": [
+      "leads",
+      "contacts",
+      "customers",
+      "deals",
+      "pipeline stages",
+      "tasks",
+      "notes",
+      "forecasts"
+    ],
+    "requiredInputs": [
+      "connected app client id",
+      "client secret",
+      "instance URL",
+      "OAuth callback"
+    ]
+  },
+  {
+    "id": "generic-crm",
+    "name": "Generic CRM",
+    "group": "CRM",
+    "lane": "hybrid",
+    "status": "READY_FOR_CONFIG",
+    "description": "Flexible CRM import connector for HubSpot, Zoho CRM, Microsoft Dynamics, or custom SME CRM exports.",
+    "extracts": [
+      "CSV imports",
+      "contacts",
+      "deals",
+      "sales activity",
+      "follow-ups",
+      "notes"
+    ],
+    "requiredInputs": [
+      "API base URL or export folder",
+      "auth method",
+      "field mapping"
+    ]
+  },
+  {
+    "id": "power-bi",
+    "name": "Power BI",
+    "group": "Business Intelligence",
+    "lane": "cloud",
+    "status": "READY_FOR_CONFIG",
+    "description": "BI connector for publishing or refreshing dashboard-ready datasets and reading workspace status.",
+    "extracts": [
+      "datasets",
+      "dashboard snapshots",
+      "refresh status",
+      "workspace reports"
+    ],
+    "requiredInputs": [
+      "Microsoft auth",
+      "workspace id",
+      "dataset permissions"
+    ]
+  },
+  {
+    "id": "excel-dashboard",
+    "name": "Excel Dashboard Export",
+    "group": "Business Intelligence",
+    "lane": "local",
+    "status": "PLANNED",
+    "description": "Local dashboard export path for Excel-ready CSV/XLSX datasets and management packs.",
+    "extracts": [
+      "CSV exports",
+      "XLSX exports",
+      "charts",
+      "summary tables"
+    ],
+    "requiredInputs": [
+      "output folder",
+      "template workbook later"
+    ]
+  },
+  {
+    "id": "human-agent-runtime",
+    "name": "Human Agent Runtime",
+    "group": "Human Agents",
+    "lane": "local",
+    "status": "PLANNED",
+    "description": "Installed employee-side runtime that reports approved company device, app, file, and work activity.",
+    "extracts": [
+      "active app",
+      "Office activity",
+      "file activity",
+      "task output",
+      "activity timeline"
+    ],
+    "requiredInputs": [
+      "employee profile",
+      "device enrollment",
+      "company policy"
+    ]
+  }
+]

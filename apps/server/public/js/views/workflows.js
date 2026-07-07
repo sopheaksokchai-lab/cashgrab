@@ -1,0 +1,486 @@
+import { api } from "../core/api.js";
+import { state } from "../core/state.js";
+import { esc, prettyName, setHTML } from "../core/dom.js";
+import { renderWorkflowInto, drawWorkflowLines, ruleLabel } from "../components/workflow-graph.js";
+export { drawWorkflowLines, renderWorkflowInto };
+
+let selectedLineId = "";
+
+const RULE_FIELDS = ["", "status", "confidence", "raw", "content", "message", "result", "files", "artifacts", "success", "error"];
+const RULE_OPERATORS = ["ALWAYS", "EQUALS", "GREATER_THAN", "CONTAINS"];
+const RULE_VALUES = ["", "ANY_OUTPUT", "SPLIT", "MERGED", "COMPLETE", "APPROVED", "REJECTED", "READY_FOR_REVIEW", "CODE_TASK", "SUPPORT_TASK", "USER_INPUT", "UNKNOWN", "SUCCESS", "FAILED", "true", "false"];
+const LINE_TYPES = ["NORMAL", "SPLIT", "MERGE", "RETRY", "FALLBACK"];
+const PAYLOAD_MODES = ["FULL_OUTPUT", "SELECT_PATH", "TEMPLATE"];
+const MERGE_STRATEGIES = ["WAIT_FOR_ALL", "WAIT_FOR_ANY", "WAIT_FOR_N"];
+const ARTIFACT_OPERATIONS = ["", "EXTRACT_ROWS_CSV", "MERGE_ROWS_CSV", "RENDER_REPORT_PDF"];
+const ARTIFACT_INPUT_TYPES = ["", "AUTO", "CSV_BLOCKS", "JSON_ARRAY", "TEXT"];
+const ARTIFACT_SCHEMAS = ["", "market_directory", "custom"];
+const TRIGGER_TYPES = ["MANUAL", "TELEGRAM", "WEBHOOK", "RANDOM_INTERVAL", "SCHEDULED"];
+
+function optionTags(values, selected) {
+  const current = selected === undefined || selected === null ? "" : String(selected);
+  const allValues = current && !values.includes(current) ? [current, ...values] : values;
+  return allValues.map(value => '<option value="' + esc(value) + '"' + (String(value) === current ? ' selected' : '') + '>' + esc(value || 'none') + '</option>').join('');
+}
+
+function selectInput(id, values, selected) {
+  return '<select class="editor-input" id="' + id + '">' + optionTags(values, selected) + '</select>';
+}
+
+function currentWorkflow() {
+  return state.workflows.find(workflow => String(workflow.id) === String(state.selectedWorkflowId)) || state.workflows[0] || null;
+}
+
+function workflowOptions() {
+  return state.workflows.map(workflow => '<option value="' + esc(workflow.id) + '"' + (String(workflow.id) === String(state.selectedWorkflowId) ? ' selected' : '') + '>' + esc(workflow.name + ' / ' + workflow.mode) + '</option>').join('');
+}
+
+function agentOptions(selected) {
+  return '<option value="">auto entry agent</option>' + state.agents.map(agent => '<option value="' + esc(agent.id) + '"' + (String(agent.id) === String(selected) ? ' selected' : '') + '>' + esc(prettyName(agent.name)) + '</option>').join('');
+}
+
+function agentIdForName(name) {
+  return state.agents.find(agent => agent.name === name)?.id || '';
+}
+
+function selectedLine() {
+  if (!selectedLineId) return null;
+  return state.workflowLines.find((line, index) => String(line.id || index) === String(selectedLineId)) || null;
+}
+
+function firstRule(line) {
+  const raw = line?.rule || {};
+  return Array.isArray(raw) ? (raw[0] || {}) : raw;
+}
+
+function setLineStatus(message, bad = false) {
+  const el = document.getElementById('lineEditorStatus');
+  if (el) {
+    el.textContent = message;
+    el.className = 'editor-status' + (bad ? ' bad' : '');
+  }
+}
+
+function setWorkflowStatus(message, bad = false) {
+  const el = document.getElementById('workflowEditorStatus');
+  if (el) {
+    el.textContent = message;
+    el.className = 'editor-status' + (bad ? ' bad' : '');
+  }
+}
+
+function getValue(id) {
+  return document.getElementById(id)?.value ?? '';
+}
+
+function blankToNull(value) {
+  const text = value === undefined || value === null ? '' : String(value).trim();
+  return text ? text : null;
+}
+
+export function renderWorkflowCanvases() {
+  renderWorkflowInto('workflowCanvas');
+  renderWorkflowInto('workflowCanvasLarge');
+}
+
+function renderWorkflowSwitcher() {
+  const workflow = currentWorkflow();
+  const selectedName = workflow ? workflow.name : 'No workflow selected';
+  return '<div class="workflow-switcher bevel-in">'
+    + '<div class="workflow-active"><b>Current Workflow</b><select class="editor-input" id="workflowSelect">' + workflowOptions() + '</select><span>' + esc(selectedName) + '</span></div>'
+    + '<div class="workflow-create"><input class="editor-input" id="newWorkflowName" placeholder="New workflow name"><select class="editor-input" id="newWorkflowMode"><option value="JOB">JOB</option><option value="FACTORY">FACTORY</option></select><button class="mini-btn" data-action="createWorkflowConfig">Create Workflow</button><button class="mini-btn danger" data-action="deleteWorkflowConfig">Delete Workflow</button><span id="workflowEditorStatus" class="editor-status">' + (workflow ? 'Workflow ready.' : 'Create or seed a workflow first.') + '</span></div>'
+    + '</div>';
+}
+
+export function renderWorkflowTable() {
+  if (!state.selectedWorkflowId && state.workflows[0]) state.selectedWorkflowId = state.workflows[0].id;
+  if (selectedLineId && !state.workflowLines.some(line => String(line.id) === String(selectedLineId))) selectedLineId = '';
+  if (!selectedLineId && state.workflowLines[0]) selectedLineId = state.workflowLines[0].id || '0';
+
+  const lineOptions = '<option value="">New workflow line draft</option>' + state.workflowLines.map((line, index) => {
+    const behavior = line.lineType || 'NORMAL';
+    return '<option value="' + esc(line.id || index) + '"' + (String(line.id || index) === String(selectedLineId) ? ' selected' : '') + '>' + esc('[' + behavior + '] ' + line.from + ' -> ' + ruleLabel(line.rule, line.name) + ' -> ' + line.to) + '</option>';
+  }).join('');
+  const lineCountText = state.workflowLines.length + ' line' + (state.workflowLines.length === 1 ? '' : 's') + ' in selected workflow.';
+
+  setHTML('workflowLineTable', renderWorkflowSwitcher()
+    + '<div class="editor-grid"><div class="editor-list bevel-in"><div class="workflow-section-title">Workflow Lines</div><select class="editor-select" id="lineEditorSelect">' + lineOptions + '</select><button class="mini-btn" data-action="newLineDraft">New Line Draft</button><button class="mini-btn" data-action="validateWorkflow">Validate Graph</button><div class="editor-status">' + esc(lineCountText) + '</div></div>'
+    + '<div class="editor-form bevel-in">'
+    + '<label>Name<input class="editor-input" id="lineName"></label>'
+    + '<label>Source Agent<select class="editor-input" id="lineSource"></select></label>'
+    + '<label>Target Agent<select class="editor-input" id="lineTarget"></select></label>'
+    + '<label>Line Behavior' + selectInput('lineType', LINE_TYPES, 'NORMAL') + '</label>'
+    + '<label>Rule Field' + selectInput('lineRuleField', RULE_FIELDS, '') + '</label>'
+    + '<label>Operator' + selectInput('lineRuleOperator', RULE_OPERATORS, 'ALWAYS') + '</label>'
+    + '<label>Rule Value' + selectInput('lineRuleValue', RULE_VALUES, '') + '</label>'
+    + '<label>Priority<input class="editor-input" id="linePriority" type="number" min="0" value="0"></label>'
+    + '<label>Payload Mode' + selectInput('payloadMode', PAYLOAD_MODES, 'FULL_OUTPUT') + '</label>'
+    + '<label>Payload Selector<input class="editor-input" id="payloadSelector" placeholder="worker_payloads or $.worker_payloads"></label>'
+    + '<label>Payload Template<input class="editor-input" id="payloadTemplate" placeholder="Write from {{tasks.script}}"></label>'
+    + '<label>Split Group<input class="editor-input" id="splitGroup" placeholder="industry_segments: same value distributes across targets"></label>'
+    + '<label>Merge Group<input class="editor-input" id="mergeGroup" placeholder="same as split group"></label>'
+    + '<label>Merge Strategy' + selectInput('mergeStrategy', ['', ...MERGE_STRATEGIES], '') + '</label>'
+    + '<label>Required Count<input class="editor-input" id="requiredCount" type="number" min="0" placeholder="blank = all split items"></label>'
+    + '<label>Artifact Operation' + selectInput('artifactOperation', ARTIFACT_OPERATIONS, '') + '</label>'
+    + '<label>Artifact Input' + selectInput('artifactInputType', ARTIFACT_INPUT_TYPES, '') + '</label>'
+    + '<label>Artifact Schema' + selectInput('artifactSchema', ARTIFACT_SCHEMAS, '') + '</label>'
+    + '<label>Output Formats<input class="editor-input" id="artifactOutputFormats" placeholder="csv"></label>'
+    + '<label>Dedupe Keys<input class="editor-input" id="artifactDedupeKeys" placeholder="company_name, website"></label>'
+    + '<label>Artifact File Name<input class="editor-input" id="artifactFileName" placeholder="market-directory.csv"></label>'
+    + '<label>Retry Limit<input class="editor-input" id="retryLimit" type="number" min="0" placeholder="3"></label>'
+    + '<label>Retry Prompt<input class="editor-input" id="retryPrompt" placeholder="Fix previous output because {{reasons}}"></label>'
+    + '<label>Fallback Order<input class="editor-input" id="fallbackOrder" type="number" min="0" placeholder="99"></label>'
+    + '<label>Active<select class="editor-input" id="lineActive"><option value="true">true</option><option value="false">false</option></select></label>'
+    + '<label>Loop Closing<select class="editor-input" id="lineLoopClosing"><option value="false">false</option><option value="true">true</option></select></label>'
+    + '<div class="editor-actions wide"><button class="mini-btn" data-action="saveLineConfig">Save Line</button><button class="mini-btn" data-action="createLineConfig">Create As New</button><button class="mini-btn danger" data-action="deleteLineConfig">Delete Line</button><span id="lineEditorStatus" class="editor-status">Ready.</span></div>'
+    + '</div></div>');
+  fillLineEditor(selectedLineId);
+  renderWorkflowTriggers();
+  renderFactoryStatus();
+}
+
+function triggerTypeOptions(selected) {
+  return TRIGGER_TYPES.map(type => '<option value="' + type + '"' + (type === selected ? ' selected' : '') + '>' + type + '</option>').join('');
+}
+
+function triggerRows() {
+  const triggers = state.workflowTriggers || [];
+  if (!triggers.length) return '<tr><td colspan="7">No triggers configured for this workflow.</td></tr>';
+  return triggers.map(trigger => '<tr><td>' + esc(trigger.label) + '</td><td>' + esc(trigger.type) + '</td><td>' + esc(trigger.status) + '</td><td>' + esc(trigger.nextRunAt ? new Date(trigger.nextRunAt).toLocaleString() : '-') + '</td><td>' + esc(trigger.lastRunAt ? new Date(trigger.lastRunAt).toLocaleString() : '-') + '</td><td><code>' + esc(trigger.id.slice(0, 8)) + '</code></td><td><button class="mini-btn" data-action="fireWorkflowTrigger" data-trigger-id="' + esc(trigger.id) + '">Fire</button><button class="mini-btn danger" data-action="deleteWorkflowTrigger" data-trigger-id="' + esc(trigger.id) + '">Delete</button></td></tr>').join('');
+}
+
+export function renderWorkflowTriggers() {
+  const html = '<div class="panel-inline bevel-in"><div class="workflow-section-title">Workflow Triggers</div>'
+    + '<div class="runsbox bevel-in"><table><thead><tr><th>Label</th><th>Type</th><th>Status</th><th>Next Run</th><th>Last Run</th><th>ID</th><th></th></tr></thead><tbody>' + triggerRows() + '</tbody></table></div>'
+    + '<div class="editor-form trigger-form">'
+    + '<label>Label<input class="editor-input" id="triggerLabel" placeholder="Telegram TikTok Factory"></label>'
+    + '<label>Type<select class="editor-input" id="triggerType">' + triggerTypeOptions('MANUAL') + '</select></label>'
+    + '<label>Status<select class="editor-input" id="triggerStatus"><option value="DISABLED">DISABLED</option><option value="ENABLED">ENABLED</option></select></label>'
+    + '<label>Entry Agent<select class="editor-input" id="triggerEntryAgent">' + agentOptions('') + '</select></label>'
+    + '<label class="wide">Prompt Template<textarea class="editor-textarea" id="triggerPrompt" placeholder="{{message}} or {{payload}}"></textarea></label>'
+    + '<label>Min Minutes<input class="editor-input" id="triggerMinMinutes" type="number" min="1" placeholder="120"></label>'
+    + '<label>Max Minutes<input class="editor-input" id="triggerMaxMinutes" type="number" min="1" placeholder="240"></label>'
+    + '<label class="wide">Config JSON<textarea class="editor-textarea" id="triggerConfig" placeholder="{ &quot;secret&quot;: &quot;optional-webhook-secret&quot; }"></textarea></label>'
+    + '<div class="editor-actions wide"><button class="mini-btn" data-action="createWorkflowTrigger">Create Trigger</button><span id="triggerEditorStatus" class="editor-status">Ready.</span></div>'
+    + '</div></div>';
+  setHTML('workflowTriggerPanel', html);
+}
+
+export function renderFactoryStatus() {
+  const status = state.factoryStatus;
+  const html = '<div class="panel-inline bevel-in"><div class="workflow-section-title">Factory Status</div>'
+    + '<div class="dashboard-grid">'
+    + '<div class="info-box bevel-in"><h4>Active Runs</h4><p>' + esc(status?.activeRuns ?? '-') + '</p></div>'
+    + '<div class="info-box bevel-in"><h4>Runtime Lanes</h4><p>' + esc(status?.activeLeases ?? '-') + '</p></div>'
+    + '<div class="info-box bevel-in"><h4>Triggers</h4><p>' + esc(status?.enabledTriggers ?? '-') + ' enabled</p></div>'
+    + '<div class="info-box bevel-in"><h4>LLM Queue</h4><p>Queued: ' + esc(status?.llmQueue?.queued ?? '-') + ' / Waiting: ' + esc(status?.llmQueue?.waitingForProviderCapacity ?? '-') + ' / Running: ' + esc(status?.llmQueue?.running ?? '-') + '</p></div>'
+    + '</div></div>';
+  setHTML('factoryStatusPanel', html);
+}
+
+function triggerStatus(message, bad = false) {
+  const el = document.getElementById('triggerEditorStatus');
+  if (el) { el.textContent = message; el.className = 'editor-status' + (bad ? ' bad' : ''); }
+}
+
+function triggerConfig() {
+  const raw = getValue('triggerConfig').trim();
+  const config = raw ? JSON.parse(raw) : {};
+  const minMinutes = blankToNull(getValue('triggerMinMinutes'));
+  const maxMinutes = blankToNull(getValue('triggerMaxMinutes'));
+  if (minMinutes) config.minMinutes = Number(minMinutes);
+  if (maxMinutes) config.maxMinutes = Number(maxMinutes);
+  return config;
+}
+
+export async function createWorkflowTrigger() {
+  if (!state.selectedWorkflowId) return triggerStatus('Select a workflow first.', true);
+  try {
+    triggerStatus('Creating trigger...');
+    await api.createTrigger({
+      workflowId: state.selectedWorkflowId,
+      label: getValue('triggerLabel').trim(),
+      type: getValue('triggerType') || 'MANUAL',
+      status: getValue('triggerStatus') || 'DISABLED',
+      entryAgentId: blankToNull(getValue('triggerEntryAgent')),
+      promptTemplate: getValue('triggerPrompt'),
+      config: triggerConfig()
+    });
+    state.workflowTriggers = (await api.triggers(state.selectedWorkflowId)).triggers || [];
+    renderWorkflowTriggers();
+  } catch (error) {
+    triggerStatus('Create failed: ' + error.message, true);
+  }
+}
+
+export async function deleteWorkflowTrigger(source) {
+  const id = source?.dataset?.triggerId;
+  if (!id || !confirm('Delete trigger?')) return;
+  await api.deleteTrigger(id);
+  state.workflowTriggers = (await api.triggers(state.selectedWorkflowId)).triggers || [];
+  renderWorkflowTriggers();
+}
+
+export async function fireWorkflowTrigger(source) {
+  const id = source?.dataset?.triggerId;
+  if (!id) return;
+  await api.fireTrigger(id, {});
+  state.workflowTriggers = (await api.triggers(state.selectedWorkflowId)).triggers || [];
+  state.factoryStatus = await api.factoryStatus();
+  renderWorkflowTriggers();
+  renderFactoryStatus();
+}
+
+export function fillLineEditor(id) {
+  selectedLineId = id || '';
+  const line = selectedLine();
+  const rule = firstRule(line);
+  const set = (field, value) => { const el = document.getElementById(field); if (el) el.value = value ?? ''; };
+  const source = line ? agentIdForName(line.from) : (state.agents[0]?.id || '');
+  const target = line ? agentIdForName(line.to) : (state.agents[1]?.id || state.agents[0]?.id || '');
+  const sourceEl = document.getElementById('lineSource');
+  const targetEl = document.getElementById('lineTarget');
+  if (sourceEl) sourceEl.innerHTML = agentOptions(source);
+  if (targetEl) targetEl.innerHTML = agentOptions(target);
+
+  set('lineName', line?.name || '');
+  set('lineType', line?.lineType || 'NORMAL');
+  set('lineRuleField', line ? (rule.field || '') : '');
+  set('lineRuleOperator', line ? (rule.operator || 'ALWAYS') : 'ALWAYS');
+  set('lineRuleValue', line ? (rule.value || '') : 'ANY_OUTPUT');
+  set('linePriority', line?.priority ?? '0');
+  set('payloadMode', line?.payloadMode || 'FULL_OUTPUT');
+  set('payloadSelector', line?.payloadSelector || '');
+  set('payloadTemplate', line?.payloadTemplate || '');
+  set('splitGroup', line?.splitGroup || '');
+  set('mergeGroup', line?.mergeGroup || '');
+  set('mergeStrategy', line?.mergeStrategy || '');
+  set('requiredCount', line?.requiredCount ?? '');
+  set('artifactOperation', line?.artifactOperation || '');
+  set('artifactInputType', line?.artifactInputType || '');
+  set('artifactSchema', line?.artifactSchema || '');
+  set('artifactOutputFormats', (line?.artifactOutputFormats || []).join(', '));
+  set('artifactDedupeKeys', (line?.artifactDedupeKeys || []).join(', '));
+  set('artifactFileName', line?.artifactFileName || '');
+  set('retryLimit', line?.retryLimit ?? '');
+  set('retryPrompt', line?.retryPrompt || '');
+  set('fallbackOrder', line?.fallbackOrder ?? '');
+  set('lineActive', line?.isActive === false ? 'false' : 'true');
+  set('lineLoopClosing', line?.isLoopClosing ? 'true' : 'false');
+  syncLineRuleControls();
+  setLineStatus(line ? 'Loaded workflow line.' : 'Draft ready.');
+}
+
+export function syncLineRuleControls() {
+  const operatorEl = document.getElementById('lineRuleOperator');
+  const fieldEl = document.getElementById('lineRuleField');
+  const valueEl = document.getElementById('lineRuleValue');
+  if (operatorEl && fieldEl && valueEl && operatorEl.value === 'ALWAYS') {
+    fieldEl.value = '';
+    valueEl.value = 'ANY_OUTPUT';
+  }
+}
+
+export function setSelectedWorkflow(id) {
+  state.selectedWorkflowId = id || '';
+  selectedLineId = '';
+}
+
+function readLineEditor() {
+  syncLineRuleControls();
+  const sourceEl = document.getElementById('lineSource');
+  const targetEl = document.getElementById('lineTarget');
+  const sourceName = sourceEl?.selectedOptions?.[0]?.textContent?.trim() || 'source';
+  const targetName = targetEl?.selectedOptions?.[0]?.textContent?.trim() || 'target';
+  const operator = getValue('lineRuleOperator') || 'EQUALS';
+  const field = operator === 'ALWAYS' ? 'output' : (getValue('lineRuleField') || 'status');
+  const ruleValue = operator === 'ALWAYS' ? 'ANY_OUTPUT' : getValue('lineRuleValue');
+  const lineType = getValue('lineType') || 'NORMAL';
+  const explicitName = getValue('lineName').trim();
+  const generatedName = (sourceName + '-to-' + targetName + '-' + (operator === 'ALWAYS' ? 'handoff' : (ruleValue || lineType || 'route'))).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+  return {
+    name: explicitName || generatedName,
+    workflowId: state.selectedWorkflowId,
+    sourceAgentId: sourceEl?.value || '',
+    targetAgentId: targetEl?.value || '',
+    conditionRule: { field, operator, value: ruleValue },
+    lineType,
+    payloadMode: getValue('payloadMode') || 'FULL_OUTPUT',
+    payloadSelector: blankToNull(getValue('payloadSelector')),
+    payloadTemplate: blankToNull(getValue('payloadTemplate')),
+    splitGroup: blankToNull(getValue('splitGroup')),
+    mergeGroup: blankToNull(getValue('mergeGroup')),
+    mergeStrategy: blankToNull(getValue('mergeStrategy')),
+    requiredCount: blankToNull(getValue('requiredCount')),
+    artifactOperation: blankToNull(getValue('artifactOperation')),
+    artifactInputType: blankToNull(getValue('artifactInputType')),
+    artifactSchema: blankToNull(getValue('artifactSchema')),
+    artifactOutputFormats: getValue('artifactOutputFormats'),
+    artifactDedupeKeys: getValue('artifactDedupeKeys'),
+    artifactFileName: blankToNull(getValue('artifactFileName')),
+    retryLimit: blankToNull(getValue('retryLimit')),
+    retryPrompt: blankToNull(getValue('retryPrompt')),
+    fallbackOrder: blankToNull(getValue('fallbackOrder')),
+    priority: Number(getValue('linePriority') || 0),
+    isActive: getValue('lineActive') !== 'false',
+    isLoopClosing: getValue('lineLoopClosing') === 'true'
+  };
+}
+
+export function newLineDraft() {
+  selectedLineId = '';
+  const select = document.getElementById('lineEditorSelect');
+  if (select) select.value = '';
+  fillLineEditor('');
+}
+
+export async function createWorkflowConfig() {
+  const name = getValue('newWorkflowName').trim();
+  const mode = getValue('newWorkflowMode') || 'JOB';
+  if (!name) { setWorkflowStatus('Workflow name is required.', true); return false; }
+  try {
+    setWorkflowStatus('Creating workflow...');
+    const result = await api.createWorkflow({ name, mode, description: '' });
+    state.workflows = await api.workflows();
+    state.selectedWorkflowId = result.workflow?.id || state.workflows.find(workflow => workflow.name === name)?.id || state.selectedWorkflowId;
+    state.workflowLines = await api.workflow(state.selectedWorkflowId);
+    selectedLineId = '';
+    renderWorkflowCanvases();
+    renderWorkflowTable();
+    return true;
+  } catch (error) {
+    setWorkflowStatus('Create failed: ' + error.message, true);
+    return false;
+  }
+}
+
+export async function deleteWorkflowConfig() {
+  const workflow = currentWorkflow();
+  if (!workflow?.id) { setWorkflowStatus('Select a workflow to delete.', true); return false; }
+  if (!confirm('Delete workflow ' + workflow.name + '? This also deletes its orchestration lines.')) return false;
+  try {
+    setWorkflowStatus('Deleting workflow...');
+    await api.deleteWorkflow(workflow.id);
+    state.workflows = await api.workflows();
+    state.selectedWorkflowId = state.workflows[0]?.id || '';
+    state.workflowLines = state.selectedWorkflowId ? await api.workflow(state.selectedWorkflowId) : [];
+    selectedLineId = '';
+    renderWorkflowCanvases();
+    renderWorkflowTable();
+    setWorkflowStatus('Workflow deleted.');
+    return true;
+  } catch (error) {
+    setWorkflowStatus('Delete failed: ' + error.message, true);
+    return false;
+  }
+}
+
+export async function saveLineConfig() {
+  const line = selectedLine();
+  if (!line?.id || !selectedLineId) { setLineStatus('Select an existing line first.', true); return false; }
+  try {
+    setLineStatus('Saving workflow line...');
+    await api.updateLine(line.id, readLineEditor());
+    setLineStatus('Workflow line saved.');
+    return true;
+  } catch (error) {
+    setLineStatus('Save failed: ' + error.message, true);
+    return false;
+  }
+}
+
+export async function createLineConfig() {
+  const body = readLineEditor();
+  const missing = [];
+  if (!body.workflowId) missing.push('workflow');
+  if (!body.sourceAgentId) missing.push('source agent');
+  if (!body.targetAgentId) missing.push('target agent');
+  if (body.conditionRule.operator !== 'ALWAYS' && !body.conditionRule.value) missing.push('rule value');
+  if (missing.length) {
+    setLineStatus('Missing: ' + missing.join(', ') + '.', true);
+    return false;
+  }
+  try {
+    setLineStatus('Creating workflow line...');
+    await api.createLine(body);
+    setLineStatus('Workflow line created.');
+    return true;
+  } catch (error) {
+    setLineStatus('Create failed: ' + error.message, true);
+    return false;
+  }
+}
+
+export async function deleteLineConfig() {
+  const line = selectedLine();
+  if (!line?.id || !selectedLineId) { setLineStatus('Select a saved line to delete.', true); return false; }
+  if (!confirm('Delete workflow line ' + (line.name || line.id) + '?')) return false;
+  try {
+    setLineStatus('Deleting workflow line...');
+    await api.deleteLine(line.id);
+    selectedLineId = '';
+    setLineStatus('Workflow line deleted.');
+    return true;
+  } catch (error) {
+    setLineStatus('Delete failed: ' + error.message, true);
+    return false;
+  }
+}
+
+export async function validateWorkflow() {
+  try {
+    setLineStatus('Validating workflow...');
+    const report = await api.validateWorkflow(state.selectedWorkflowId);
+    const issues = [...(report.errors || []), ...(report.warnings || [])];
+    setLineStatus(issues.length ? issues.join(' | ') : 'Workflow validation passed.', !!(report.errors || []).length);
+  } catch (error) {
+    setLineStatus('Validation failed: ' + error.message, true);
+  }
+}
+
+export function showWorkflowError(error) {
+  setHTML('workflowCanvas', '<div class="workflow-error">Workflow unavailable: ' + esc(error.message) + '</div>');
+  setHTML('workflowCanvasLarge', '<div class="workflow-error">Workflow unavailable: ' + esc(error.message) + '</div>');
+}
+
+async function refreshWorkflowEditorLocal(renderEditor = false) {
+  state.workflows = await api.workflows();
+  if (!state.selectedWorkflowId && state.workflows[0]) state.selectedWorkflowId = state.workflows[0].id;
+  state.workflowLines = await api.workflow(state.selectedWorkflowId);
+  renderWorkflowCanvases();
+  if (renderEditor) renderWorkflowTable();
+}
+
+function bindWorkflowEditorFallback() {
+  if (window.__boardroomWorkflowEditorFallbackBound) return;
+  window.__boardroomWorkflowEditorFallbackBound = true;
+  document.addEventListener('change', event => {
+    if (event.target.closest?.('#workflowLineTable') && ['lineType', 'lineRuleOperator', 'payloadMode'].includes(event.target.id)) syncLineRuleControls();
+  }, true);
+  document.addEventListener('click', async event => {
+    const element = event.target.closest?.('#workflowLineTable [data-action]');
+    if (!element) return;
+    const action = element.dataset.action;
+    if (!['createWorkflowConfig', 'deleteWorkflowConfig', 'newLineDraft', 'saveLineConfig', 'createLineConfig', 'deleteLineConfig', 'validateWorkflow'].includes(action)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (action === 'createWorkflowConfig') return createWorkflowConfig();
+    if (action === 'deleteWorkflowConfig') return deleteWorkflowConfig();
+    if (action === 'newLineDraft') return newLineDraft();
+    if (action === 'validateWorkflow') return validateWorkflow();
+    if (action === 'saveLineConfig') {
+      if (await saveLineConfig()) await refreshWorkflowEditorLocal(false);
+      return;
+    }
+    if (action === 'createLineConfig') {
+      if (await createLineConfig()) await refreshWorkflowEditorLocal(true);
+      return;
+    }
+    if (action === 'deleteLineConfig') {
+      if (await deleteLineConfig()) await refreshWorkflowEditorLocal(true);
+    }
+  }, true);
+}
+
+bindWorkflowEditorFallback();

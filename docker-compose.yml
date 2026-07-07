@@ -1,0 +1,16 @@
+services:
+  boardroom-db:
+    image: postgres:15-alpine
+    container_name: company_command_center_postgres_container
+    restart: always
+    environment:
+      POSTGRES_USER: boardroom_admin
+      POSTGRES_PASSWORD: boardroom_secret_password
+      POSTGRES_DB: company_command_center_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - company_command_center_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  company_command_center_postgres_data:

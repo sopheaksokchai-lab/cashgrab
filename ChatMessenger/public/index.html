@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Boardroom Chat Messenger</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="messenger-shell">
+    <aside class="employee-rail">
+      <div class="brand">
+        <span class="brand-icon">BR</span>
+        <div>
+          <b>Chat Messenger</b>
+          <small>Boardroom employees</small>
+        </div>
+      </div>
+      <div id="employeeStatus" class="rail-status">Loading employees...</div>
+      <div id="employeeList" class="employee-list"></div>
+    </aside>
+
+    <section class="chat-panel">
+      <header class="chat-header">
+        <div id="activeAvatar" class="active-avatar">--</div>
+        <div>
+          <h1 id="activeName">Select an employee</h1>
+          <p id="activeMeta">Choose someone from the left to start a direct chat.</p>
+        </div>
+      </header>
+
+      <div id="chatLog" class="chat-log">
+        <div class="empty-state">No conversation loaded.</div>
+      </div>
+
+      <footer class="composer">
+        <div id="attachmentBar" class="attachment-bar">No files attached.</div>
+        <textarea id="promptBox" placeholder="Type your prompt..."></textarea>
+        <div class="composer-actions">
+          <button id="addFilesBtn">Add Files</button>
+          <button id="addFolderBtn">Add Folder</button>
+          <button id="sendBtn" class="primary">Send Prompt</button>
+          <span id="sendStatus">Ready.</span>
+        </div>
+        <input id="fileInput" type="file" multiple hidden>
+        <input id="folderInput" type="file" webkitdirectory multiple hidden>
+      </footer>
+    </section>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+.settings-top { display: flex; align-items: center; gap: 24px; padding: 8px 12px; background: linear-gradient(180deg, #191919, #111); color: var(--muted); text-transform: uppercase; letter-spacing: 2px; }
+.settings-top b { color: #fff; }
+.settings-title { color: #78bff4; font-size: 26px; letter-spacing: 2px; font-weight: normal; padding: 14px 12px; }
+.hotkey-grid { display: grid; grid-template-columns: repeat(3, minmax(260px, 1fr)); gap: 22px 30px; padding: 0 12px 18px; }
+.hotkey-section h3 { color: #c9c9c9; font-size: 16px; font-weight: normal; letter-spacing: 2px; padding: 4px 0 8px; border-bottom: 1px solid #555; margin-bottom: 10px; text-transform: uppercase; }
+.hotkey-row { display: grid; grid-template-columns: minmax(130px, 1fr) 120px; gap: 6px; margin-bottom: 6px; align-items: center; }
+.hotkey-name { background: #101010; padding: 6px 8px; color: #bfbfbf; min-height: 28px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hotkey-input, .gminput, .gmselect, .gmtextarea { width: 100%; background: #101010; color: var(--green); border: 2px solid; border-color: #060606 #6e6e6e #6e6e6e #060606; padding: 4px 6px; font-family: Consolas, monospace; font-size: 11px; margin-bottom: 6px; }
+.hotkey-input { margin: 0; height: 28px; color: #b7d7d0; text-align: center; cursor: pointer; }
+.hotkey-input.capturing { color: var(--yellow); border-color: var(--yellow); }
+.option-row { display: flex; align-items: center; gap: 8px; color: #aaa; margin: 8px 0; }
+.option-row input { appearance: none; width: 14px; height: 14px; background: #050505; border: 1px solid #777; }
+.option-row input:checked { background: var(--green); }
+#gmPanel { display: none; }
+body.godmode #gmPanel { display: block; border-color: #b33 #400 #400 #b33; }
+body.godmode #gmPanel .panel-title { color: var(--red); }
+.gmgrid { display: flex; gap: 10px; flex-wrap: wrap; padding: 4px; }
+.gmbox { flex: 1 1 240px; background: #1f1f1f; padding: 8px; }
+.gmbox h4 { color: var(--yellow); font-size: 11px; padding-bottom: 6px; }
+.gmtextarea { height: 52px; resize: vertical; }
+.gmbtn { background: #7a0d0d; color: #ffdcdc; font-weight: bold; border-color: #b33 #200 #200 #b33; }
+#gmConsole { margin: 4px; padding: 8px; background: #0a0a0a; color: var(--green); min-height: 40px; max-height: 140px; overflow-y: auto; font-family: Consolas, monospace; font-size: 11px; white-space: pre-wrap; }

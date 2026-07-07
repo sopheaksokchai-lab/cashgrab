@@ -1,0 +1,173 @@
+import { Router } from "express";
+import { prisma } from "@repo/database";
+
+export const overviewRouter = Router();
+
+/**
+ * AGENTS — the roster with computed status: an agent that produced a ledger
+ * event in the last 20 seconds shows BUSY, otherwise IDLE.
+ */
+overviewRouter.get("/agents", async (_req, res) => {
+  const agents = await prisma.agentConfig.findMany({ orderBy: { name: "asc" } });
+
+  const recent = await prisma.centralDataLedger.groupBy({
+    by: ["agentId"],
+    _max: { timestamp: true },
+  });
+  const lastSeen = new Map(recent.map((r) => [r.agentId, r._max.timestamp]));
+  const now = Date.now();
+
+  res.json(
+    agents.map((a) => {
+      const seen = lastSeen.get(a.id);
+      return {
+        id: a.id,
+        name: a.name,
+        provider: a.provider,
+        model: a.model,
+        temperature: a.temperature,
+        topP: (a as any).topP ?? null,
+        frequencyPenalty: (a as any).frequencyPenalty ?? null,
+        presencePenalty: (a as any).presencePenalty ?? null,
+        logitBias: (a as any).logitBias ?? null,
+        seed: (a as any).seed ?? null,
+        maxTokens: a.maxTokens,
+        maxCompletionTokens: (a as any).maxCompletionTokens ?? null,
+        stopSequences: (a as any).stopSequences ?? [],
+        choiceCount: (a as any).choiceCount ?? null,
+        responseFormat: (a as any).responseFormat ?? null,
+        modalities: (a as any).modalities ?? [],
+        audio: (a as any).audio ?? null,
+        stream: (a as any).stream ?? null,
+        streamOptions: (a as any).streamOptions ?? null,
+        logprobs: (a as any).logprobs ?? null,
+        topLogprobs: (a as any).topLogprobs ?? null,
+        toolChoice: (a as any).toolChoice ?? null,
+        parallelToolCalls: (a as any).parallelToolCalls ?? null,
+        reasoningEffort: (a as any).reasoningEffort ?? null,
+        store: (a as any).store ?? null,
+        metadata: (a as any).metadata ?? null,
+        user: (a as any).user ?? null,
+        serviceTier: (a as any).serviceTier ?? null,
+        allowedTools: a.allowedTools,
+        status: seen && now - seen.getTime() < 20_000 ? "BUSY" : "IDLE",
+      };
+    })
+  );
+});
+
+/**
+ * WORKFLOWS — named workflow blueprints available to the operator.
+ */
+overviewRouter.get("/workflows", async (_req, res) => {
+  try {
+    const workflows = await prisma.workflow.findMany({
+      where: { isActive: true },
+      orderBy: [{ name: "asc" }],
+    });
+    res.json(workflows);
+  } catch (error) {
+    console.error("Failed to load workflows", error);
+    res.json([]);
+  }
+});
+
+/**
+ * WORKFLOW — active orchestration lines with resolved agent names,
+ * so the diagram can be drawn from real data.
+ */
+overviewRouter.get("/workflow", async (req, res) => {
+  try {
+    let workflowId = typeof req.query.workflowId === "string" ? req.query.workflowId : undefined;
+    if (!workflowId) {
+      const firstWorkflow = await prisma.workflow.findFirst({ where: { isActive: true }, orderBy: { name: "asc" } });
+      workflowId = firstWorkflow?.id;
+    }
+
+    const lines = await prisma.orchestrationLine.findMany({
+      where: { isActive: true, ...(workflowId ? { workflowId } : {}) },
+      orderBy: { priority: "asc" },
+      include: {
+        workflow: { select: { id: true, name: true, mode: true } },
+        sourceAgent: { select: { name: true } },
+        targetAgent: { select: { name: true } },
+      },
+    });
+
+    res.json(
+      lines.map((l) => ({
+        id: l.id,
+        name: l.name,
+        workflowId: l.workflowId,
+        workflowName: l.workflow?.name ?? null,
+        from: l.sourceAgent.name,
+        to: l.targetAgent.name,
+        rule: l.conditionRule,
+        lineType: (l as any).lineType ?? "NORMAL",
+        payloadMode: (l as any).payloadMode ?? "FULL_OUTPUT",
+        payloadSelector: (l as any).payloadSelector ?? null,
+        payloadTemplate: (l as any).payloadTemplate ?? null,
+        splitGroup: (l as any).splitGroup ?? null,
+        mergeGroup: (l as any).mergeGroup ?? null,
+        mergeStrategy: (l as any).mergeStrategy ?? null,
+        requiredCount: (l as any).requiredCount ?? null,
+        retryLimit: (l as any).retryLimit ?? null,
+        retryPrompt: (l as any).retryPrompt ?? null,
+        fallbackOrder: (l as any).fallbackOrder ?? null,
+        artifactOperation: (l as any).artifactOperation ?? null,
+        artifactInputType: (l as any).artifactInputType ?? null,
+        artifactSchema: (l as any).artifactSchema ?? null,
+        artifactOutputFormats: (l as any).artifactOutputFormats ?? [],
+        artifactDedupeKeys: (l as any).artifactDedupeKeys ?? [],
+        artifactFileName: (l as any).artifactFileName ?? null,
+        priority: l.priority,
+        isActive: l.isActive,
+        isLoopClosing: l.isLoopClosing,
+      }))
+    );
+  } catch (error) {
+    console.error("Failed to load workflow", error);
+    res.json([]);
+  }
+});
+
+/**
+ * RUNS — latest ledger events flattened for the Recent Runs table.
+ */
+overviewRouter.get("/runs", async (_req, res) => {
+  const events = await prisma.centralDataLedger.findMany({
+    orderBy: { timestamp: "desc" },
+    take: 25,
+  });
+
+  const agents = await prisma.agentConfig.findMany({ select: { id: true, name: true } });
+  const nameById = new Map(agents.map((a) => [a.id, a.name]));
+
+  res.json(
+    events.map((e) => {
+      const out: any = e.outputPayload ?? {};
+      const inp: any = e.inputPayload ?? {};
+      const snippet =
+        typeof out?.content === "string" && out.content
+          ? out.content.slice(0, 90)
+          : out?.error
+            ? `Error: ${out.error}`.slice(0, 90)
+            : typeof inp?.userMessage === "string" && inp.userMessage
+              ? `User: ${inp.userMessage}`.slice(0, 90)
+              : String(out?.message ?? out?.status ?? "").slice(0, 90);
+
+      return {
+        time: e.timestamp,
+        sessionId: e.sessionId,
+        workflowId: (e as any).workflowId ?? null,
+        lineId: (e as any).lineId ?? null,
+        taskId: (e as any).taskId ?? null,
+        branchKey: (e as any).branchKey ?? null,
+        agent: nameById.get(e.agentId) ?? e.agentId,
+        eventType: e.eventType,
+        isOverride: e.isOverride,
+        snippet,
+      };
+    })
+  );
+});

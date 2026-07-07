@@ -1,0 +1,58 @@
+export async function fetchJSON(url, opts = {}) {
+  const response = await fetch(url, opts);
+  const text = await response.text();
+  const data = text ? JSON.parse(text) : null;
+  if (!response.ok) throw new Error(data?.error || response.statusText);
+  return data;
+}
+export const api = {
+  agents: () => fetchJSON('/api/agents'),
+  workflows: () => fetchJSON('/api/workflows'),
+  workflow: workflowId => fetchJSON('/api/workflow' + (workflowId ? '?workflowId=' + encodeURIComponent(workflowId) : '')),
+  runs: () => fetchJSON('/api/runs'),
+  startSession: body => fetchJSON('/api/sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  continueSession: (sessionId, body) => fetchJSON('/api/sessions/' + encodeURIComponent(sessionId) + '/message', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  sessionStatus: sessionId => fetchJSON('/api/sessions/' + encodeURIComponent(sessionId) + '/status'),
+  sessionHistory: sessionId => fetchJSON('/api/sessions/' + encodeURIComponent(sessionId) + '/history'),
+  sessionOutputs: sessionId => fetchJSON('/api/sessions/' + encodeURIComponent(sessionId) + '/outputs'),
+  sessionFileUrl: (sessionId, path) => '/api/sessions/' + encodeURIComponent(sessionId) + '/file?path=' + encodeURIComponent(path),
+  adminAgents: () => fetchJSON('/api/admin/agents'),
+  adminWorkflows: () => fetchJSON('/api/admin/workflows'),
+  createWorkflow: body => fetchJSON('/api/admin/workflows', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  updateWorkflow: (id, body) => fetchJSON('/api/admin/workflows/' + encodeURIComponent(id), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  deleteWorkflow: id => fetchJSON('/api/admin/workflows/' + encodeURIComponent(id), { method: 'DELETE' }),
+  createAgent: body => fetchJSON('/api/admin/agents', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  updateAgent: (id, body) => fetchJSON('/api/admin/agents/' + encodeURIComponent(id), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  deleteAgent: id => fetchJSON('/api/admin/agents/' + encodeURIComponent(id), { method: 'DELETE' }),
+  adminLines: workflowId => fetchJSON('/api/admin/orchestration-lines' + (workflowId ? '?workflowId=' + encodeURIComponent(workflowId) : '')),
+  createLine: body => fetchJSON('/api/admin/orchestration-lines', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  updateLine: (id, body) => fetchJSON('/api/admin/orchestration-lines/' + encodeURIComponent(id), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  deleteLine: id => fetchJSON('/api/admin/orchestration-lines/' + encodeURIComponent(id), { method: 'DELETE' }),
+  validateWorkflow: workflowId => fetchJSON('/api/admin/workflow/validate' + (workflowId ? '?workflowId=' + encodeURIComponent(workflowId) : '')),
+  importScript: body => fetchJSON('/api/admin/script-import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  settings: () => fetchJSON('/api/admin/settings'),
+  saveSettings: body => fetchJSON('/api/admin/settings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  openReportFolder: () => fetchJSON('/api/admin/report-folder/open', { method: 'POST' }),
+  openSessionFolder: body => fetchJSON('/api/admin/session-folder/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }),
+  activeSessions: () => fetchJSON('/api/godmode/active-sessions'),
+  providerAccounts: () => fetchJSON('/api/provider-accounts'),
+  createProviderAccount: body => fetchJSON('/api/provider-accounts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  updateProviderAccount: (id, body) => fetchJSON('/api/provider-accounts/' + encodeURIComponent(id), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  deleteProviderAccount: id => fetchJSON('/api/provider-accounts/' + encodeURIComponent(id), { method: 'DELETE' }),
+  triggers: workflowId => fetchJSON('/api/triggers' + (workflowId ? '?workflowId=' + encodeURIComponent(workflowId) : '')),
+  createTrigger: body => fetchJSON('/api/triggers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  updateTrigger: (id, body) => fetchJSON('/api/triggers/' + encodeURIComponent(id), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  deleteTrigger: id => fetchJSON('/api/triggers/' + encodeURIComponent(id), { method: 'DELETE' }),
+  fireTrigger: (id, body = {}) => fetchJSON('/api/triggers/' + encodeURIComponent(id) + '/fire', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  factoryStatus: () => fetchJSON('/api/factory-status'),
+  localModels: () => fetchJSON('/api/local-models'),
+  dataHubOverview: () => fetchJSON('/api/data-hub/overview'),
+  bootstrapDataHub: () => fetchJSON('/api/data-hub/bootstrap', { method: 'POST' }),
+  dataHubConnectors: () => fetchJSON('/api/data-hub/connectors'),
+  updateDataHubConnector: (id, body) => fetchJSON('/api/data-hub/connectors/' + encodeURIComponent(id), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  testDataHubConnector: id => fetchJSON('/api/data-hub/connectors/' + encodeURIComponent(id) + '/test', { method: 'POST' }),
+  syncDataHubConnector: id => fetchJSON('/api/data-hub/connectors/' + encodeURIComponent(id) + '/sync', { method: 'POST' }),
+  godPeek: sessionId => fetchJSON('/api/godmode/peek/' + encodeURIComponent(sessionId)),
+  godKill: sessionId => fetchJSON('/api/godmode/kill/' + encodeURIComponent(sessionId), { method: 'POST' }),
+  godForceHop: (sessionId, body) => fetchJSON('/api/godmode/force-hop/' + encodeURIComponent(sessionId), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+};

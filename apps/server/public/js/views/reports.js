@@ -1,0 +1,3 @@
+import { state } from "../core/state.js";
+import { setText } from "../core/dom.js";
+export function updateReports() { setText('reportLedgerSummary', state.lastRuns.length ? state.lastRuns.length + ' recent ledger events loaded.' : 'No recent run data yet.'); setText('reportAgentSummary', state.agents.length ? state.agents.length + ' configured agents, ' + state.agents.filter(agent => agent.status === 'BUSY').length + ' busy.' : 'No agent roster loaded yet.'); setText('reportWorkflowSummary', state.workflowLines.length ? state.workflowLines.length + ' active workflow lines from the database.' : 'No workflow lines loaded yet.'); }

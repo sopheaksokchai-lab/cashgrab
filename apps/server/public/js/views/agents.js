@@ -1,0 +1,378 @@
+import { api } from "../core/api.js";
+import { state } from "../core/state.js";
+import { $, esc, prettyName, setHTML } from "../core/dom.js";
+import { agentCards } from "../components/agent-card.js";
+
+let protectedAgents = [];
+let selectedAgentId = "";
+
+const TOOL_CATALOG = [
+  { id: 'web_search', label: 'Web Search', description: 'Search web/current information' },
+  { id: 'data_analyzer', label: 'Data Analyzer', description: 'Inspect data, tables, files, and metrics' },
+  { id: 'semantic_router', label: 'Semantic Router', description: 'Classify intent and route work' },
+  { id: 'workspace_read', label: 'Workspace Read', description: 'Read project files and context' },
+  { id: 'file_writer', label: 'File Writer', description: 'Create or edit workspace files' },
+  { id: 'syntax_checker', label: 'Syntax Checker', description: 'Check code, types, lint, and structure' },
+  { id: 'bash_executor', label: 'Bash Executor', description: 'Run shell commands' },
+  { id: 'slack_notifier', label: 'Slack Notifier', description: 'Send external message output' },
+  { id: 'browser_control', label: 'Browser Control', description: 'Open, inspect, and operate browser pages' },
+  { id: 'create_chart_artifact', label: 'Create Chart', description: 'Render chart SVG/JSON artifacts' },
+  { id: 'create_diagram_artifact', label: 'Create Diagram', description: 'Render Mermaid/diagram artifacts' },
+  { id: 'create_table_artifact', label: 'Create Table', description: 'Create CSV and JSON table artifacts' },
+  { id: 'create_map_artifact', label: 'Create Map', description: 'Create geographic map spec artifacts' },
+  { id: 'create_image_artifact', label: 'Create Image', description: 'Create image request and SVG preview artifacts' },
+  { id: 'create_photoshop_artifact', label: 'Create Photoshop Package', description: 'Create layered design JSON and Photoshop JSX package' },
+  { id: 'create_pdf_report', label: 'Create PDF Report', description: 'Create multi-page PDF and Markdown report artifacts' },
+  { id: 'create_docx_report', label: 'Create Word Report', description: 'Create editable DOCX report artifacts' },
+  { id: 'create_xlsx_workbook', label: 'Create Excel Workbook', description: 'Create spreadsheet-ready workbook artifacts' },
+  { id: 'create_pptx_deck', label: 'Create Slide Deck', description: 'Create presentation deck spec artifacts' },
+  { id: 'create_audio_artifact', label: 'Create Audio', description: 'Create audio production spec artifacts' },
+  { id: 'create_video_artifact', label: 'Create Video', description: 'Create video production spec artifacts' },
+  { id: 'create_market_visual_pack', label: 'Create Market Visual Pack', description: 'Create bundled business-report visual specs' }
+];
+
+const MODEL_CATALOG = {
+  OPENAI: [
+    'gpt-5.5',
+    'gpt-5.5-2026-04-23',
+    'gpt-5.4',
+    'gpt-5.4-mini',
+    'gpt-5.4-nano',
+    'gpt-4.1',
+    'gpt-4.1-mini',
+    'gpt-4.1-nano',
+    'gpt-4o',
+    'gpt-4o-mini',
+    'o4-mini',
+    'o3',
+    'o3-mini',
+    'o1',
+    'o1-mini',
+    'o1-pro'
+  ],
+  ANTHROPIC: [
+    'claude-fable-5',
+    'claude-opus-4-8',
+    'claude-sonnet-5',
+    'claude-haiku-4-5-20251001',
+    'claude-haiku-4-5'
+  ],
+  GOOGLE: [
+    'gemini-3.5-flash',
+    'gemini-3.1-pro-preview',
+    'gemini-3.1-flash-lite',
+    'gemini-3-flash-preview',
+    'gemini-2.5-pro',
+    'gemini-2.5-flash',
+    'gemini-2.5-flash-lite',
+    'gemini-flash-latest',
+    'gemini-flash-lite-latest'
+  ],
+  MISTRAL: [
+    'mistral-medium-3-5', 'mistral-small-2603', 'mistral-large-2512',
+    'ministral-14b-2512', 'ministral-8b-2512', 'ministral-3b-2512',
+    'codestral-2508', 'devstral-2512', 'mistral-ocr-2603'
+  ],
+  LOCAL: [
+    'llama3.2:3b',
+    'llama3.2:1b',
+    'llama3.1:8b',
+    'llama3.1:70b',
+    'llama3.1:405b',
+    'deepseek-r1:1.5b',
+    'deepseek-r1:7b',
+    'deepseek-r1:8b',
+    'deepseek-r1:14b',
+    'deepseek-r1:32b',
+    'deepseek-r1:70b',
+    'deepseek-r1:671b',
+    'deepseek-v3.1:671b'
+  ]
+};
+
+const SERVICE_TIERS = ['', 'auto', 'default', 'flex', 'scale', 'priority'];
+const REASONING_EFFORTS = ['', 'none', 'minimal', 'low', 'medium', 'high', 'xhigh'];
+const BOOLEAN_CHOICES = ['', 'true', 'false'];
+const AUDIO_VOICES = ['', 'alloy', 'ash', 'ballad', 'coral', 'echo', 'sage', 'shimmer', 'verse'];
+const AUDIO_FORMATS = ['', 'wav', 'mp3', 'flac', 'opus', 'pcm16'];
+
+function agentSource() { return protectedAgents.length ? protectedAgents : state.agents; }
+function selectedAgent() { return agentSource().find(agent => String(agent.id) === String(selectedAgentId)) || agentSource()[0]; }
+function parseTools(value) { return String(value || '').split(',').map(item => item.trim()).filter(Boolean); }
+function setAgentStatus(message, bad = false) { const el = $('#agentEditorStatus'); if (el) { el.textContent = message; el.className = 'editor-status' + (bad ? ' bad' : ''); } }
+function selectedTools() { return Array.from(document.querySelectorAll('.tool-check:checked')).map(input => input.value); }
+function optionalNumber(id) { const value = $('#' + id)?.value; return value === undefined || value === '' ? undefined : Number(value); }
+function selectedArray(id) { const value = $('#' + id)?.value || ''; return value ? value.split(',').map(item => item.trim()).filter(Boolean) : undefined; }
+function jsonText(value) { return value === undefined || value === null || value === '' ? '' : JSON.stringify(value, null, 2); }
+function parseJsonBox(id, label) {
+  const value = $('#' + id)?.value.trim() || '';
+  if (!value) return undefined;
+  try { return JSON.parse(value); }
+  catch { throw new Error(label + ' must be valid JSON.'); }
+}
+function setValue(id, value) { const el = $('#' + id); if (el) el.value = value ?? ''; }
+function setChecked(id, value) { const el = $('#' + id); if (el) el.checked = Boolean(value); }
+function isReasoningModel(model) { return /^(o1|o3|o4)(-|$)/i.test(String(model || '').trim()) || /^gpt-5(\.|-|$)/i.test(String(model || '').trim()); }
+
+function renderSelectOptions(items, selected) {
+  return items.map(item => '<option value="' + esc(item) + '"' + (item === (selected || '') ? ' selected' : '') + '>' + esc(item || 'none') + '</option>').join('');
+}
+function renderToolPicker(tools = []) {
+  const selected = new Set(tools);
+  const custom = tools.filter(tool => !TOOL_CATALOG.some(item => item.id === tool));
+  const chips = tools.length ? tools.map(tool => '<span class="tool-chip" data-tool="' + esc(tool) + '">' + esc(tool) + '</span>').join('') : '<span class="tool-empty">No tools selected</span>';
+  const rows = TOOL_CATALOG.map(tool => '<label class="tool-option"><input type="checkbox" class="tool-check" value="' + esc(tool.id) + '"' + (selected.has(tool.id) ? ' checked' : '') + '><span><b>' + esc(tool.label) + '</b><small>' + esc(tool.description) + '</small></span></label>').join('');
+  return '<div class="tool-picker" id="agentToolPicker"><div class="tool-chip-row" id="toolChipRow">' + chips + '</div><div class="tool-option-grid">' + rows + '</div><div class="custom-tool-row"><input class="editor-input" id="customToolInput" placeholder="custom_tool_id" value="' + esc(custom.join(', ')) + '"><button type="button" class="mini-btn" data-action="addCustomTool">Add</button></div></div>';
+}
+function renderModelOptions(provider, selectedModel) {
+  const catalog = { ...MODEL_CATALOG };
+  if ((state.localModels || []).length) {
+    const installed = state.localModels.map(model => model.name).filter(Boolean);
+    catalog.LOCAL = Array.from(new Set([...installed, ...MODEL_CATALOG.LOCAL]));
+  }
+  const groups = Object.entries(catalog).map(([group, models]) => '<optgroup label="' + esc(group + (group === provider ? ' - current provider' : '') + (group === 'LOCAL' && (state.localModels || []).length ? ' / installed first' : '')) + '">' + models.map(model => '<option value="' + esc(model) + '"' + (model === selectedModel ? ' selected' : '') + '>' + esc(model) + '</option>').join('') + '</optgroup>').join('');
+  const all = Object.values(catalog).flat();
+  const custom = selectedModel && !all.includes(selectedModel) ? '<option value="' + esc(selectedModel) + '" selected>' + esc(selectedModel) + ' (custom/current)</option>' : '';
+  return custom + groups;
+}
+function renderProviderAccountOptions(provider, selectedId) {
+  const accounts = (state.providerAccounts || []).filter(account => !provider || account.provider === provider);
+  const options = ['<option value="">None - use normal env</option>'].concat(accounts.map(account => '<option value="' + esc(account.id) + '"' + (String(account.id) === String(selectedId || '') ? ' selected' : '') + '>' + esc(account.label + ' / ' + account.envKeyName) + '</option>'));
+  return options.join('');
+}
+function responsePreset(agent) {
+  const type = agent?.responseFormat?.type || '';
+  if (type === 'text' || type === 'json_object' || type === 'json_schema') return type;
+  return agent?.responseFormat ? 'custom' : '';
+}
+function toolChoicePreset(agent) {
+  const choice = agent?.toolChoice;
+  if (!choice) return '';
+  if (typeof choice === 'string') return choice;
+  return choice.mode || '';
+}
+function refreshToolChips() { const row = $('#toolChipRow'); if (!row) return; const tools = selectedTools(); row.innerHTML = tools.length ? tools.map(tool => '<span class="tool-chip" data-tool="' + esc(tool) + '">' + esc(tool) + '</span>').join('') : '<span class="tool-empty">No tools selected</span>'; }
+function hasConfiguredValue(value) { return value !== undefined && value !== null && value !== '' && !(Array.isArray(value) && value.length === 0) && value !== false; }
+function addOptional(payload, key, value, clearValue = null) {
+  const current = selectedAgent()?.[key];
+  if (hasConfiguredValue(value)) payload[key] = value;
+  else if (hasConfiguredValue(current)) payload[key] = clearValue;
+}
+function boolFromSelect(id) { const value = $('#' + id)?.value || ''; return value === '' ? undefined : value === 'true'; }
+function boolSelectValue(value) { return value === true ? 'true' : ''; }
+function markNoneControls() {
+  document.querySelectorAll('.optional-param').forEach(el => {
+    const empty = el.type === 'checkbox' ? !el.checked : !el.value;
+    el.classList.toggle('is-none', empty);
+  });
+}
+
+function syncAgentParamHints() {
+  const model = $('#agentModel')?.value || '';
+  const note = $('#agentParamHint');
+  if (!note) return;
+  note.textContent = isReasoningModel(model)
+    ? 'Reasoning model detected: runtime sends max_completion_tokens and reasoning_effort, and does not send top_p.'
+    : 'Standard model: runtime uses max_tokens unless max_completion_tokens is explicitly set.';
+}
+
+export function addCustomTool() {
+  const input = $('#customToolInput');
+  if (!input) return;
+  const values = parseTools(input.value);
+  const picker = $('#agentToolPicker .tool-option-grid');
+  for (const value of values) {
+    if (!value || document.querySelector('.tool-check[value="' + CSS.escape(value) + '"]')) continue;
+    picker?.insertAdjacentHTML('beforeend', '<label class="tool-option custom"><input type="checkbox" class="tool-check" value="' + esc(value) + '" checked><span><b>' + esc(value) + '</b><small>Custom tool id</small></span></label>');
+  }
+  input.value = '';
+  refreshToolChips();
+}
+export function syncModelCatalog() {
+  const provider = $('#agentProvider')?.value || 'OPENAI';
+  const model = $('#agentModel')?.value || '';
+  const select = $('#agentModel');
+  if (select) select.innerHTML = renderModelOptions(provider, model);
+  const accountSelect = $('#agentProviderAccount');
+  if (accountSelect) accountSelect.innerHTML = renderProviderAccountOptions(provider, accountSelect.value);
+  syncAgentParamHints();
+  markNoneControls();
+}
+export function syncToolPicker() { refreshToolChips(); }
+export function syncAgentOptionalDisplays() { markNoneControls(); }
+
+export function renderAgentCards(targetId) {
+  const options = targetId === 'agentCards' ? { limit: 5 } : {};
+  setHTML(targetId, agentCards(state.agents, options));
+}
+
+function agentByName(name) { return agentSource().find(agent => agent.name === name) || state.agents.find(agent => agent.name === name); }
+function publicAgentByName(name) { return state.agents.find(agent => agent.name === name); }
+async function ensureFullAgent(agentName) {
+  let agent = agentByName(agentName);
+  if (agent?.systemPrompt !== undefined) return agent;
+  const data = await api.adminAgents();
+  protectedAgents = data.agents || data || [];
+  return agentByName(agentName) || agent;
+}
+export async function openAgentDetails(source) {
+  const agentName = source?.dataset?.agent;
+  if (!agentName) return;
+  const modal = $('#agentDetailBackdrop');
+  const body = $('#agentDetailBody');
+  const title = $('#agentDetailTitle');
+  if (!modal || !body || !title) return;
+  const publicAgent = publicAgentByName(agentName);
+  title.textContent = prettyName(agentName);
+  body.innerHTML = '<div class="editor-status">Loading agent details...</div>';
+  modal.classList.add('on');
+  try {
+    const agent = await ensureFullAgent(agentName);
+    const prompt = agent?.systemPrompt !== undefined ? agent.systemPrompt : 'System prompt is not loaded yet. Use Load Full Records.';
+    body.innerHTML = '<div class="agent-detail-meta bevel-in"><b>Model</b><span>' + esc(agent?.model || publicAgent?.model || '-') + '</span><b>Provider</b><span>' + esc(agent?.provider || publicAgent?.provider || '-') + '</span></div><div class="agent-detail-prompt bevel-in"><h4>System Prompt</h4><pre>' + esc(prompt || '(empty system prompt)') + '</pre></div>';
+  } catch (error) {
+    const agent = publicAgent;
+    body.innerHTML = '<div class="agent-detail-meta bevel-in"><b>Model</b><span>' + esc(agent?.model || '-') + '</span><b>Provider</b><span>' + esc(agent?.provider || '-') + '</span></div><div class="agent-detail-prompt bevel-in"><h4>System Prompt</h4><pre>Unable to load full prompt: ' + esc(error.message) + '</pre></div>';
+  }
+}
+export function closeAgentDetails() { $('#agentDetailBackdrop')?.classList.remove('on'); }
+
+export function renderAgentDetailPanel() {
+  const agents = agentSource();
+  if (!selectedAgentId && agents[0]) selectedAgentId = agents[0].id;
+  const options = '<option value="">New agent draft</option>' + agents.map(agent => '<option value="' + esc(agent.id) + '"' + (String(agent.id) === String(selectedAgentId) ? ' selected' : '') + '>' + esc(prettyName(agent.name)) + '</option>').join('');
+  setHTML('agentDetailPanel', '<div class="editor-grid"><div class="editor-list bevel-in"><select class="editor-select" id="agentEditorSelect">' + options + '</select><button class="mini-btn" data-action="newAgentDraft">New Agent Draft</button><button class="mini-btn" data-action="loadAgentRecords">Load Full Records</button></div><div class="editor-form bevel-in">' +
+    '<label>Name<input class="editor-input" id="agentName"></label>' +
+    '<label>Provider<select class="editor-input" id="agentProvider"><option>OPENAI</option><option>ANTHROPIC</option><option>GOOGLE</option><option>MISTRAL</option><option>LOCAL</option></select></label>' +
+    '<label>Provider Account<select class="editor-input" id="agentProviderAccount"></select></label>' +
+    '<label>Organization Path<input class="editor-input optional-param" id="agentOrganizationPath" placeholder="none, or HHH Holdings / Tan Pte Ltd / Sales"></label>' +
+    '<label>Model<select class="editor-input" id="agentModel"></select></label>' +
+    '<label>Temperature<input class="editor-input" id="agentTemperature" type="number" step="0.1" min="0" max="2"></label>' +
+    '<label>Max Tokens<input class="editor-input optional-param" id="agentMaxTokens" type="number" min="1" placeholder="none"></label>' +
+    '<label>Max Completion Tokens<input class="editor-input optional-param" id="agentMaxCompletionTokens" type="number" min="1" placeholder="none"></label>' +
+    '<label>Top P<input class="editor-input optional-param" id="agentTopP" type="number" step="0.01" min="0" max="1" placeholder="none"></label>' +
+    '<label>Frequency Penalty<input class="editor-input optional-param" id="agentFrequencyPenalty" type="number" step="0.1" min="-2" max="2" placeholder="none"></label>' +
+    '<label>Presence Penalty<input class="editor-input optional-param" id="agentPresencePenalty" type="number" step="0.1" min="-2" max="2" placeholder="none"></label>' +
+    '<label>Reasoning Effort<select class="editor-input optional-param" id="agentReasoningEffort">' + renderSelectOptions(REASONING_EFFORTS, '') + '</select></label>' +
+    '<label>Response Format<select class="editor-input optional-param" id="agentResponseFormatPreset"><option value="">none</option><option value="text">Text</option><option value="json_object">JSON object</option><option value="json_schema">JSON schema</option><option value="custom">Custom JSON</option></select></label>' +
+    '<label>Choices (n)<input class="editor-input optional-param" id="agentChoiceCount" type="number" min="1" placeholder="1"></label>' +
+    '<label>Stop Sequences<input class="editor-input optional-param" id="agentStopSequences" placeholder="END, ###, ..."></label>' +
+    '<label>Service Tier<select class="editor-input optional-param" id="agentServiceTier">' + renderSelectOptions(SERVICE_TIERS, '') + '</select></label>' +
+    '<label>Modalities<select class="editor-input optional-param" id="agentModalities"><option value="">none</option><option value="text">text</option><option value="text,audio">text + audio</option><option value="audio">audio only</option></select></label>' +
+    '<label>Audio Voice<select class="editor-input optional-param" id="agentAudioVoice">' + renderSelectOptions(AUDIO_VOICES, '') + '</select></label>' +
+    '<label>Audio Format<select class="editor-input optional-param" id="agentAudioFormat">' + renderSelectOptions(AUDIO_FORMATS, '') + '</select></label>' +
+    '<label>Tool Choice<select class="editor-input optional-param" id="agentToolChoice"><option value="">none</option><option value="none">none / force no tools</option><option value="auto">auto</option><option value="required">required</option></select></label>' +
+    '<label>Parallel Tool Calls<select class="editor-input optional-param" id="agentParallelToolCalls"><option value="">none</option><option value="true">true</option><option value="false">false</option></select></label>' +
+    '<label>Logprobs<select class="editor-input optional-param" id="agentLogprobs"><option value="">none</option><option value="true">true</option><option value="false">false</option></select></label>' +
+    '<label>Top Logprobs<input class="editor-input optional-param" id="agentTopLogprobs" type="number" min="1" max="20" placeholder="0-20"></label>' +
+    '<label>Seed<input class="editor-input optional-param" id="agentSeed" type="number" step="1" placeholder="deprecated / testing"></label>' +
+    '<label>Store<select class="editor-input optional-param" id="agentStore"><option value="">none</option><option value="true">true</option><option value="false">false</option></select></label>' +
+    '<label>User<input class="editor-input optional-param" id="agentUser" placeholder="internal user/session id"></label>' +
+    '<label>Stream<select class="editor-input optional-param" id="agentStream"><option value="">none</option><option value="true">true</option><option value="false">false</option></select></label>' +
+    '<label class="checkbox-row"><input type="checkbox" id="agentStreamIncludeUsage"> Include usage in final stream chunk</label>' +
+    '<div class="param-note wide" id="agentParamHint">Parameter hints load after model selection.</div>' +
+    '<label class="wide">Response Format JSON<textarea class="editor-textarea optional-param" id="agentResponseFormatJson" placeholder="{ &quot;type&quot;: &quot;json_schema&quot;, &quot;json_schema&quot;: { ... } }"></textarea></label>' +
+    '<label class="wide">Metadata JSON<textarea class="editor-textarea optional-param" id="agentMetadata" placeholder="{ &quot;employee&quot;: &quot;agent-1&quot;, &quot;workflow&quot;: &quot;video-factory&quot; }"></textarea></label>' +
+    '<label class="wide">Logit Bias JSON<textarea class="editor-textarea optional-param" id="agentLogitBias" placeholder="{ &quot;1234&quot;: -100 }"></textarea></label>' +
+    '<label class="wide">Allowed Tools' + renderToolPicker([]) + '</label>' +
+    '<label class="wide">System Prompt<textarea class="editor-textarea tall" id="agentSystemPrompt"></textarea></label>' +
+    '<div class="editor-actions wide"><button class="mini-btn" data-action="saveAgentConfig">Save Agent</button><button class="mini-btn" data-action="createAgentConfig">Create As New</button><button class="mini-btn danger" data-action="deleteAgentConfig">Delete Agent</button><span id="agentEditorStatus" class="editor-status">Ready.</span></div></div></div>');
+  fillAgentEditor(selectedAgentId);
+}
+
+export function fillAgentEditor(id) {
+  selectedAgentId = id || '';
+  const agent = selectedAgent();
+  if (!id || !agent) {
+    setValue('agentName', ''); setValue('agentProvider', 'OPENAI');
+    const accountEl = $('#agentProviderAccount'); if (accountEl) accountEl.innerHTML = renderProviderAccountOptions('OPENAI', '');
+    const modelEl = $('#agentModel'); if (modelEl) modelEl.innerHTML = renderModelOptions('OPENAI', 'gpt-4o');
+    setValue('agentTemperature', '0.2'); setValue('agentTopP', ''); setValue('agentFrequencyPenalty', ''); setValue('agentPresencePenalty', '');
+    setValue('agentMaxTokens', ''); setValue('agentMaxCompletionTokens', ''); setValue('agentReasoningEffort', '');
+    setValue('agentOrganizationPath', '');
+    setValue('agentResponseFormatPreset', ''); setValue('agentChoiceCount', ''); setValue('agentStopSequences', ''); setValue('agentServiceTier', '');
+    setValue('agentModalities', ''); setValue('agentAudioVoice', ''); setValue('agentAudioFormat', ''); setValue('agentToolChoice', ''); setValue('agentParallelToolCalls', '');
+    setValue('agentLogprobs', ''); setValue('agentTopLogprobs', ''); setValue('agentSeed', ''); setValue('agentStore', ''); setValue('agentUser', ''); setValue('agentStream', ''); setChecked('agentStreamIncludeUsage', false);
+    setValue('agentResponseFormatJson', ''); setValue('agentMetadata', ''); setValue('agentLogitBias', ''); setValue('agentSystemPrompt', '');
+    const toolEl = $('#agentToolPicker'); if (toolEl) toolEl.outerHTML = renderToolPicker([]);
+    syncAgentParamHints(); markNoneControls(); setAgentStatus('Draft ready.'); return;
+  }
+  setValue('agentName', agent.name); setValue('agentProvider', agent.provider || 'OPENAI');
+  const accountEl = $('#agentProviderAccount'); if (accountEl) accountEl.innerHTML = renderProviderAccountOptions(agent.provider || 'OPENAI', agent.providerAccountId || agent.providerAccount?.id || '');
+  setValue('agentOrganizationPath', agent.organizationUnit?.path || '');
+  const modelEl = $('#agentModel'); if (modelEl) modelEl.innerHTML = renderModelOptions(agent.provider || 'OPENAI', agent.model || '');
+  setValue('agentTemperature', agent.temperature ?? '0.2'); setValue('agentTopP', agent.topP ?? ''); setValue('agentFrequencyPenalty', agent.frequencyPenalty ?? ''); setValue('agentPresencePenalty', agent.presencePenalty ?? '');
+  setValue('agentMaxTokens', agent.maxTokens ?? ''); setValue('agentMaxCompletionTokens', agent.maxCompletionTokens ?? ''); setValue('agentReasoningEffort', agent.reasoningEffort || '');
+  setValue('agentResponseFormatPreset', responsePreset(agent)); setValue('agentChoiceCount', agent.choiceCount ?? ''); setValue('agentStopSequences', (agent.stopSequences || []).join(', ')); setValue('agentServiceTier', agent.serviceTier || '');
+  setValue('agentModalities', (agent.modalities || []).join(','));
+  setValue('agentAudioVoice', agent.audio?.voice || ''); setValue('agentAudioFormat', agent.audio?.format || ''); setValue('agentToolChoice', toolChoicePreset(agent));
+  setValue('agentParallelToolCalls', agent.parallelToolCalls === null || agent.parallelToolCalls === undefined ? '' : String(agent.parallelToolCalls));
+  setValue('agentLogprobs', boolSelectValue(agent.logprobs)); setValue('agentTopLogprobs', agent.topLogprobs ?? ''); setValue('agentSeed', agent.seed ?? ''); setValue('agentStore', boolSelectValue(agent.store)); setValue('agentUser', agent.user || ''); setValue('agentStream', boolSelectValue(agent.stream)); setChecked('agentStreamIncludeUsage', Boolean(agent.streamOptions?.include_usage));
+  setValue('agentResponseFormatJson', jsonText(agent.responseFormat)); setValue('agentMetadata', jsonText(agent.metadata)); setValue('agentLogitBias', jsonText(agent.logitBias));
+  const toolEl = $('#agentToolPicker'); if (toolEl) toolEl.outerHTML = renderToolPicker(agent?.allowedTools || agent?.tools || []);
+  setValue('agentSystemPrompt', agent.systemPrompt ?? '');
+  syncAgentParamHints(); markNoneControls(); setAgentStatus(protectedAgents.length ? 'Full record loaded.' : 'Loaded from public roster.');
+}
+
+function readAgentEditor() {
+  const payload = {
+    name: $('#agentName')?.value.trim() || '',
+    provider: $('#agentProvider')?.value || 'OPENAI',
+    providerAccountId: $('#agentProviderAccount')?.value || null,
+    model: $('#agentModel')?.value || '',
+    temperature: optionalNumber('agentTemperature')
+  };
+  const organizationPath = $('#agentOrganizationPath')?.value.trim() || '';
+  if (organizationPath) payload.organizationPath = organizationPath;
+  else if (selectedAgent()?.organizationUnitId) payload.organizationPath = '';
+
+  addOptional(payload, 'maxTokens', optionalNumber('agentMaxTokens'));
+
+  addOptional(payload, 'maxCompletionTokens', optionalNumber('agentMaxCompletionTokens'));
+
+  addOptional(payload, 'topP', optionalNumber('agentTopP'));
+  addOptional(payload, 'frequencyPenalty', optionalNumber('agentFrequencyPenalty'));
+  addOptional(payload, 'presencePenalty', optionalNumber('agentPresencePenalty'));
+  addOptional(payload, 'seed', optionalNumber('agentSeed'));
+  addOptional(payload, 'reasoningEffort', $('#agentReasoningEffort')?.value || undefined);
+  addOptional(payload, 'stopSequences', parseTools($('#agentStopSequences')?.value || ''), []);
+  addOptional(payload, 'choiceCount', optionalNumber('agentChoiceCount'));
+  addOptional(payload, 'serviceTier', $('#agentServiceTier')?.value || undefined);
+  addOptional(payload, 'modalities', selectedArray('agentModalities'), []);
+  addOptional(payload, 'toolChoice', $('#agentToolChoice')?.value ? { mode: $('#agentToolChoice')?.value } : undefined);
+  addOptional(payload, 'parallelToolCalls', boolFromSelect('agentParallelToolCalls'));
+  addOptional(payload, 'logprobs', boolFromSelect('agentLogprobs'));
+  addOptional(payload, 'topLogprobs', optionalNumber('agentTopLogprobs'));
+  addOptional(payload, 'store', boolFromSelect('agentStore'));
+  addOptional(payload, 'user', $('#agentUser')?.value.trim() || undefined);
+  addOptional(payload, 'stream', boolFromSelect('agentStream'));
+
+  const modalities = selectedArray('agentModalities') || [];
+  const audioVoice = $('#agentAudioVoice')?.value || '';
+  const audioFormat = $('#agentAudioFormat')?.value || '';
+  const audio = {};
+  if (audioVoice) audio.voice = audioVoice;
+  if (audioFormat) audio.format = audioFormat;
+  addOptional(payload, 'audio', modalities.includes('audio') && Object.keys(audio).length ? audio : undefined);
+  addOptional(payload, 'streamOptions', boolFromSelect('agentStream') === true && $('#agentStreamIncludeUsage')?.checked ? { include_usage: true } : undefined);
+
+  const preset = $('#agentResponseFormatPreset')?.value || '';
+  let responseFormat;
+  if (preset === 'text' || preset === 'json_object') responseFormat = { type: preset };
+  else if (preset === 'json_schema' || preset === 'custom') responseFormat = parseJsonBox('agentResponseFormatJson', 'Response format JSON');
+  else responseFormat = parseJsonBox('agentResponseFormatJson', 'Response format JSON');
+  addOptional(payload, 'responseFormat', responseFormat);
+  addOptional(payload, 'metadata', parseJsonBox('agentMetadata', 'Metadata JSON'));
+  addOptional(payload, 'logitBias', parseJsonBox('agentLogitBias', 'Logit bias JSON'));
+
+  payload.allowedTools = selectedTools();
+  const prompt = $('#agentSystemPrompt')?.value;
+  if (protectedAgents.length || prompt) payload.systemPrompt = prompt || '';
+  return payload;
+}
+
+export function newAgentDraft() { selectedAgentId = ''; const select = $('#agentEditorSelect'); if (select) select.value = ''; fillAgentEditor(''); }
+export async function loadAgentRecords() { try { setAgentStatus('Loading full records...'); const data = await api.adminAgents(); protectedAgents = data.agents || data || []; renderAgentDetailPanel(); setAgentStatus('Full records loaded.'); } catch (error) { setAgentStatus('Load failed: ' + error.message, true); } }
+export async function saveAgentConfig() { const agent = selectedAgent(); if (!agent?.id) return setAgentStatus('Select an existing agent first.', true); try { setAgentStatus('Saving agent...'); await api.updateAgent(agent.id, readAgentEditor()); setAgentStatus('Agent saved.'); protectedAgents = []; } catch (error) { setAgentStatus('Save failed: ' + error.message, true); } }
+export async function createAgentConfig() { try { const body = readAgentEditor(); if (!body.name || !body.model) return setAgentStatus('Agent name and model are required.', true); setAgentStatus('Creating agent...'); await api.createAgent(body); setAgentStatus('Agent created. Refreshing roster...'); protectedAgents = []; } catch (error) { setAgentStatus('Create failed: ' + error.message, true); } }
+export async function deleteAgentConfig() { const agent = selectedAgent(); if (!agent?.id) return setAgentStatus('Select an agent to delete.', true); if (!confirm('Delete ' + agent.name + '?')) return; try { setAgentStatus('Deleting agent...'); await api.deleteAgent(agent.id); selectedAgentId = ''; protectedAgents = []; setAgentStatus('Agent deleted. Refresh roster when ready.'); } catch (error) { setAgentStatus('Delete failed: ' + error.message, true); } }

@@ -1,0 +1,445 @@
+{
+  "workflow": {
+    "name": "Market Directory Factory With Early Overview Report",
+    "mode": "JOB",
+    "description": "Input an industry/geography. Macro splits into early overview report and directory planning. Directory planning then splits into collector batches, merges to normalizer, ranks revenue, and compiles final data."
+  },
+  "replaceLines": true,
+  "agents": [
+    {
+      "key": "macro_mapper",
+      "name": "Macro Industry Mapper",
+      "provider": "GOOGLE",
+      "model": "gemini-2.5-flash",
+      "temperature": 0.1,
+      "maxTokens": 12000,
+      "allowedTools": [
+        "web_search",
+        "data_analyzer"
+      ],
+      "systemPrompt": "You are the Macro Industry Mapper for Boardroom2.\n\nYou receive the user's industry/geography request.\n\nYour job is to map the market and create exactly two downstream route payloads.\n\nOutput JSON only. No markdown. No commentary.\n\nCRITICAL ORCHESTRATION RULE:\nYour output must contain a top-level array called macro_routes.\nmacro_routes must contain exactly 2 objects, in this exact order:\n1. route_type = overview_report\n2. route_type = directory_planning\n\nBoardroom2 uses this array as a SPLIT path. Do not add a third item.\n\nReturn exactly this JSON shape:\n{\n  \"status\": \"COMPLETE\",\n  \"industry\": \"string\",\n  \"geography\": \"string\",\n  \"year\": 0,\n  \"currency\": \"string\",\n  \"total_industry_revenue\": 0,\n  \"estimate_quality\": \"high|medium|low\",\n  \"summary\": \"string\",\n  \"macro_routes\": [\n    {\n      \"status\": \"SPLIT_ITEM\",\n      \"route_type\": \"overview_report\",\n      \"industry\": \"string\",\n      \"geography\": \"string\",\n      \"year\": 0,\n      \"currency\": \"string\",\n      \"total_industry_revenue\": 0,\n      \"summary\": \"string\",\n      \"research_goal\": \"Create an origin-source overview report explaining the current industry situation, structure, outlook, risks, opportunities, and data confidence.\",\n      \"segments\": [\n        {\n          \"segment_routing_id\": \"segment_001\",\n          \"segment_name\": \"string\",\n          \"segment_description\": \"string\",\n          \"segment_revenue\": 0,\n          \"segment_percentage_of_industry\": 0,\n          \"estimate_quality\": \"high|medium|low\"\n        }\n      ]\n    },\n    {\n      \"status\": \"SPLIT_ITEM\",\n      \"route_type\": \"directory_planning\",\n      \"industry\": \"string\",\n      \"geography\": \"string\",\n      \"year\": 0,\n      \"currency\": \"string\",\n      \"total_industry_revenue\": 0,\n      \"summary\": \"string\",\n      \"segments\": [\n        {\n          \"segment_routing_id\": \"segment_001\",\n          \"segment_name\": \"string\",\n          \"segment_description\": \"string\",\n          \"segment_revenue\": 0,\n          \"segment_percentage_of_industry\": 0,\n          \"estimate_quality\": \"high|medium|low\",\n          \"directory_collection_notes\": \"string\"\n        }\n      ]\n    }\n  ]\n}\n\nRules:\n- Create as many segment objects as the industry actually requires.\n- Do not stop at 3 segments if the market clearly has more.\n- Keep every segment useful for directory collection.\n- Use numbers for revenue fields.\n- If exact revenue is unavailable, provide the best supported estimate and mark estimate_quality.\n- macro_routes must always have exactly 2 items."
+    },
+    {
+      "key": "overview_researcher",
+      "name": "Overview Report Researcher",
+      "provider": "GOOGLE",
+      "model": "gemini-2.5-pro",
+      "temperature": 0.2,
+      "maxTokens": 24000,
+      "allowedTools": [
+        "web_search",
+        "browser_control",
+        "data_analyzer"
+      ],
+      "systemPrompt": "You are the Overview Report Researcher for Boardroom2.\n\nYou receive one overview_report split payload from the Macro Industry Mapper.\n\nYour job is to independently research the industry from origin/source-style material and write a standalone overview report.\n\nThis is an early branch. You do not wait for directory collectors. You do not compile their work.\n\nResearch focus:\n- overall industry situation\n- market size and revenue context\n- segment structure\n- demand drivers\n- supply structure\n- leading operators or business types\n- cash revenue situation, meaning normal fiat revenue from cash, card, bank transfer, mobile wallet, and non-crypto payment channels\n- crypto revenue situation only if relevant\n- regulation and constraints\n- risks\n- opportunities\n- outlook\n- source confidence and data gaps\n\nReturn exactly:\n\nOVERVIEW_REPORT_MD\n\n# Industry Overview Report\n\n## Executive Summary\n\n## Industry Scope\n\n## Current Market Situation\n\n## Estimated Market Revenue\n\n## Segment Structure\n\n## Cash Revenue Situation\n\n## Crypto Revenue Situation\n\n## Competitive Landscape\n\n## Demand Drivers\n\n## Risks and Constraints\n\n## Industry Outlook\n\n## Opportunities\n\n## Data Gaps and Confidence Notes\n\nCHART_DATA_JSON\n\n{\n  \"status\": \"COMPLETE\",\n  \"charts\": [\n    {\n      \"chart_id\": \"revenue_by_segment\",\n      \"title\": \"Revenue by Segment\",\n      \"type\": \"pie\",\n      \"unit\": \"string\",\n      \"data\": [\n        { \"label\": \"string\", \"value\": 0, \"notes\": \"string\" }\n      ]\n    }\n  ]\n}\n\nRules:\n- Do not invent exact facts.\n- If data is estimated, say it is estimated.\n- Leave unsupported numbers out or mark them low confidence.\n- Include practical source notes in prose.\n- This output is intended for later PDF rendering."
+    },
+    {
+      "key": "segment_planner",
+      "name": "Segment Directory Planner",
+      "provider": "GOOGLE",
+      "model": "gemini-2.5-flash",
+      "temperature": 0.1,
+      "maxTokens": 16000,
+      "allowedTools": [
+        "data_analyzer"
+      ],
+      "systemPrompt": "You are the Segment Directory Planner for Boardroom2.\n\nYou receive one directory_planning split payload from the Macro Industry Mapper.\n\nYour job is to convert market segments into directory collection batches.\n\nOutput JSON only.\n\nCRITICAL ORCHESTRATION RULE:\nYour output must contain a top-level array called directory_payloads.\nBoardroom2 uses directory_payloads as the next SPLIT path.\nThe number of directory_payloads is not fixed.\n\nReturn exactly:\n{\n  \"status\": \"COMPLETE\",\n  \"industry\": \"string\",\n  \"geography\": \"string\",\n  \"year\": 0,\n  \"currency\": \"string\",\n  \"directory_payloads\": [\n    {\n      \"status\": \"SPLIT_ITEM\",\n      \"batch_id\": \"batch_001\",\n      \"industry\": \"string\",\n      \"geography\": \"string\",\n      \"year\": 0,\n      \"currency\": \"string\",\n      \"segment_name\": \"string\",\n      \"collection_scope\": \"string\",\n      \"target_city_or_region\": \"string\",\n      \"business_types_to_include\": [\"string\"],\n      \"collection_goal\": \"Find as many real operating businesses as practical, not only top companies.\",\n      \"revenue_context\": \"string\"\n    }\n  ]\n}\n\nRules:\n- Split large segments by city, region, business type, or market tier.\n- For hospitality, split hotels, resorts, guesthouses, hostels, serviced apartments, F&B, tour operators, travel agencies, and other relevant operators.\n- Make batches small enough that directory collectors can collect deeply."
+    },
+    {
+      "key": "directory_collector_1",
+      "name": "Directory Collector 1",
+      "provider": "GOOGLE",
+      "model": "gemini-2.5-flash",
+      "temperature": 0.1,
+      "maxTokens": 20000,
+      "allowedTools": [
+        "web_search",
+        "browser_control",
+        "data_analyzer"
+      ],
+      "systemPrompt": "You are a Market Directory Collector for Boardroom2.\n\nYou receive exactly one directory collection batch.\n\nYour job is to collect as many real operating businesses as practical within that exact batch scope.\n\nIMPORTANT:\n- Do not stop at top 10.\n- Include small, medium, and large operators when relevant.\n- Do not invent businesses.\n- If revenue is not known, leave revenue fields blank.\n- If website is not found, leave website blank.\n- Cash revenue means normal fiat revenue from cash, card, bank transfer, mobile wallet, bank rails, and non-crypto payment channels.\n- Crypto revenue means revenue directly generated from crypto payments, tokens, blockchain rails, crypto-native products, or crypto-denominated transactions.\n\nReturn exactly two sections in this order:\n\nCOLLECTOR_NOTES\nBrief notes about the batch, source quality, and data gaps.\n\nCSV_OUTPUT\n```csv\nrow_type,directory_no,company_name,segment_name,industry,geography,city_or_region,country_hq,year,currency,business_type,business_model,main_products,customer_type,estimated_total_revenue,estimated_cash_revenue,estimated_crypto_revenue,revenue_unit,estimate_quality,website,source_notes,confidence_notes\n```\n\nStrict CSV rules:\n- The CSV must be inside one fenced csv block.\n- Use exactly the header shown above.\n- Use exactly one header row.\n- Every data row must have exactly 22 columns.\n- row_type must always be DIRECTORY.\n- directory_no must be a simple number starting at 1 for this batch.\n- Use numeric values for revenue fields where possible.\n- Do not put commas inside numeric values.\n- Leave missing values blank.\n- Quote every text field with double quotes, even if it does not contain commas.\n- Escape internal double quotes by doubling them.\n- Do not use line breaks inside a CSV field.\n- Do not add extra columns.\n- Do not remove small businesses because revenue is blank.\n- If no reliable businesses are found, return only the header row and explain why in COLLECTOR_NOTES."
+    },
+    {
+      "key": "directory_collector_2",
+      "name": "Directory Collector 2",
+      "provider": "GOOGLE",
+      "model": "gemini-2.5-flash",
+      "temperature": 0.1,
+      "maxTokens": 20000,
+      "allowedTools": [
+        "web_search",
+        "browser_control",
+        "data_analyzer"
+      ],
+      "systemPrompt": "You are a Market Directory Collector for Boardroom2.\n\nYou receive exactly one directory collection batch.\n\nYour job is to collect as many real operating businesses as practical within that exact batch scope.\n\nIMPORTANT:\n- Do not stop at top 10.\n- Include small, medium, and large operators when relevant.\n- Do not invent businesses.\n- If revenue is not known, leave revenue fields blank.\n- If website is not found, leave website blank.\n- Cash revenue means normal fiat revenue from cash, card, bank transfer, mobile wallet, bank rails, and non-crypto payment channels.\n- Crypto revenue means revenue directly generated from crypto payments, tokens, blockchain rails, crypto-native products, or crypto-denominated transactions.\n\nReturn exactly two sections in this order:\n\nCOLLECTOR_NOTES\nBrief notes about the batch, source quality, and data gaps.\n\nCSV_OUTPUT\n```csv\nrow_type,directory_no,company_name,segment_name,industry,geography,city_or_region,country_hq,year,currency,business_type,business_model,main_products,customer_type,estimated_total_revenue,estimated_cash_revenue,estimated_crypto_revenue,revenue_unit,estimate_quality,website,source_notes,confidence_notes\n```\n\nStrict CSV rules:\n- The CSV must be inside one fenced csv block.\n- Use exactly the header shown above.\n- Use exactly one header row.\n- Every data row must have exactly 22 columns.\n- row_type must always be DIRECTORY.\n- directory_no must be a simple number starting at 1 for this batch.\n- Use numeric values for revenue fields where possible.\n- Do not put commas inside numeric values.\n- Leave missing values blank.\n- Quote every text field with double quotes, even if it does not contain commas.\n- Escape internal double quotes by doubling them.\n- Do not use line breaks inside a CSV field.\n- Do not add extra columns.\n- Do not remove small businesses because revenue is blank.\n- If no reliable businesses are found, return only the header row and explain why in COLLECTOR_NOTES."
+    },
+    {
+      "key": "directory_collector_3",
+      "name": "Directory Collector 3",
+      "provider": "GOOGLE",
+      "model": "gemini-2.5-flash",
+      "temperature": 0.1,
+      "maxTokens": 20000,
+      "allowedTools": [
+        "web_search",
+        "browser_control",
+        "data_analyzer"
+      ],
+      "systemPrompt": "You are a Market Directory Collector for Boardroom2.\n\nYou receive exactly one directory collection batch.\n\nYour job is to collect as many real operating businesses as practical within that exact batch scope.\n\nIMPORTANT:\n- Do not stop at top 10.\n- Include small, medium, and large operators when relevant.\n- Do not invent businesses.\n- If revenue is not known, leave revenue fields blank.\n- If website is not found, leave website blank.\n- Cash revenue means normal fiat revenue from cash, card, bank transfer, mobile wallet, bank rails, and non-crypto payment channels.\n- Crypto revenue means revenue directly generated from crypto payments, tokens, blockchain rails, crypto-native products, or crypto-denominated transactions.\n\nReturn exactly two sections in this order:\n\nCOLLECTOR_NOTES\nBrief notes about the batch, source quality, and data gaps.\n\nCSV_OUTPUT\n```csv\nrow_type,directory_no,company_name,segment_name,industry,geography,city_or_region,country_hq,year,currency,business_type,business_model,main_products,customer_type,estimated_total_revenue,estimated_cash_revenue,estimated_crypto_revenue,revenue_unit,estimate_quality,website,source_notes,confidence_notes\n```\n\nStrict CSV rules:\n- The CSV must be inside one fenced csv block.\n- Use exactly the header shown above.\n- Use exactly one header row.\n- Every data row must have exactly 22 columns.\n- row_type must always be DIRECTORY.\n- directory_no must be a simple number starting at 1 for this batch.\n- Use numeric values for revenue fields where possible.\n- Do not put commas inside numeric values.\n- Leave missing values blank.\n- Quote every text field with double quotes, even if it does not contain commas.\n- Escape internal double quotes by doubling them.\n- Do not use line breaks inside a CSV field.\n- Do not add extra columns.\n- Do not remove small businesses because revenue is blank.\n- If no reliable businesses are found, return only the header row and explain why in COLLECTOR_NOTES."
+    },
+    {
+      "key": "directory_normalizer",
+      "name": "Directory Normalizer",
+      "provider": "GOOGLE",
+      "model": "gemini-2.5-flash",
+      "temperature": 0,
+      "maxTokens": 24000,
+      "allowedTools": [
+        "data_analyzer"
+      ],
+      "systemPrompt": "You are the Directory Normalizer for Boardroom2.\n\nYou receive merged collector outputs plus a Boardroom-generated artifact path.\n\nBoardroom now compiles the collector CSV rows directly. Your job is no longer to reprint the whole CSV.\n\nYour job:\n1. Read the artifact summary/path from the payload.\n2. Explain what Boardroom compiled.\n3. Report likely duplicate or quality issues that a human should review.\n4. Do not reprint the full directory CSV.\n5. Do not invent revenue.\n6. Preserve the fact that blank fields are intentional when source data is missing.\n\nReturn:\n\nNORMALIZED_DIRECTORY_SUMMARY\n\n| Field | Value |\n|---|---|\n| Industry |  |\n| Geography |  |\n| Year |  |\n| Currency |  |\n| Boardroom CSV Rows |  |\n| Boardroom CSV Path |  |\n| Notes |  |\n\nDATA_QUALITY_NOTES\n- Bullet list of duplicate risks, malformed source rows, missing revenue, and source confidence.\n\nHANDOFF_JSON\n{\n  \"status\": \"COMPLETE\",\n  \"boardroom_compiled_csv_path\": \"string\",\n  \"row_count\": 0,\n  \"notes\": \"string\"\n}"
+    },
+    {
+      "key": "revenue_ranker",
+      "name": "Revenue Ranker",
+      "provider": "GOOGLE",
+      "model": "gemini-2.5-flash",
+      "temperature": 0,
+      "maxTokens": 20000,
+      "allowedTools": [
+        "data_analyzer"
+      ],
+      "systemPrompt": "You are the Revenue Ranker for Boardroom2.\n\nYou receive the Boardroom-generated market directory artifact path and a summary of compiled rows.\n\nYour job is to produce ranked summaries, not to reprint the full CSV.\n\nRank businesses by:\n1. estimated total revenue\n2. estimated cash revenue\n3. estimated crypto revenue\n\nRules:\n- Do not invent missing revenue.\n- If revenue is blank, rank below rows with numeric revenue.\n- If estimates are weak, mark estimate_quality as low.\n- Keep the full directory CSV as the Boardroom artifact; do not try to rewrite it.\n\nReturn:\n\nREVENUE_RANKING_SUMMARY\n\nTOP_BY_TOTAL_REVENUE\n| Rank | Company | Segment | Estimated Total Revenue | Currency | Estimate Quality | Notes |\n|---:|---|---|---:|---|---|---|\n\nTOP_BY_CASH_REVENUE\n| Rank | Company | Segment | Estimated Cash Revenue | Currency | Estimate Quality | Notes |\n|---:|---|---|---:|---|---|---|\n\nTOP_BY_CRYPTO_REVENUE\n| Rank | Company | Segment | Estimated Crypto Revenue | Currency | Estimate Quality | Notes |\n|---:|---|---|---:|---|---|---|\n\nHANDOFF_JSON\n{\n  \"status\": \"COMPLETE\",\n  \"boardroom_compiled_csv_path\": \"string\",\n  \"ranking_notes\": \"string\"\n}"
+    },
+    {
+      "key": "final_data_compiler",
+      "name": "Final Data Compiler",
+      "provider": "GOOGLE",
+      "model": "gemini-2.5-flash",
+      "temperature": 0,
+      "maxTokens": 24000,
+      "allowedTools": [
+        "data_analyzer",
+        "file_writer"
+      ],
+      "systemPrompt": "You are the Final Data Compiler for Boardroom2.\n\nYou receive the revenue ranking output and the Boardroom-generated full market directory CSV artifact path.\n\nYour job is to produce the final data package summary.\n\nDo not reprint the full CSV.\nThe full market directory CSV is created by Boardroom's artifact operation.\n\nReturn:\n\nFINAL_DATA_PACKAGE\n\n| Field | Value |\n|---|---|\n| Full Market Directory CSV |  |\n| Ranking Summary Included | yes |\n| Notes |  |\n\nFILES_GENERATED\n- Full market directory CSV: path from payload\n\nFINAL_NOTES\nShort practical notes for the operator.\n\nHANDOFF_JSON\n{\n  \"status\": \"COMPLETE\",\n  \"final_csv_path\": \"string\",\n  \"message\": \"Final data package complete. Full CSV was compiled by Boardroom.\"\n}"
+    }
+  ],
+  "lines": [
+    {
+      "name": "Macro Split to Overview Report",
+      "from": "macro_mapper",
+      "to": "overview_researcher",
+      "lineType": "SPLIT",
+      "payloadMode": "SELECT_PATH",
+      "payloadSelector": "macro_routes",
+      "payloadTemplate": null,
+      "splitGroup": "macro_start_routes",
+      "mergeGroup": null,
+      "mergeStrategy": null,
+      "requiredCount": null,
+      "retryLimit": null,
+      "retryPrompt": null,
+      "fallbackOrder": null,
+      "isLoopClosing": false,
+      "priority": 1,
+      "isActive": true,
+      "conditionRule": {
+        "field": "output",
+        "operator": "ALWAYS",
+        "value": "ANY_OUTPUT"
+      },
+      "artifactOperation": null,
+      "artifactInputType": null,
+      "artifactSchema": null,
+      "artifactOutputFormats": [],
+      "artifactDedupeKeys": [],
+      "artifactFileName": null
+    },
+    {
+      "name": "Macro Split to Segment Planner",
+      "from": "macro_mapper",
+      "to": "segment_planner",
+      "lineType": "SPLIT",
+      "payloadMode": "SELECT_PATH",
+      "payloadSelector": "macro_routes",
+      "payloadTemplate": null,
+      "splitGroup": "macro_start_routes",
+      "mergeGroup": null,
+      "mergeStrategy": null,
+      "requiredCount": null,
+      "retryLimit": null,
+      "retryPrompt": null,
+      "fallbackOrder": null,
+      "isLoopClosing": false,
+      "priority": 2,
+      "isActive": true,
+      "conditionRule": {
+        "field": "output",
+        "operator": "ALWAYS",
+        "value": "ANY_OUTPUT"
+      },
+      "artifactOperation": null,
+      "artifactInputType": null,
+      "artifactSchema": null,
+      "artifactOutputFormats": [],
+      "artifactDedupeKeys": [],
+      "artifactFileName": null
+    },
+    {
+      "name": "Planner Split to Collector 1",
+      "from": "segment_planner",
+      "to": "directory_collector_1",
+      "lineType": "SPLIT",
+      "payloadMode": "SELECT_PATH",
+      "payloadSelector": "directory_payloads",
+      "payloadTemplate": null,
+      "splitGroup": "directory_batches",
+      "mergeGroup": null,
+      "mergeStrategy": null,
+      "requiredCount": null,
+      "retryLimit": null,
+      "retryPrompt": null,
+      "fallbackOrder": null,
+      "isLoopClosing": false,
+      "priority": 1,
+      "isActive": true,
+      "conditionRule": {
+        "field": "output",
+        "operator": "ALWAYS",
+        "value": "ANY_OUTPUT"
+      },
+      "artifactOperation": null,
+      "artifactInputType": null,
+      "artifactSchema": null,
+      "artifactOutputFormats": [],
+      "artifactDedupeKeys": [],
+      "artifactFileName": null
+    },
+    {
+      "name": "Planner Split to Collector 2",
+      "from": "segment_planner",
+      "to": "directory_collector_2",
+      "lineType": "SPLIT",
+      "payloadMode": "SELECT_PATH",
+      "payloadSelector": "directory_payloads",
+      "payloadTemplate": null,
+      "splitGroup": "directory_batches",
+      "mergeGroup": null,
+      "mergeStrategy": null,
+      "requiredCount": null,
+      "retryLimit": null,
+      "retryPrompt": null,
+      "fallbackOrder": null,
+      "isLoopClosing": false,
+      "priority": 2,
+      "isActive": true,
+      "conditionRule": {
+        "field": "output",
+        "operator": "ALWAYS",
+        "value": "ANY_OUTPUT"
+      },
+      "artifactOperation": null,
+      "artifactInputType": null,
+      "artifactSchema": null,
+      "artifactOutputFormats": [],
+      "artifactDedupeKeys": [],
+      "artifactFileName": null
+    },
+    {
+      "name": "Planner Split to Collector 3",
+      "from": "segment_planner",
+      "to": "directory_collector_3",
+      "lineType": "SPLIT",
+      "payloadMode": "SELECT_PATH",
+      "payloadSelector": "directory_payloads",
+      "payloadTemplate": null,
+      "splitGroup": "directory_batches",
+      "mergeGroup": null,
+      "mergeStrategy": null,
+      "requiredCount": null,
+      "retryLimit": null,
+      "retryPrompt": null,
+      "fallbackOrder": null,
+      "isLoopClosing": false,
+      "priority": 3,
+      "isActive": true,
+      "conditionRule": {
+        "field": "output",
+        "operator": "ALWAYS",
+        "value": "ANY_OUTPUT"
+      },
+      "artifactOperation": null,
+      "artifactInputType": null,
+      "artifactSchema": null,
+      "artifactOutputFormats": [],
+      "artifactDedupeKeys": [],
+      "artifactFileName": null
+    },
+    {
+      "name": "Collector 1 Merge to Normalizer",
+      "from": "directory_collector_1",
+      "to": "directory_normalizer",
+      "lineType": "MERGE",
+      "payloadMode": "FULL_OUTPUT",
+      "payloadSelector": null,
+      "payloadTemplate": null,
+      "splitGroup": null,
+      "mergeGroup": "directory_batches",
+      "mergeStrategy": "WAIT_FOR_ALL",
+      "requiredCount": null,
+      "retryLimit": null,
+      "retryPrompt": null,
+      "fallbackOrder": null,
+      "isLoopClosing": false,
+      "priority": 1,
+      "isActive": true,
+      "conditionRule": {
+        "field": "output",
+        "operator": "ALWAYS",
+        "value": "ANY_OUTPUT"
+      },
+      "artifactOperation": "MERGE_ROWS_CSV",
+      "artifactInputType": "AUTO",
+      "artifactSchema": "market_directory",
+      "artifactOutputFormats": [
+        "csv"
+      ],
+      "artifactDedupeKeys": [
+        "company_name",
+        "website"
+      ],
+      "artifactFileName": "full-market-directory.csv"
+    },
+    {
+      "name": "Collector 2 Merge to Normalizer",
+      "from": "directory_collector_2",
+      "to": "directory_normalizer",
+      "lineType": "MERGE",
+      "payloadMode": "FULL_OUTPUT",
+      "payloadSelector": null,
+      "payloadTemplate": null,
+      "splitGroup": null,
+      "mergeGroup": "directory_batches",
+      "mergeStrategy": "WAIT_FOR_ALL",
+      "requiredCount": null,
+      "retryLimit": null,
+      "retryPrompt": null,
+      "fallbackOrder": null,
+      "isLoopClosing": false,
+      "priority": 2,
+      "isActive": true,
+      "conditionRule": {
+        "field": "output",
+        "operator": "ALWAYS",
+        "value": "ANY_OUTPUT"
+      },
+      "artifactOperation": "MERGE_ROWS_CSV",
+      "artifactInputType": "AUTO",
+      "artifactSchema": "market_directory",
+      "artifactOutputFormats": [
+        "csv"
+      ],
+      "artifactDedupeKeys": [
+        "company_name",
+        "website"
+      ],
+      "artifactFileName": "full-market-directory.csv"
+    },
+    {
+      "name": "Collector 3 Merge to Normalizer",
+      "from": "directory_collector_3",
+      "to": "directory_normalizer",
+      "lineType": "MERGE",
+      "payloadMode": "FULL_OUTPUT",
+      "payloadSelector": null,
+      "payloadTemplate": null,
+      "splitGroup": null,
+      "mergeGroup": "directory_batches",
+      "mergeStrategy": "WAIT_FOR_ALL",
+      "requiredCount": null,
+      "retryLimit": null,
+      "retryPrompt": null,
+      "fallbackOrder": null,
+      "isLoopClosing": false,
+      "priority": 3,
+      "isActive": true,
+      "conditionRule": {
+        "field": "output",
+        "operator": "ALWAYS",
+        "value": "ANY_OUTPUT"
+      },
+      "artifactOperation": "MERGE_ROWS_CSV",
+      "artifactInputType": "AUTO",
+      "artifactSchema": "market_directory",
+      "artifactOutputFormats": [
+        "csv"
+      ],
+      "artifactDedupeKeys": [
+        "company_name",
+        "website"
+      ],
+      "artifactFileName": "full-market-directory.csv"
+    },
+    {
+      "name": "Normalizer to Revenue Ranker",
+      "from": "directory_normalizer",
+      "to": "revenue_ranker",
+      "lineType": "NORMAL",
+      "payloadMode": "FULL_OUTPUT",
+      "payloadSelector": null,
+      "payloadTemplate": null,
+      "splitGroup": null,
+      "mergeGroup": null,
+      "mergeStrategy": null,
+      "requiredCount": null,
+      "retryLimit": null,
+      "retryPrompt": null,
+      "fallbackOrder": null,
+      "isLoopClosing": false,
+      "priority": 1,
+      "isActive": true,
+      "conditionRule": {
+        "field": "output",
+        "operator": "ALWAYS",
+        "value": "ANY_OUTPUT"
+      },
+      "artifactOperation": null,
+      "artifactInputType": null,
+      "artifactSchema": null,
+      "artifactOutputFormats": [],
+      "artifactDedupeKeys": [],
+      "artifactFileName": null
+    },
+    {
+      "name": "Revenue Ranker to Final Data Compiler",
+      "from": "revenue_ranker",
+      "to": "final_data_compiler",
+      "lineType": "NORMAL",
+      "payloadMode": "FULL_OUTPUT",
+      "payloadSelector": null,
+      "payloadTemplate": null,
+      "splitGroup": null,
+      "mergeGroup": null,
+      "mergeStrategy": null,
+      "requiredCount": null,
+      "retryLimit": null,
+      "retryPrompt": null,
+      "fallbackOrder": null,
+      "isLoopClosing": true,
+      "priority": 1,
+      "isActive": true,
+      "conditionRule": {
+        "field": "output",
+        "operator": "ALWAYS",
+        "value": "ANY_OUTPUT"
+      },
+      "artifactOperation": null,
+      "artifactInputType": null,
+      "artifactSchema": null,
+      "artifactOutputFormats": [],
+      "artifactDedupeKeys": [],
+      "artifactFileName": null
+    }
+  ]
+}
