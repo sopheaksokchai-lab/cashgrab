@@ -6,6 +6,7 @@ import { refreshRuns } from "../views/runs.js";
 let selectedWorkflowId = "";
 let selectedAgentName = "";
 let launcherLines = [];
+let launchAttachments = [];
 
 function setStatus(message, bad = false) {
   const el = $("#workflowLaunchStatus");
@@ -28,6 +29,16 @@ function workflowAgentNames() {
     if (line.to) names.add(line.to);
   });
   return names;
+}
+
+function attachmentSummary() {
+  if (!launchAttachments.length) return "No files attached.";
+  return launchAttachments.length + " selected: " + launchAttachments.slice(0, 5).join(", ") + (launchAttachments.length > 5 ? " ..." : "");
+}
+
+function workflowLaunchMessage() {
+  const text = $("#workflowLaunchPrompt")?.value.trim() || "";
+  return text + (launchAttachments.length ? "\n\nAttached references:\n" + launchAttachments.map(name => "- " + name).join("\n") : "");
 }
 
 function agentsForSelectedWorkflow() {
@@ -70,13 +81,14 @@ export async function openWorkflowLauncher() {
   const prompt = $("#workflowLaunchPrompt");
   if (!modal || !select || !prompt) return;
   modal.classList.add("on");
+  launchAttachments = [];
   setStatus("Loading workflow launcher...");
   try {
     await ensureLaunchData();
     select.innerHTML = workflowOptions();
     select.value = selectedWorkflowId;
     await loadWorkflowLines(selectedWorkflowId);
-    setStatus(selectedWorkflowId ? "Choose the entry agent, write the job prompt, then start workflow." : "Create a workflow first.", !selectedWorkflowId);
+    setStatus(selectedWorkflowId ? "Choose a starting agent, write the prompt, then Send Prompt." : "Create a workflow first.", !selectedWorkflowId);
     prompt.focus();
   } catch (error) {
     setStatus("Launcher failed: " + error.message, true);
@@ -91,7 +103,7 @@ export async function selectWorkflowForLaunch(workflowId) {
   try {
     setStatus("Loading agents for selected workflow...");
     await loadWorkflowLines(workflowId);
-    setStatus("Choose the entry agent, write the job prompt, then start workflow.");
+    setStatus("Choose a starting agent, write the prompt, then Send Prompt.");
   } catch (error) {
     setStatus("Workflow load failed: " + error.message, true);
   }
@@ -102,12 +114,28 @@ export function selectWorkflowLaunchAgent(source) {
   renderAgentGrid();
 }
 
-export async function startWorkflowLaunch() {
-  const message = $("#workflowLaunchPrompt")?.value.trim() || "";
+export function addWorkflowLaunchFiles() {
+  $("#workflowLaunchFileInput")?.click();
+}
+
+export function addWorkflowLaunchFolder() {
+  $("#workflowLaunchFolderInput")?.click();
+}
+
+export function handleWorkflowLaunchAttachmentInput(input) {
+  launchAttachments = Array.from(input.files || []).map(file => file.webkitRelativePath || file.name);
+  setStatus(attachmentSummary());
+}
+
+export async function startWorkflowLaunch(agentName = "") {
+  if (typeof agentName !== "string") agentName = "";
+  if (!agentName) agentName = selectedAgentName;
+  const message = workflowLaunchMessage().trim();
   if (!selectedWorkflowId) return setStatus("Select a workflow first.", true);
-  if (!selectedAgentName) return setStatus("Select the starting agent first.", true);
   if (!message) return setStatus("Write the workflow prompt first.", true);
+  if (!agentName) return setStatus("Choose the starting agent for this workflow.", true);
   try {
+    selectedAgentName = agentName;
     setStatus("Starting workflow from " + selectedAgentName + "...");
     const result = await api.startSession({ message, mode: "workflow", agent: selectedAgentName, workflowId: selectedWorkflowId });
     setStatus("Workflow started. Session " + result.sessionId.slice(0, 8) + " is now running.");

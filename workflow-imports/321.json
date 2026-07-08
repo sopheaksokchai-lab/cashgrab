@@ -1,0 +1,75 @@
+{
+  "workflow": {
+    "name": "Test - Three Human Reviews Direct Merge",
+    "mode": "JOB",
+    "description": "Correct line-driven human workflow shape: one researcher creates three review packets, three HUMAN_WAIT lines assign review work to humans, and the reviewed payloads are intended to merge into one editor pass."
+  },
+  "replaceLines": true,
+  "agents": [
+    {
+      "key": "test_researcher",
+      "name": "Test Researcher - Human Review Merge",
+      "provider": "OPENAI",
+      "model": "gpt-4o",
+      "temperature": 0.1,
+      "maxTokens": 1500,
+      "allowedTools": [],
+      "systemPrompt": "You are the researcher in a human review merge test. Take the user's topic and produce JSON only. No markdown. Return exactly this shape: { \"status\": \"COMPLETE\", \"topic\": \"string\", \"summary\": \"string\", \"review_packets\": { \"accuracy\": { \"reviewer\": \"Accuracy reviewer\", \"focus\": \"Check factual accuracy and missing context\", \"content\": \"string\" }, \"business\": { \"reviewer\": \"Business reviewer\", \"focus\": \"Check usefulness and clarity\", \"content\": \"string\" }, \"risk\": { \"reviewer\": \"Risk reviewer\", \"focus\": \"Check risks and next actions\", \"content\": \"string\" } } }. Keep it short and cheap to test."
+    },
+    {
+      "key": "test_editor",
+      "name": "Test Editor - Human Review Merge",
+      "provider": "OPENAI",
+      "model": "gpt-4o",
+      "temperature": 0.2,
+      "maxTokens": 2000,
+      "allowedTools": [],
+      "systemPrompt": "You are the final editor. You should receive the merged result of three human reviews. Produce one concise final answer that includes the original topic, the human review notes, and the final edited recommendation. Do not run until all three human reviews have been received."
+    }
+  ],
+  "lines": [
+    {
+      "name": "Human review - Accuracy",
+      "from": "test_researcher",
+      "to": "test_editor",
+      "lineType": "HUMAN_WAIT",
+      "payloadMode": "SELECT_PATH",
+      "payloadSelector": "review_packets.accuracy",
+      "mergeGroup": "three_human_reviews",
+      "mergeStrategy": "WAIT_FOR_ALL",
+      "requiredCount": 3,
+      "humanInstructions": "Review the accuracy packet. Check whether the facts look correct, whether context is missing, and what the editor must fix. Submit your review notes as the response.",
+      "rule": { "operator": "ALWAYS" },
+      "priority": 1
+    },
+    {
+      "name": "Human review - Business usefulness",
+      "from": "test_researcher",
+      "to": "test_editor",
+      "lineType": "HUMAN_WAIT",
+      "payloadMode": "SELECT_PATH",
+      "payloadSelector": "review_packets.business",
+      "mergeGroup": "three_human_reviews",
+      "mergeStrategy": "WAIT_FOR_ALL",
+      "requiredCount": 3,
+      "humanInstructions": "Review the business usefulness packet. Check whether the answer is clear, useful, and management-ready. Submit your review notes as the response.",
+      "rule": { "operator": "ALWAYS" },
+      "priority": 2
+    },
+    {
+      "name": "Human review - Risk and next actions",
+      "from": "test_researcher",
+      "to": "test_editor",
+      "lineType": "HUMAN_WAIT",
+      "payloadMode": "SELECT_PATH",
+      "payloadSelector": "review_packets.risk",
+      "mergeGroup": "three_human_reviews",
+      "mergeStrategy": "WAIT_FOR_ALL",
+      "requiredCount": 3,
+      "humanInstructions": "Review the risk packet. Check what could go wrong, what objections matter, and what the next action should be. Submit your review notes as the response.",
+      "rule": { "operator": "ALWAYS" },
+      "priority": 3
+    }
+  ],
+  "runtimeNote": "This is the correct desired workflow shape: 2 machine agent squares and 3 human wait lines. The current runtime can import and display it, and it can create the three human tasks, but direct merge-after-human requires the runtime response path to treat human responses as merge inputs instead of immediately running the target editor once per response."
+}

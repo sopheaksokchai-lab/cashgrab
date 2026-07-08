@@ -14,7 +14,7 @@ import { addHumanMobileDevice, approveHumanTask, bootstrapDataHub, createFileSou
 import { renderIntegrations, saveConnector, syncConnector, testConnector } from './views/integrations.js';
 import { createLineConfig, createWorkflowConfig, createWorkflowTrigger, deleteLineConfig, deleteWorkflowConfig, deleteWorkflowTrigger, drawWorkflowLines, fillLineEditor, fireWorkflowTrigger, newLineDraft, renderFactoryStatus, renderWorkflowCanvases, renderWorkflowTable, renderWorkflowTriggers, saveLineConfig, setSelectedWorkflow, showWorkflowError, syncLineRuleControls, validateWorkflow } from './views/workflows.js';
 import { addPromptFiles, addPromptFolder, closeAgentPicker, handlePromptAttachmentInput, openAgentPicker, openOutputFolder, sendOutputToAgent, sendWorkflowPrompt } from './components/prompt-console.js';
-import { closeWorkflowLauncher, openWorkflowLauncher, selectWorkflowForLaunch, selectWorkflowLaunchAgent, startWorkflowLaunch } from './components/workflow-launcher.js';
+import { addWorkflowLaunchFiles, addWorkflowLaunchFolder, closeWorkflowLauncher, handleWorkflowLaunchAttachmentInput, openWorkflowLauncher, selectWorkflowForLaunch, selectWorkflowLaunchAgent, startWorkflowLaunch } from './components/workflow-launcher.js';
 import { closeSessionKiller, killSelectedSession, openSessionKiller } from './components/session-killer.js';
 
 async function openFullPrompt(source) {
@@ -72,7 +72,7 @@ export async function refreshAll(options = {}) {
 }
 
 async function newRun() {
-  openSessionKiller();
+  openWorkflowLauncher();
 }
 
 function viewDetails() { setTab('agents'); }
@@ -104,7 +104,7 @@ function registerDashboardActions() {
     tabHelp: { label: 'Help Tab', group: 'Navigation', key: 'F1', run: () => setTab('help') },
     tabExit: { label: 'Exit Tab', group: 'Navigation', key: 'Ctrl+Q', run: () => setTab('exit') },
     toggleGodMode: { label: 'Toggle God Mode', group: 'Interface', key: '', hotkey: false, run: toggleGodMode },
-    newRun: { label: 'Kill Active Session', group: 'Primary Actions', key: 'F2', run: newRun },
+    newRun: { label: 'Run Workflow', group: 'Primary Actions', key: 'F2', run: newRun },
     viewDetails: { label: 'View Details', group: 'Primary Actions', key: 'F3', run: viewDetails },
     editWorkflow: { label: 'Edit Workflow', group: 'Primary Actions', key: 'F4', run: () => setTab('workflows') },
     refreshAll: { label: 'Refresh', group: 'Primary Actions', key: 'F5', run: refreshAll },
@@ -150,6 +150,8 @@ function registerDashboardActions() {
     syncConnector: { label: 'Run Connector Sync', group: 'Integrations', key: '', hotkey: false, run: syncConnector },
     addPromptFiles: { label: 'Prompt Add Files', group: 'Prompt Console', key: 'Ctrl+F', run: addPromptFiles },
     addPromptFolder: { label: 'Prompt Add Folder', group: 'Prompt Console', key: 'Ctrl+Shift+F', run: addPromptFolder },
+    addWorkflowLaunchFiles: { label: 'Workflow Prompt Add Files', group: 'Primary Actions', key: '', hotkey: false, run: addWorkflowLaunchFiles },
+    addWorkflowLaunchFolder: { label: 'Workflow Prompt Add Folder', group: 'Primary Actions', key: '', hotkey: false, run: addWorkflowLaunchFolder },
     openOutputFolder: { label: 'Open Output Folder', group: 'Prompt Console', key: '', hotkey: false, run: openOutputFolder },
     sendWorkflowPrompt: { label: 'Send Prompt To Agent', group: 'Prompt Console', key: 'Ctrl+Enter', run: sendWorkflowPrompt },
     sendOutputToAgent: { label: 'Send Output To Agent', group: 'Prompt Console', key: 'Ctrl+Shift+Enter', run: openAgentPicker },
@@ -193,6 +195,7 @@ function bindEvents() {
     if (event.target.id === 'lineEditorSelect') { fillLineEditor(event.target.value); return; }
     if (event.target.id === 'lineRuleOperator') { syncLineRuleControls(); return; }
     if (event.target.id === 'scriptImportFile') { handleScriptImportFile(event.target); return; }
+    if (event.target.id === 'workflowLaunchFileInput' || event.target.id === 'workflowLaunchFolderInput') { handleWorkflowLaunchAttachmentInput(event.target); return; }
     if (event.target.matches('.hidden-file-input')) handlePromptAttachmentInput(event.target);
   });
   window.addEventListener('resize', () => {

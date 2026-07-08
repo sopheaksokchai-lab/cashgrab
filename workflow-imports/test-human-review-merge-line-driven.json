@@ -1,0 +1,194 @@
+{
+  "workflow": {
+    "name": "Test - Human Review Merge Line Driven",
+    "mode": "JOB",
+    "description": "Test workflow for one researcher output split into three human review tasks, then merged into one editor LLM pass."
+  },
+  "replaceLines": true,
+  "agents": [
+    {
+      "key": "test_researcher",
+      "name": "Test Researcher - Human Review Merge",
+      "provider": "OPENAI",
+      "model": "gpt-4o",
+      "temperature": 0.1,
+      "maxTokens": 2000,
+      "allowedTools": [],
+      "systemPrompt": "You are the test researcher for a Boardroom workflow. Take the user's topic and produce JSON only. No markdown. Return exactly this shape: { \"status\": \"COMPLETE\", \"topic\": \"string\", \"research_summary\": \"string\", \"review_packets\": [ { \"status\": \"SPLIT_ITEM\", \"reviewer\": \"Alice\", \"review_focus\": \"Accuracy and factual gaps\", \"research_summary\": \"string\", \"instructions\": \"Review for correctness and missing facts.\" }, { \"status\": \"SPLIT_ITEM\", \"reviewer\": \"Bob\", \"review_focus\": \"Business usefulness and clarity\", \"research_summary\": \"string\", \"instructions\": \"Review for usefulness, clarity, and decision value.\" }, { \"status\": \"SPLIT_ITEM\", \"reviewer\": \"Chiam\", \"review_focus\": \"Risks and next actions\", \"research_summary\": \"string\", \"instructions\": \"Review for risks, objections, and next actions.\" } ] }. Keep the summary short so this workflow is cheap to test."
+    },
+    {
+      "key": "review_prep_alice",
+      "name": "Review Prep - Alice",
+      "provider": "OPENAI",
+      "model": "gpt-4o",
+      "temperature": 0,
+      "maxTokens": 1000,
+      "allowedTools": [],
+      "systemPrompt": "You receive one review packet for Alice. Return JSON only. Preserve the packet and mark it ready for human review. Shape: { \"status\": \"COMPLETE\", \"reviewer\": \"Alice\", \"review_focus\": \"string\", \"packet\": object, \"human_task_brief\": \"Ask Alice to review the packet and respond with notes.\" }."
+    },
+    {
+      "key": "review_prep_bob",
+      "name": "Review Prep - Bob",
+      "provider": "OPENAI",
+      "model": "gpt-4o",
+      "temperature": 0,
+      "maxTokens": 1000,
+      "allowedTools": [],
+      "systemPrompt": "You receive one review packet for Bob. Return JSON only. Preserve the packet and mark it ready for human review. Shape: { \"status\": \"COMPLETE\", \"reviewer\": \"Bob\", \"review_focus\": \"string\", \"packet\": object, \"human_task_brief\": \"Ask Bob to review the packet and respond with notes.\" }."
+    },
+    {
+      "key": "review_prep_chiam",
+      "name": "Review Prep - Chiam",
+      "provider": "OPENAI",
+      "model": "gpt-4o",
+      "temperature": 0,
+      "maxTokens": 1000,
+      "allowedTools": [],
+      "systemPrompt": "You receive one review packet for Chiam. Return JSON only. Preserve the packet and mark it ready for human review. Shape: { \"status\": \"COMPLETE\", \"reviewer\": \"Chiam\", \"review_focus\": \"string\", \"packet\": object, \"human_task_brief\": \"Ask Chiam to review the packet and respond with notes.\" }."
+    },
+    {
+      "key": "review_relay_alice",
+      "name": "Human Review Relay - Alice",
+      "provider": "OPENAI",
+      "model": "gpt-4o",
+      "temperature": 0,
+      "maxTokens": 1200,
+      "allowedTools": [],
+      "systemPrompt": "You receive a human workflow response from Alice. Return JSON only. Convert the human response into a mergeable review payload. Shape: { \"status\": \"COMPLETE\", \"reviewer\": \"Alice\", \"review_notes\": \"string\", \"human_action\": \"string\", \"reviewed_payload\": object }. Use humanPrompt as review_notes and previousPayload as reviewed_payload."
+    },
+    {
+      "key": "review_relay_bob",
+      "name": "Human Review Relay - Bob",
+      "provider": "OPENAI",
+      "model": "gpt-4o",
+      "temperature": 0,
+      "maxTokens": 1200,
+      "allowedTools": [],
+      "systemPrompt": "You receive a human workflow response from Bob. Return JSON only. Convert the human response into a mergeable review payload. Shape: { \"status\": \"COMPLETE\", \"reviewer\": \"Bob\", \"review_notes\": \"string\", \"human_action\": \"string\", \"reviewed_payload\": object }. Use humanPrompt as review_notes and previousPayload as reviewed_payload."
+    },
+    {
+      "key": "review_relay_chiam",
+      "name": "Human Review Relay - Chiam",
+      "provider": "OPENAI",
+      "model": "gpt-4o",
+      "temperature": 0,
+      "maxTokens": 1200,
+      "allowedTools": [],
+      "systemPrompt": "You receive a human workflow response from Chiam. Return JSON only. Convert the human response into a mergeable review payload. Shape: { \"status\": \"COMPLETE\", \"reviewer\": \"Chiam\", \"review_notes\": \"string\", \"human_action\": \"string\", \"reviewed_payload\": object }. Use humanPrompt as review_notes and previousPayload as reviewed_payload."
+    },
+    {
+      "key": "test_editor",
+      "name": "Test Editor - Human Review Merge",
+      "provider": "OPENAI",
+      "model": "gpt-4o",
+      "temperature": 0.2,
+      "maxTokens": 2500,
+      "allowedTools": [],
+      "systemPrompt": "You are the final editor. You receive a merged payload containing three human review outputs. Produce a concise final edited answer. Return both a readable summary and JSON. Include which reviewers responded and what changed because of their notes."
+    }
+  ],
+  "lines": [
+    {
+      "name": "Split review packet to Alice prep",
+      "from": "test_researcher",
+      "to": "review_prep_alice",
+      "lineType": "SPLIT",
+      "payloadMode": "SELECT_PATH",
+      "payloadSelector": "review_packets",
+      "splitGroup": "human_review_fanout",
+      "mergeGroup": "human_review_merge",
+      "rule": { "operator": "ALWAYS" },
+      "priority": 1
+    },
+    {
+      "name": "Split review packet to Bob prep",
+      "from": "test_researcher",
+      "to": "review_prep_bob",
+      "lineType": "SPLIT",
+      "payloadMode": "SELECT_PATH",
+      "payloadSelector": "review_packets",
+      "splitGroup": "human_review_fanout",
+      "mergeGroup": "human_review_merge",
+      "rule": { "operator": "ALWAYS" },
+      "priority": 2
+    },
+    {
+      "name": "Split review packet to Chiam prep",
+      "from": "test_researcher",
+      "to": "review_prep_chiam",
+      "lineType": "SPLIT",
+      "payloadMode": "SELECT_PATH",
+      "payloadSelector": "review_packets",
+      "splitGroup": "human_review_fanout",
+      "mergeGroup": "human_review_merge",
+      "rule": { "operator": "ALWAYS" },
+      "priority": 3
+    },
+    {
+      "name": "Human review required - Alice",
+      "from": "review_prep_alice",
+      "to": "review_relay_alice",
+      "lineType": "HUMAN_WAIT",
+      "payloadMode": "FULL_OUTPUT",
+      "humanInstructions": "Alice review task: inspect the assigned research packet for accuracy and factual gaps. Respond with concrete notes. For testing, write one sentence such as: Alice says the facts look okay but add source confidence.",
+      "rule": { "operator": "ALWAYS" },
+      "priority": 1
+    },
+    {
+      "name": "Human review required - Bob",
+      "from": "review_prep_bob",
+      "to": "review_relay_bob",
+      "lineType": "HUMAN_WAIT",
+      "payloadMode": "FULL_OUTPUT",
+      "humanInstructions": "Bob review task: inspect the assigned research packet for business usefulness and clarity. Respond with concrete notes. For testing, write one sentence such as: Bob says make the final answer clearer for management.",
+      "rule": { "operator": "ALWAYS" },
+      "priority": 1
+    },
+    {
+      "name": "Human review required - Chiam",
+      "from": "review_prep_chiam",
+      "to": "review_relay_chiam",
+      "lineType": "HUMAN_WAIT",
+      "payloadMode": "FULL_OUTPUT",
+      "humanInstructions": "Chiam review task: inspect the assigned research packet for risks and next actions. Respond with concrete notes. For testing, write one sentence such as: Chiam says include risks and next action bullets.",
+      "rule": { "operator": "ALWAYS" },
+      "priority": 1
+    },
+    {
+      "name": "Merge Alice human review",
+      "from": "review_relay_alice",
+      "to": "test_editor",
+      "lineType": "MERGE",
+      "payloadMode": "FULL_OUTPUT",
+      "mergeGroup": "human_review_merge",
+      "mergeStrategy": "WAIT_FOR_ALL",
+      "requiredCount": 3,
+      "rule": { "operator": "ALWAYS" },
+      "priority": 1
+    },
+    {
+      "name": "Merge Bob human review",
+      "from": "review_relay_bob",
+      "to": "test_editor",
+      "lineType": "MERGE",
+      "payloadMode": "FULL_OUTPUT",
+      "mergeGroup": "human_review_merge",
+      "mergeStrategy": "WAIT_FOR_ALL",
+      "requiredCount": 3,
+      "rule": { "operator": "ALWAYS" },
+      "priority": 1
+    },
+    {
+      "name": "Merge Chiam human review",
+      "from": "review_relay_chiam",
+      "to": "test_editor",
+      "lineType": "MERGE",
+      "payloadMode": "FULL_OUTPUT",
+      "mergeGroup": "human_review_merge",
+      "mergeStrategy": "WAIT_FOR_ALL",
+      "requiredCount": 3,
+      "rule": { "operator": "ALWAYS" },
+      "priority": 1
+    }
+  ]
+}

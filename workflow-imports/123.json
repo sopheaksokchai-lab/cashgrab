@@ -1,0 +1,42 @@
+{
+  "workflow": {
+    "name": "Test - Basic Human Approval Line",
+    "mode": "JOB",
+    "description": "Lean test workflow: one machine agent creates a draft, one HUMAN_WAIT line pauses for human approval/input, then one machine editor continues from the human response."
+  },
+  "replaceLines": true,
+  "agents": [
+    {
+      "key": "test_researcher",
+      "name": "Test Researcher - Human Review Merge",
+      "provider": "OPENAI",
+      "model": "gpt-4o",
+      "temperature": 0.1,
+      "maxTokens": 1200,
+      "allowedTools": [],
+      "systemPrompt": "You are a cheap test researcher for Boardroom. Take the user's prompt and produce a short draft for human approval. Return plain text, not markdown. Keep it under 120 words. End with: Awaiting human approval."
+    },
+    {
+      "key": "test_editor",
+      "name": "Test Editor - Human Review Merge",
+      "provider": "OPENAI",
+      "model": "gpt-4o",
+      "temperature": 0.2,
+      "maxTokens": 1500,
+      "allowedTools": [],
+      "systemPrompt": "You are the final editor after a human approval step. You will receive a previous machine draft and a human response. Use the human response as the authority. If the human approved, polish the draft lightly. If the human requested changes, apply them. If the human rejected it, say it was rejected and explain the reason. Return a concise final answer."
+    }
+  ],
+  "lines": [
+    {
+      "name": "Waiting human approval before editor",
+      "from": "test_researcher",
+      "to": "test_editor",
+      "lineType": "HUMAN_WAIT",
+      "payloadMode": "FULL_OUTPUT",
+      "humanInstructions": "Review the draft. To approve it, reply with something like: Approved, continue. To change it, write the edits you want. To reject it, reply: Rejected, plus the reason.",
+      "rule": { "operator": "ALWAYS" },
+      "priority": 1
+    }
+  ]
+}

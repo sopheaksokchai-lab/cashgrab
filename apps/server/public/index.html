@@ -116,16 +116,17 @@
   </main>
 </div>
 <footer>
-  <div class="toolbtn" data-action="newRun">&#128721; Kill Session<b>F2</b></div>
+  <div class="toolbtn" data-action="newRun"><span class="run-icon">&#9654;</span> Run Workflow<b>F2</b></div>
   <div class="toolbtn" data-action="viewDetails">&#128269; View Details<b>F3</b></div>
   <div class="toolbtn" data-action="editWorkflow">&#128279; Edit Workflow<b>F4</b></div>
   <div class="toolbtn" data-action="refreshAll">&#128260; Refresh<b>F5</b></div>
   <div class="toolbtn" data-action="exportReport">&#128424; Export Report<b>F6</b></div>
   <div class="toolbtn" data-action="tabHelp">&#10067; Help<b>F1</b></div>
 </footer>
-<div class="agent-picker-backdrop" id="workflowLaunchBackdrop"><div class="workflow-launcher bevel-out"><div class="panel-title">Start Workflow</div><label class="workflow-launch-field">Workflow ID<select class="editor-input" id="workflowLaunchSelect"></select></label><div class="workflow-launch-label">Entry Agent</div><div id="workflowLaunchAgentGrid" class="agent-picker-grid workflow-launch-agent-grid"></div><label class="workflow-launch-field">Prompt<textarea class="prompt-textarea workflow-launch-prompt" id="workflowLaunchPrompt" placeholder="Write the job request that starts this workflow..."></textarea></label><div class="workflow-launch-actions"><button class="mini-btn" data-action="startWorkflowLaunch">Send</button><button class="mini-btn" data-action="closeWorkflowLauncher">Close</button><span id="workflowLaunchStatus" class="editor-status">Ready.</span></div></div></div>
+<div class="agent-picker-backdrop" id="workflowLaunchBackdrop"><div class="workflow-launcher bevel-out"><div class="panel-title">Run Workflow</div><label class="workflow-launch-field">Workflow ID<select class="editor-input" id="workflowLaunchSelect"></select></label><div class="workflow-launch-field"><span>Prompt</span><div class="workflow-launch-promptbox"><textarea class="prompt-textarea workflow-launch-prompt" id="workflowLaunchPrompt" placeholder="Write the job request that starts this workflow..."></textarea><div class="workflow-launch-plus"><button class="mini-btn icon-mini" title="Add files" data-action="addWorkflowLaunchFiles">+</button><button class="mini-btn icon-mini" title="Add folder" data-action="addWorkflowLaunchFolder">+ Folder</button></div></div></div><input class="hidden-file-input" id="workflowLaunchFileInput" type="file" multiple><input class="hidden-file-input" id="workflowLaunchFolderInput" type="file" webkitdirectory multiple><div class="workflow-launch-label" id="workflowLaunchAgentLabel">Choose starting agent</div><div id="workflowLaunchAgentGrid" class="agent-picker-grid workflow-launch-agent-grid"></div><div class="workflow-launch-actions"><button class="mini-btn" data-action="startWorkflowLaunch">Send Prompt</button><button class="mini-btn" data-action="closeWorkflowLauncher">Close</button><span id="workflowLaunchStatus" class="editor-status">Ready.</span></div></div></div>
 <div class="agent-picker-backdrop" id="agentPickerBackdrop"><div class="agent-picker bevel-out"><div class="panel-title" id="agentPickerTitle">Send Output To Agent</div><div id="agentPickerGrid" class="agent-picker-grid"></div><button class="mini-btn" data-action="closeAgentPicker">Close</button></div></div>
 <div class="agent-picker-backdrop" id="agentDetailBackdrop"><div class="agent-detail-dialog bevel-out"><div class="panel-title" id="agentDetailTitle">Agent Details</div><div id="agentDetailBody"></div><button class="mini-btn" data-action="closeAgentPicker">Close</button></div></div>
-<script type="module" src="/js/app.js?v=factory02"></script>
+<script src="/vendor/mermaid/mermaid.min.js"></script>
+<script type="module" src="/js/app.js?v=mermaid01"></script>
 </body>
 </html>

@@ -70,7 +70,7 @@ function mobileTaskRows() {
   const tasks = waitingTasks();
   if (!tasks.length) return `<div class="mobile-empty">No pending human input right now.</div>`;
   return tasks.map(task => {
-    const promptish = task.id === mobileState.activeHumanTaskId || /prompt|respond|input/i.test(`${task.title} ${task.description}`);
+    const promptish = /prompt|respond|input/i.test(`${task.title} ${task.description}`);
     return `<article class="task-card ${promptish ? "needs-prompt" : ""}">
       <div>
         <b>${esc(task.title)}</b>
@@ -78,8 +78,8 @@ function mobileTaskRows() {
         <small>${esc(task.assigneeHumanAgent?.displayName || "Unassigned")} · ${esc(task.sessionId ? task.sessionId.slice(0, 8) : "-")}</small>
       </div>
       <div class="task-actions">
-        <button data-task-approve="${esc(task.id)}">Yes</button>
-        <button data-task-reject="${esc(task.id)}">No</button>
+        <button class="task-decision task-yes" data-task-approve="${esc(task.id)}" aria-label="Yes" title="Yes"><span aria-hidden="true">✓</span></button>
+        <button class="task-decision task-no" data-task-reject="${esc(task.id)}" aria-label="No" title="No"><span aria-hidden="true">✕</span></button>
         <button data-task-prompt="${esc(task.id)}">Prompt</button>
       </div>
     </article>`;
@@ -115,9 +115,6 @@ function mobileOutputHtml() {
 }
 
 function mobileShell() {
-  const task = needsPromptTask();
-  const promptActive = !!task || mobileState.promptMode === "task";
-  if (task && !mobileState.activeHumanTaskId) mobileState.activeHumanTaskId = task.id;
   return `<main class="mobile-app">
     <header class="mobile-top">
       <div><span>Purple Layers</span><h1>Company</h1></div>
@@ -130,8 +127,8 @@ function mobileShell() {
       </div>
     </header>
 
-    <section class="mobile-panel prompt-panel ${promptActive ? "prompt-required" : ""}">
-      <div class="panel-mini-title">${promptActive ? "Input your prompt" : "Prompt"}</div>
+    <section class="mobile-panel prompt-panel">
+      <div class="panel-mini-title">Prompt</div>
       <div class="mobile-composer">
         <textarea id="mobilePrompt" placeholder="Write your prompt or workflow response..."></textarea>
         <div class="composer-buttons">
@@ -183,6 +180,17 @@ function yesNoDialog(taskId, label) {
     <p>Send this decision and resume the workflow?</p>
     <div class="modal-actions">
       <button class="primary" data-confirm-task="${esc(taskId)}" data-confirm-action="${label === "Yes" ? "APPROVE" : "RESPOND"}">${esc(label)}</button>
+      <button data-close-modal>Cancel</button>
+    </div>
+  </section></div>`;
+}
+
+function taskPromptDialog(taskId) {
+  return `<div class="modal-backdrop" data-close-modal><section class="mobile-modal small" data-modal-card>
+    <div class="modal-head"><b>Task Response</b><button data-close-modal>Close</button></div>
+    <label class="task-response-field">Response<textarea id="taskResponseText" placeholder="Write your workflow response..."></textarea></label>
+    <div class="modal-actions">
+      <button class="primary" data-send-task-response="${esc(taskId)}">Send Response</button>
       <button data-close-modal>Cancel</button>
     </div>
   </section></div>`;
@@ -286,12 +294,7 @@ function bindMobileTaskEvents(root) {
     button.addEventListener("click", () => showModal(yesNoDialog(button.dataset.taskReject, "No")));
   });
   root.querySelectorAll("[data-task-prompt]").forEach(button => {
-    button.addEventListener("click", () => {
-      mobileState.activeHumanTaskId = button.dataset.taskPrompt;
-      mobileState.promptMode = "task";
-      renderMobile();
-      setTimeout(() => document.getElementById("mobilePrompt")?.focus(), 50);
-    });
+    button.addEventListener("click", () => showModal(taskPromptDialog(button.dataset.taskPrompt)));
   });
 }
 
@@ -346,6 +349,15 @@ async function handleMobileClick(event) {
     else await respondHumanTask(id, "RESPOND", "No. Please revise or wait for further instruction.");
   }
 
+  const taskResponse = event.target.closest("[data-send-task-response]");
+  if (taskResponse) {
+    const text = document.getElementById("taskResponseText")?.value.trim() || "";
+    if (!text) return;
+    const id = taskResponse.dataset.sendTaskResponse;
+    closeModal();
+    await respondHumanTask(id, "RESPOND", text);
+  }
+
   const preview = event.target.closest("[data-preview-src]");
   if (preview) showModal(previewDialog(preview.dataset.previewSrc, preview.dataset.previewTitle));
 
@@ -357,11 +369,6 @@ async function sendMobilePrompt(agentName) {
   if (!text) {
     mobileState.status = "Write a prompt first.";
     await renderMobile();
-    return;
-  }
-
-  if (mobileState.activeHumanTaskId) {
-    await respondHumanTask(mobileState.activeHumanTaskId, "RESPOND", text);
     return;
   }
 

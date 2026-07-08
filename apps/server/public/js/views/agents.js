@@ -202,7 +202,7 @@ export function syncToolPicker() { refreshToolChips(); }
 export function syncAgentOptionalDisplays() { markNoneControls(); }
 
 export function renderAgentCards(targetId) {
-  const options = targetId === 'agentCards' ? { limit: 5 } : {};
+  const options = targetId === 'agentCards' ? { limit: 6 } : {};
   setHTML(targetId, agentCards(state.agents, options));
 }
 

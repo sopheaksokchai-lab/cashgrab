@@ -314,6 +314,23 @@ textarea {
   font-weight: 850;
 }
 
+.task-actions .task-decision {
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.task-actions .task-yes {
+  color: #fff;
+  background: var(--green);
+}
+
+.task-actions .task-no {
+  color: #fff;
+  background: var(--red);
+}
+
 .output-summary {
   margin-top: 8px;
   padding-bottom: 8px;
@@ -480,6 +497,16 @@ textarea {
   background: var(--blue);
 }
 
+.mobile-app .task-actions .task-yes {
+  color: #fff;
+  background: var(--green);
+}
+
+.mobile-app .task-actions .task-no {
+  color: #fff;
+  background: var(--red);
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -552,6 +579,30 @@ textarea {
   flex: 1;
   min-height: 42px;
   font-weight: 850;
+}
+
+.task-response-field {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.task-response-field textarea {
+  min-height: 128px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 10px;
+  color: var(--ink);
+  background: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-transform: none;
 }
 
 .full-output-modal {

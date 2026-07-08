@@ -1,35 +1,168 @@
-.flowwrap { padding: 10px 8px 8px; overflow: auto; min-height: 310px; }
-.workflow-board { min-width: max(760px, calc(var(--stage-count, 3) * 230px)); display: flex; flex-direction: column; gap: 8px; }
-.workflow-graph { position: relative; min-height: 260px; min-width: max(760px, calc(var(--stage-count, 3) * 230px)); padding: 16px 20px; background: #080808; overflow: hidden; --route-space: 130px; --loop-space: 60px; --stage-count: 3; }
-.workflow-graph::before { content: ""; position: absolute; inset: 16px 20px; background: repeating-linear-gradient(90deg, rgba(42,42,42,.58) 0, rgba(42,42,42,.58) calc((100% / var(--stage-count)) - 1px), rgba(93,173,226,.22) calc((100% / var(--stage-count)) - 1px), rgba(93,173,226,.22) calc(100% / var(--stage-count))); z-index: 0; pointer-events: none; }
-.workflow-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
-.workflow-levels { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(var(--stage-count), minmax(170px, 1fr)); column-gap: 56px; align-items: flex-start; min-height: 210px; padding-top: var(--route-space); padding-bottom: var(--loop-space); }
-.flowlevel { min-width: 0; display: flex; flex-direction: column; gap: 24px; padding: 0 4px; }
-.flowlevel-title { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0; text-align: center; margin-bottom: 6px; }
-.flownode { min-height: 74px; padding: 7px 6px; background: #11115c; font-size: 12px; font-weight: bold; color: #fff; border: 2px solid; border-color: #5964c8 #030327 #030327 #5964c8; }
-.flownode.busy { color: var(--yellow); border-color: var(--yellow); }
-.flownode small { display: block; font-weight: normal; color: #b9b9d8; padding-top: 3px; }
-.nodeedges { display: flex; flex-direction: column; gap: 3px; padding-top: 6px; }
-.nodeedge { display: block; color: #9ed7ff; font-size: 10px; font-weight: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.workflow-lines, .loopbacks, .unwired { background: #151515; padding: 6px; }
-.workflow-section-title { color: var(--yellow); font-size: 10px; font-weight: bold; padding-bottom: 5px; }
-.linechips, .unwiredchips { display: flex; gap: 5px; flex-wrap: wrap; }
-.linechip, .unwiredchip { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 4px 6px; background: #202020; border: 1px solid #454545; color: var(--text); font-family: Consolas, "Courier New", monospace; font-size: 10px; }
-.linechip .label { color: var(--green); font-weight: bold; }
-.linechip .arrow { color: var(--muted); }
-.linechip.loop { border-color: var(--yellow); color: var(--yellow); }
-.linechip.complete { border-color: var(--green); }
-.unwiredchip { color: var(--muted); border-style: dashed; }
-.workflow-empty, .workflow-error { padding: 12px; color: var(--muted); text-align: center; }
-.workflow-error { color: var(--red); }
+.flowwrap {
+  padding: 10px 8px 8px;
+  overflow: auto;
+  min-height: 310px;
+}
 
-.workflow-route-title, .workflow-loop-title { position: absolute; left: 22px; z-index: 3; color: #777; font-size: 10px; text-transform: uppercase; pointer-events: none; }
-.workflow-route-title { top: 14px; color: #5dade2; }
-.workflow-loop-title { bottom: 14px; color: #f4d03f; }
-.workflow-path.forward { filter: drop-shadow(0 0 2px rgba(93,173,226,.45)); }
-.workflow-path.complete { filter: drop-shadow(0 0 3px rgba(46,204,64,.45)); }
-.workflow-path.loop { filter: drop-shadow(0 0 2px rgba(244,208,63,.35)); }
-.workflow-label rect { fill: #101010; stroke: #343434; opacity: .96; }
-.workflow-label.forward-label rect { stroke: #265c82; }
-.workflow-label.complete-label rect { stroke: #1b7d34; }
-.workflow-label.loop-label rect { stroke: #806f1d; }
+.workflow-board {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.workflow-board-mermaid {
+  min-width: 0;
+}
+
+.workflow-graph {
+  position: relative;
+  min-height: 260px;
+  padding: 14px;
+  background: #080808;
+  overflow: auto;
+}
+
+.mermaid-graph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 600px;
+  border-color: #313131 #050505 #050505 #313131;
+}
+
+.workflow-mermaid-output {
+  width: 100%;
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.workflow-mermaid-output svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 540px;
+  height: auto;
+}
+
+.workflow-mermaid-output .node rect,
+.workflow-mermaid-output .node polygon,
+.workflow-mermaid-output .node circle,
+.workflow-mermaid-output .node ellipse {
+  rx: 3px;
+  ry: 3px;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .45));
+}
+
+.workflow-mermaid-output .nodeLabel,
+.workflow-mermaid-output .edgeLabel,
+.workflow-mermaid-output .label {
+  font-family: Arial, "Helvetica Neue", sans-serif;
+  letter-spacing: 0;
+}
+
+.workflow-mermaid-output .nodeLabel {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.workflow-mermaid-output .edgeLabel {
+  color: #d7e9ff;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.workflow-mermaid-output .edgeLabel p {
+  background: #101010;
+  border: 1px solid #343434;
+  padding: 2px 5px;
+  color: #d7e9ff;
+}
+
+.workflow-mermaid-output .flowchart-link {
+  stroke-width: 2px;
+  filter: drop-shadow(0 0 2px rgba(93, 173, 226, .35));
+}
+
+.workflow-source {
+  margin-top: 10px;
+  padding: 8px;
+  max-height: 240px;
+  overflow: auto;
+  background: #050505;
+  border: 1px solid #2a2a2a;
+  color: #bfe1ff;
+  font: 11px Consolas, "Courier New", monospace;
+  white-space: pre-wrap;
+}
+
+.workflow-lines,
+.loopbacks,
+.unwired {
+  background: #151515;
+  padding: 6px;
+}
+
+.workflow-section-title {
+  color: var(--yellow);
+  font-size: 10px;
+  font-weight: bold;
+  padding-bottom: 5px;
+}
+
+.linechips,
+.unwiredchips {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.linechip,
+.unwiredchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 4px 6px;
+  background: #202020;
+  border: 1px solid #454545;
+  color: var(--text);
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 10px;
+}
+
+.linechip .label {
+  color: var(--green);
+  font-weight: bold;
+}
+
+.linechip .arrow {
+  color: var(--muted);
+}
+
+.linechip.loop {
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+
+.linechip.complete {
+  border-color: var(--green);
+}
+
+.unwiredchip {
+  color: var(--muted);
+  border-style: dashed;
+}
+
+.workflow-empty,
+.workflow-error {
+  padding: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.workflow-error {
+  color: var(--red);
+}
