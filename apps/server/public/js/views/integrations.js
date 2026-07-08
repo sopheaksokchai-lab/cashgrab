@@ -11,7 +11,7 @@ function fieldInput(connector, field) {
   const config = connector.config || {};
   const value = config[field.key] || '';
   const tag = field.type === 'textarea' ? 'textarea' : 'input';
-  const type = field.type === 'password' ? 'password' : field.type === 'number' ? 'number' : field.type === 'url' ? 'url' : 'text';
+  const type = field.type === 'number' ? 'number' : field.type === 'url' ? 'url' : 'text';
   const required = field.required ? ' required' : '';
   const placeholder = field.placeholder ? ' placeholder="' + esc(field.placeholder) + '"' : '';
   const attrs = ' class="editor-input connector-field" data-role="connectorField" data-connector-id="' + esc(connector.id) + '" data-field-key="' + esc(field.key) + '"' + required + placeholder;

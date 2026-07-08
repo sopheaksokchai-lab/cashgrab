@@ -65,6 +65,11 @@ export const ModelName = {
   WorkflowFileBinding: 'WorkflowFileBinding',
   ConnectorProfile: 'ConnectorProfile',
   ConnectorSyncJob: 'ConnectorSyncJob',
+  ConnectorPermissionScope: 'ConnectorPermissionScope',
+  ExternalPrincipalMap: 'ExternalPrincipalMap',
+  ExternalResourceMap: 'ExternalResourceMap',
+  ExternalActionCatalog: 'ExternalActionCatalog',
+  ExternalActionExecution: 'ExternalActionExecution',
   ExtractionJob: 'ExtractionJob',
   CleanRecord: 'CleanRecord',
   MappingRule: 'MappingRule',
@@ -359,6 +364,118 @@ export const ConnectorSyncJobScalarFieldEnum = {
 export type ConnectorSyncJobScalarFieldEnum = (typeof ConnectorSyncJobScalarFieldEnum)[keyof typeof ConnectorSyncJobScalarFieldEnum]
 
 
+export const ConnectorPermissionScopeScalarFieldEnum = {
+  id: 'id',
+  connectorProfileId: 'connectorProfileId',
+  scopeKey: 'scopeKey',
+  label: 'label',
+  category: 'category',
+  description: 'description',
+  nativeScope: 'nativeScope',
+  isGranted: 'isGranted',
+  grantedAt: 'grantedAt',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConnectorPermissionScopeScalarFieldEnum = (typeof ConnectorPermissionScopeScalarFieldEnum)[keyof typeof ConnectorPermissionScopeScalarFieldEnum]
+
+
+export const ExternalPrincipalMapScalarFieldEnum = {
+  id: 'id',
+  connectorProfileId: 'connectorProfileId',
+  principalType: 'principalType',
+  humanAgentId: 'humanAgentId',
+  agentId: 'agentId',
+  organizationUnitId: 'organizationUnitId',
+  externalId: 'externalId',
+  externalUsername: 'externalUsername',
+  externalEmail: 'externalEmail',
+  displayName: 'displayName',
+  status: 'status',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExternalPrincipalMapScalarFieldEnum = (typeof ExternalPrincipalMapScalarFieldEnum)[keyof typeof ExternalPrincipalMapScalarFieldEnum]
+
+
+export const ExternalResourceMapScalarFieldEnum = {
+  id: 'id',
+  connectorProfileId: 'connectorProfileId',
+  resourceType: 'resourceType',
+  resourceId: 'resourceId',
+  externalId: 'externalId',
+  externalPath: 'externalPath',
+  externalUrl: 'externalUrl',
+  displayName: 'displayName',
+  projectKey: 'projectKey',
+  organizationUnitId: 'organizationUnitId',
+  fileSourceId: 'fileSourceId',
+  fileInventoryItemId: 'fileInventoryItemId',
+  businessArtifactId: 'businessArtifactId',
+  status: 'status',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExternalResourceMapScalarFieldEnum = (typeof ExternalResourceMapScalarFieldEnum)[keyof typeof ExternalResourceMapScalarFieldEnum]
+
+
+export const ExternalActionCatalogScalarFieldEnum = {
+  id: 'id',
+  connectorProfileId: 'connectorProfileId',
+  actionKey: 'actionKey',
+  label: 'label',
+  systemKey: 'systemKey',
+  actionKind: 'actionKind',
+  category: 'category',
+  description: 'description',
+  requiredScopes: 'requiredScopes',
+  inputSchema: 'inputSchema',
+  outputSchema: 'outputSchema',
+  isEnabled: 'isEnabled',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExternalActionCatalogScalarFieldEnum = (typeof ExternalActionCatalogScalarFieldEnum)[keyof typeof ExternalActionCatalogScalarFieldEnum]
+
+
+export const ExternalActionExecutionScalarFieldEnum = {
+  id: 'id',
+  actionCatalogId: 'actionCatalogId',
+  connectorProfileId: 'connectorProfileId',
+  requestedByAgentId: 'requestedByAgentId',
+  requestedByHumanAgentId: 'requestedByHumanAgentId',
+  workflowId: 'workflowId',
+  workflowStageId: 'workflowStageId',
+  sessionId: 'sessionId',
+  source: 'source',
+  actionKey: 'actionKey',
+  actionKind: 'actionKind',
+  targetResourceMapId: 'targetResourceMapId',
+  targetResourceType: 'targetResourceType',
+  targetResourceId: 'targetResourceId',
+  targetExternalId: 'targetExternalId',
+  status: 'status',
+  input: 'input',
+  output: 'output',
+  errorMessage: 'errorMessage',
+  requestedAt: 'requestedAt',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExternalActionExecutionScalarFieldEnum = (typeof ExternalActionExecutionScalarFieldEnum)[keyof typeof ExternalActionExecutionScalarFieldEnum]
+
+
 export const ExtractionJobScalarFieldEnum = {
   id: 'id',
   sourceType: 'sourceType',
@@ -427,6 +544,12 @@ export const HumanTaskScalarFieldEnum = {
   assigneeHumanAgentId: 'assigneeHumanAgentId',
   workflowId: 'workflowId',
   sessionId: 'sessionId',
+  workflowLineId: 'workflowLineId',
+  parentWorkflowTaskId: 'parentWorkflowTaskId',
+  targetAgentId: 'targetAgentId',
+  actionType: 'actionType',
+  inputPayload: 'inputPayload',
+  responsePayload: 'responsePayload',
   sourceRecordId: 'sourceRecordId',
   dueAt: 'dueAt',
   completedAt: 'completedAt',
@@ -642,6 +765,8 @@ export const OrchestrationLineScalarFieldEnum = {
   retryLimit: 'retryLimit',
   retryPrompt: 'retryPrompt',
   fallbackOrder: 'fallbackOrder',
+  humanAssigneeId: 'humanAssigneeId',
+  humanInstructions: 'humanInstructions',
   artifactOperation: 'artifactOperation',
   artifactInputType: 'artifactInputType',
   artifactSchema: 'artifactSchema',

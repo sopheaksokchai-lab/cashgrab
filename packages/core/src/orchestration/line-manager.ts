@@ -1,6 +1,6 @@
 import { RuleEngine, OrchestrationPayload } from './rule-engine';
 
-export type LineType = 'NORMAL' | 'SPLIT' | 'MERGE' | 'RETRY' | 'FALLBACK';
+export type LineType = 'NORMAL' | 'SPLIT' | 'MERGE' | 'HUMAN_WAIT' | 'RETRY' | 'FALLBACK';
 export type PayloadMode = 'FULL_OUTPUT' | 'SELECT_PATH' | 'TEMPLATE';
 export type MergeStrategy = 'WAIT_FOR_ALL' | 'WAIT_FOR_ANY' | 'WAIT_FOR_N';
 
@@ -23,6 +23,8 @@ export interface WorkflowEdge {
   retryLimit?: number | null;
   retryPrompt?: string | null;
   fallbackOrder?: number | null;
+  humanAssigneeId?: string | null;
+  humanInstructions?: string | null;
   artifactOperation?: string | null;
   artifactInputType?: string | null;
   artifactSchema?: string | null;
@@ -45,6 +47,8 @@ export interface NextTask {
   requiredCount?: number | null;
   retryLimit?: number | null;
   retryPrompt?: string | null;
+  humanAssigneeId?: string | null;
+  humanInstructions?: string | null;
   artifactOperation?: string | null;
   artifactInputType?: string | null;
   artifactSchema?: string | null;
@@ -61,7 +65,7 @@ export interface StepResult {
 }
 
 function normalizeLineType(value: any): LineType {
-  return ['NORMAL', 'SPLIT', 'MERGE', 'RETRY', 'FALLBACK'].includes(value) ? value : 'NORMAL';
+  return ['NORMAL', 'SPLIT', 'MERGE', 'HUMAN_WAIT', 'RETRY', 'FALLBACK'].includes(value) ? value : 'NORMAL';
 }
 
 function normalizePayloadMode(value: any): PayloadMode {
@@ -83,6 +87,8 @@ function toNextTask(line: WorkflowEdge): NextTask {
     requiredCount: line.requiredCount ?? null,
     retryLimit: line.retryLimit ?? null,
     retryPrompt: line.retryPrompt ?? null,
+    humanAssigneeId: line.humanAssigneeId ?? null,
+    humanInstructions: line.humanInstructions ?? null,
     artifactOperation: line.artifactOperation ?? null,
     artifactInputType: line.artifactInputType ?? null,
     artifactSchema: line.artifactSchema ?? null,

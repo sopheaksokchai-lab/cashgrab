@@ -334,6 +334,8 @@ export class MultiAgentOrchestrator {
       requiredCount: (line as any).requiredCount,
       retryLimit: (line as any).retryLimit,
       retryPrompt: (line as any).retryPrompt,
+      humanAssigneeId: (line as any).humanAssigneeId,
+      humanInstructions: (line as any).humanInstructions,
       fallbackOrder: (line as any).fallbackOrder,
       artifactOperation: (line as any).artifactOperation,
       artifactInputType: (line as any).artifactInputType,

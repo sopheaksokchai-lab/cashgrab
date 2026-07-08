@@ -37,6 +37,7 @@ enum OrchestrationLineType {
   NORMAL
   SPLIT
   MERGE
+  HUMAN_WAIT
   RETRY
   FALLBACK
 }
@@ -127,6 +128,8 @@ model AgentConfig {
   mergeTargets WorkflowMergeGate[]
   runtimeLeases AgentRuntimeLease[]
   llmCalls     LlmCallQueue[]
+  externalPrincipalMaps ExternalPrincipalMap[]
+  requestedExternalActions ExternalActionExecution[] @relation("ExternalActionRequestedByAgent")
 
   @@index([providerAccountId])
   @@index([organizationUnitId])
@@ -239,6 +242,8 @@ model OrganizationUnit {
   fileSources FileSource[]
   cleanRecords CleanRecord[]
   mappingRules MappingRule[]
+  externalPrincipalMaps ExternalPrincipalMap[]
+  externalResourceMaps ExternalResourceMap[]
 
   @@index([parentId])
   @@index([type])
@@ -263,6 +268,8 @@ model HumanAgent {
   assignedTasks    HumanTask[]
   auditTrails      AuditTrailEntry[]
   mappingRules      MappingRule[]
+  externalPrincipalMaps ExternalPrincipalMap[]
+  requestedExternalActions ExternalActionExecution[] @relation("ExternalActionRequestedByHuman")
 
   @@index([organizationUnitId])
   @@index([status])
@@ -336,6 +343,7 @@ model FileSource {
   humanAgent       HumanAgent?       @relation(fields: [humanAgentId], references: [id], onDelete: SetNull)
   inventoryItems   FileInventoryItem[]
   extractionJobs   ExtractionJob[]
+  externalResourceMaps ExternalResourceMap[]
 
   @@index([organizationUnitId])
   @@index([humanAgentId])
@@ -363,6 +371,7 @@ model FileInventoryItem {
   workflowFileBindings WorkflowFileBinding[]
   versionSnapshots FileVersionSnapshot[]
   conflictEvents ConflictEvent[]
+  externalResourceMaps ExternalResourceMap[]
 
   @@unique([fileSourceId, absolutePath])
   @@index([fileSourceId])
@@ -415,6 +424,11 @@ model ConnectorProfile {
 
   syncJobs    ConnectorSyncJob[]
   permissionActions WorkflowPermissionAction[]
+  permissionScopes ConnectorPermissionScope[]
+  principalMaps ExternalPrincipalMap[]
+  resourceMaps ExternalResourceMap[]
+  actionCatalog ExternalActionCatalog[]
+  actionExecutions ExternalActionExecution[]
 
   @@index([connectorType])
   @@index([status])
@@ -436,6 +450,172 @@ model ConnectorSyncJob {
   @@index([connectorId])
   @@index([status])
   @@index([createdAt])
+}
+
+model ConnectorPermissionScope {
+  id                 String   @id @default(uuid())
+  connectorProfileId String
+  scopeKey           String
+  label              String
+  category           String   @default("READ")
+  description        String   @default("")
+  nativeScope        String?
+  isGranted          Boolean  @default(false)
+  grantedAt          DateTime?
+  metadata           Json?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  connectorProfile   ConnectorProfile @relation(fields: [connectorProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([connectorProfileId, scopeKey])
+  @@index([connectorProfileId])
+  @@index([category])
+  @@index([isGranted])
+}
+
+model ExternalPrincipalMap {
+  id                 String   @id @default(uuid())
+  connectorProfileId String
+  principalType      String
+  humanAgentId       String?
+  agentId            String?
+  organizationUnitId String?
+  externalId         String
+  externalUsername   String?
+  externalEmail      String?
+  displayName        String?
+  status             String   @default("ACTIVE")
+  metadata           Json?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  connectorProfile   ConnectorProfile @relation(fields: [connectorProfileId], references: [id], onDelete: Cascade)
+  humanAgent         HumanAgent? @relation(fields: [humanAgentId], references: [id], onDelete: SetNull)
+  agent              AgentConfig? @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  organizationUnit   OrganizationUnit? @relation(fields: [organizationUnitId], references: [id], onDelete: SetNull)
+
+  @@index([connectorProfileId])
+  @@index([principalType])
+  @@index([humanAgentId])
+  @@index([agentId])
+  @@index([organizationUnitId])
+  @@index([externalId])
+  @@index([externalEmail])
+  @@index([status])
+}
+
+model ExternalResourceMap {
+  id                 String   @id @default(uuid())
+  connectorProfileId String
+  resourceType       String
+  resourceId         String?
+  externalId         String
+  externalPath       String?
+  externalUrl        String?
+  displayName        String
+  projectKey         String?
+  organizationUnitId String?
+  fileSourceId       String?
+  fileInventoryItemId String?
+  businessArtifactId String?
+  status             String   @default("ACTIVE")
+  metadata           Json?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  connectorProfile   ConnectorProfile @relation(fields: [connectorProfileId], references: [id], onDelete: Cascade)
+  organizationUnit   OrganizationUnit? @relation(fields: [organizationUnitId], references: [id], onDelete: SetNull)
+  fileSource         FileSource? @relation(fields: [fileSourceId], references: [id], onDelete: SetNull)
+  fileInventoryItem  FileInventoryItem? @relation(fields: [fileInventoryItemId], references: [id], onDelete: SetNull)
+  businessArtifact   BusinessArtifact? @relation(fields: [businessArtifactId], references: [id], onDelete: SetNull)
+  actionExecutions   ExternalActionExecution[]
+
+  @@index([connectorProfileId])
+  @@index([resourceType])
+  @@index([resourceId])
+  @@index([externalId])
+  @@index([externalPath])
+  @@index([projectKey])
+  @@index([organizationUnitId])
+  @@index([fileSourceId])
+  @@index([fileInventoryItemId])
+  @@index([businessArtifactId])
+  @@index([status])
+}
+
+model ExternalActionCatalog {
+  id                 String   @id @default(uuid())
+  connectorProfileId String?
+  actionKey          String
+  label              String
+  systemKey          String
+  actionKind         String   @default("WORK_OUTPUT")
+  category           String   @default("GENERAL")
+  description        String   @default("")
+  requiredScopes     String[] @default([])
+  inputSchema        Json?
+  outputSchema       Json?
+  isEnabled          Boolean  @default(true)
+  metadata           Json?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  connectorProfile   ConnectorProfile? @relation(fields: [connectorProfileId], references: [id], onDelete: SetNull)
+  executions         ExternalActionExecution[]
+
+  @@unique([systemKey, actionKey])
+  @@index([connectorProfileId])
+  @@index([systemKey])
+  @@index([actionKind])
+  @@index([category])
+  @@index([isEnabled])
+}
+
+model ExternalActionExecution {
+  id                    String   @id @default(uuid())
+  actionCatalogId        String?
+  connectorProfileId     String
+  requestedByAgentId     String?
+  requestedByHumanAgentId String?
+  workflowId             String?
+  workflowStageId        String?
+  sessionId              String?
+  source                 String   @default("BOARDROOM")
+  actionKey              String
+  actionKind             String   @default("WORK_OUTPUT")
+  targetResourceMapId    String?
+  targetResourceType     String?
+  targetResourceId       String?
+  targetExternalId       String?
+  status                 String   @default("PLANNED")
+  input                  Json?
+  output                 Json?
+  errorMessage           String?
+  requestedAt            DateTime @default(now())
+  startedAt              DateTime?
+  completedAt            DateTime?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  actionCatalog          ExternalActionCatalog? @relation(fields: [actionCatalogId], references: [id], onDelete: SetNull)
+  connectorProfile       ConnectorProfile @relation(fields: [connectorProfileId], references: [id], onDelete: Cascade)
+  requestedByAgent       AgentConfig? @relation("ExternalActionRequestedByAgent", fields: [requestedByAgentId], references: [id], onDelete: SetNull)
+  requestedByHumanAgent  HumanAgent? @relation("ExternalActionRequestedByHuman", fields: [requestedByHumanAgentId], references: [id], onDelete: SetNull)
+  targetResourceMap      ExternalResourceMap? @relation(fields: [targetResourceMapId], references: [id], onDelete: SetNull)
+
+  @@index([actionCatalogId])
+  @@index([connectorProfileId])
+  @@index([requestedByAgentId])
+  @@index([requestedByHumanAgentId])
+  @@index([workflowId])
+  @@index([workflowStageId])
+  @@index([sessionId])
+  @@index([actionKey])
+  @@index([actionKind])
+  @@index([targetResourceMapId])
+  @@index([status])
+  @@index([requestedAt])
 }
 
 model ExtractionJob {
@@ -529,6 +709,12 @@ model HumanTask {
   assigneeHumanAgentId String?
   workflowId         String?
   sessionId          String?
+  workflowLineId     String?
+  parentWorkflowTaskId String?
+  targetAgentId      String?
+  actionType         String   @default("RESPOND_OR_APPROVE")
+  inputPayload       Json?
+  responsePayload    Json?
   sourceRecordId     String?
   dueAt              DateTime?
   completedAt        DateTime?
@@ -541,6 +727,9 @@ model HumanTask {
   @@index([assigneeHumanAgentId])
   @@index([workflowId])
   @@index([sessionId])
+  @@index([workflowLineId])
+  @@index([parentWorkflowTaskId])
+  @@index([targetAgentId])
   @@index([sourceRecordId])
   @@index([status])
   @@index([dueAt])
@@ -605,6 +794,7 @@ model BusinessArtifact {
   workflowFileBindings WorkflowFileBinding[]
   versionSnapshots FileVersionSnapshot[]
   conflictEvents ConflictEvent[]
+  externalResourceMaps ExternalResourceMap[]
 
   @@index([artifactType])
   @@index([projectKey])
@@ -811,6 +1001,8 @@ model OrchestrationLine {
   retryLimit      Int?
   retryPrompt     String?
   fallbackOrder   Int?
+  humanAssigneeId String?
+  humanInstructions String?
   artifactOperation     String?
   artifactInputType     String?
   artifactSchema        String?

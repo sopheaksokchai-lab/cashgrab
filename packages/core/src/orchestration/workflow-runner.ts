@@ -16,6 +16,7 @@ export interface WorkflowRunResult {
   finalPayload: OrchestrationPayload;
   finalMessage: string;
   completed: boolean;
+  pausedForHuman?: boolean;
 }
 
 interface ProcessedWorkflowTask {
@@ -25,6 +26,7 @@ interface ProcessedWorkflowTask {
   finalAgentId: string;
   finalPayload: OrchestrationPayload;
   finalMessage: string;
+  pausedForHuman?: boolean;
 }
 
 export function extractPayload(content: string): OrchestrationPayload {
@@ -139,6 +141,12 @@ function workflowConcurrency() {
   return Math.max(1, Math.min(20, Math.floor(value)));
 }
 
+function humanPrompt(action: string, prompt?: string) {
+  if (action === "APPROVE") return "Human approved this workflow step. Continue using the previous payload.";
+  const cleanPrompt = String(prompt || "").trim();
+  return cleanPrompt || "Human responded without extra instructions. Continue using the previous payload.";
+}
+
 export class WorkflowRunner {
   private readonly sessionId: string;
   private readonly orchestrator: MultiAgentOrchestrator;
@@ -172,33 +180,8 @@ export class WorkflowRunner {
       },
     });
 
-    const queue: any[] = [rootTask];
-    let turns = 0;
-    let finalAgentId = entryAgent.id;
-    let finalPayload: OrchestrationPayload = { status: "UNKNOWN" };
-    let finalMessage = "";
-    const concurrency = workflowConcurrency();
-    await logSessionEvent(this.sessionId, "WORKFLOW_CONCURRENCY_SET", { concurrency });
-
-    while (queue.length) {
-      assertSessionNotCancelled(this.sessionId);
-      const batch = queue.splice(0, concurrency);
-      await logSessionEvent(this.sessionId, "WORKFLOW_TASK_BATCH_STARTED", {
-        batchSize: batch.length,
-        concurrency,
-        queuedAfterTake: queue.length,
-        turns,
-      });
-
-      const results = await Promise.all(batch.map((task) => this.processWorkflowTask(task, workflowId)));
-      for (const result of results) {
-        turns += result.turnCount;
-        finalAgentId = result.finalAgentId;
-        finalPayload = result.finalPayload;
-        finalMessage = result.finalMessage;
-        queue.push(...result.childTasks);
-      }
-    }
+    const drained = await this.drainWorkflowQueue([rootTask], workflowId);
+    const { turns, finalAgentId, finalPayload, finalMessage, pausedForHuman } = drained;
 
     const result = {
       sessionId: this.sessionId,
@@ -206,12 +189,13 @@ export class WorkflowRunner {
       finalAgentId,
       finalPayload,
       finalMessage,
-      completed: !queue.length,
+      completed: !pausedForHuman,
+      pausedForHuman,
     };
 
-    await logSessionEvent(this.sessionId, "WORKFLOW_COMPLETED", result);
+    await logSessionEvent(this.sessionId, pausedForHuman ? "WORKFLOW_PAUSED_FOR_HUMAN" : "WORKFLOW_COMPLETED", result);
     await writeSessionSummary(this.sessionId, {
-      status: result.completed ? "completed" : "failed",
+      status: "completed",
       mode: "workflow",
       workflowId: workflowId ?? null,
       entryAgent: entryAgentName,
@@ -238,12 +222,97 @@ export class WorkflowRunner {
     return result;
   }
 
+  public async resumeWorkflow(workflowId?: string): Promise<WorkflowRunResult> {
+    await logSessionEvent(this.sessionId, "WORKFLOW_RESUME_STARTED", { workflowId: workflowId ?? null });
+    assertSessionNotCancelled(this.sessionId);
+
+    const pendingTasks = await (prisma as any).workflowTask.findMany({
+      where: {
+        sessionId: this.sessionId,
+        workflowId: workflowId ?? undefined,
+        status: "PENDING",
+      },
+      orderBy: { createdAt: "asc" },
+    });
+
+    if (!pendingTasks.length) {
+      const emptyResult = {
+        sessionId: this.sessionId,
+        turns: 0,
+        finalAgentId: "workflow-runner",
+        finalPayload: { status: "NO_PENDING_TASKS" },
+        finalMessage: "No pending workflow tasks found.",
+        completed: true,
+        pausedForHuman: false,
+      };
+      await logSessionEvent(this.sessionId, "WORKFLOW_RESUME_NO_PENDING_TASKS", emptyResult);
+      return emptyResult;
+    }
+
+    const drained = await this.drainWorkflowQueue(pendingTasks, workflowId);
+    const result = {
+      sessionId: this.sessionId,
+      turns: drained.turns,
+      finalAgentId: drained.finalAgentId,
+      finalPayload: drained.finalPayload,
+      finalMessage: drained.finalMessage,
+      completed: !drained.pausedForHuman,
+      pausedForHuman: drained.pausedForHuman,
+    };
+
+    await logSessionEvent(this.sessionId, drained.pausedForHuman ? "WORKFLOW_RESUME_PAUSED_FOR_HUMAN" : "WORKFLOW_RESUME_COMPLETED", result);
+    await writeSessionSummary(this.sessionId, {
+      status: "completed",
+      mode: "workflow-resume",
+      workflowId: workflowId ?? null,
+      turns: result.turns,
+      finalAgentId: result.finalAgentId,
+      finalPayload: result.finalPayload,
+    });
+
+    return result;
+  }
+
+  private async drainWorkflowQueue(queue: any[], workflowId?: string) {
+    let turns = 0;
+    let finalAgentId = queue[0]?.agentId ?? "workflow-runner";
+    let finalPayload: OrchestrationPayload = { status: "UNKNOWN" };
+    let finalMessage = "";
+    let pausedForHuman = false;
+    const concurrency = workflowConcurrency();
+    await logSessionEvent(this.sessionId, "WORKFLOW_CONCURRENCY_SET", { concurrency });
+
+    while (queue.length) {
+      assertSessionNotCancelled(this.sessionId);
+      const batch = queue.splice(0, concurrency);
+      await logSessionEvent(this.sessionId, "WORKFLOW_TASK_BATCH_STARTED", {
+        batchSize: batch.length,
+        concurrency,
+        queuedAfterTake: queue.length,
+        turns,
+      });
+
+      const results = await Promise.all(batch.map((task) => this.processWorkflowTask(task, workflowId)));
+      for (const result of results) {
+        turns += result.turnCount;
+        finalAgentId = result.finalAgentId;
+        finalPayload = result.finalPayload;
+        finalMessage = result.finalMessage;
+        if ((result as any).pausedForHuman) pausedForHuman = true;
+        queue.push(...result.childTasks);
+      }
+    }
+
+    return { turns, finalAgentId, finalPayload, finalMessage, pausedForHuman };
+  }
+
   private async processWorkflowTask(task: any, workflowId?: string): Promise<ProcessedWorkflowTask> {
     assertSessionNotCancelled(this.sessionId);
     const childTasks: any[] = [];
     const agent = await this.factory.createAgentContextById(task.agentId);
     let finalPayload: OrchestrationPayload = { status: "UNKNOWN" };
     let finalMessage = "";
+    let pausedForHuman = false;
 
     await (prisma as any).workflowTask.update({
       where: { id: task.id },
@@ -351,6 +420,27 @@ export class WorkflowRunner {
             if (next.retryPrompt) {
               (selectedPayload as any).retryInstruction = renderTemplate(next.retryPrompt, finalPayload);
             }
+          }
+
+          if (next.lineType === 'HUMAN_WAIT') {
+            selectedPayload = await applyArtifactOperation(next, selectedPayload, {
+              sessionId: this.sessionId,
+              workflowId: workflowId ?? null,
+              sourceAgentId: agent.id,
+              targetAgentId: next.targetAgentId,
+            });
+
+            const branchKey = task.branchKey || next.lineId;
+            await this.createHumanWaitTask({
+              next,
+              sourceAgentId: agent.id,
+              parentTaskId: task.id,
+              workflowId,
+              branchKey,
+              selectedPayload,
+            });
+            pausedForHuman = true;
+            continue;
           }
 
           if (next.lineType === 'SPLIT' && Array.isArray(selectedPayload?.content)) {
@@ -476,6 +566,7 @@ export class WorkflowRunner {
         finalAgentId: agent.id,
         finalPayload,
         finalMessage,
+        pausedForHuman,
       };
     } catch (error: any) {
       await (prisma as any).workflowTask.update({
@@ -484,6 +575,77 @@ export class WorkflowRunner {
       });
       throw error;
     }
+  }
+
+  private async createHumanWaitTask(input: {
+    next: NextTask;
+    sourceAgentId: string;
+    parentTaskId: string;
+    workflowId?: string;
+    branchKey?: string | null;
+    selectedPayload: any;
+  }) {
+    const { next, sourceAgentId, parentTaskId, workflowId, branchKey, selectedPayload } = input;
+    const humanTask = await (prisma as any).humanTask.create({
+      data: {
+        title: next.lineName ? `Human input required: ${next.lineName}` : "Human input required",
+        description: next.humanInstructions || "Approve this workflow step or respond with prompt instructions for the next AI worker.",
+        status: "WAITING_WORKFLOW",
+        assigneeHumanAgentId: next.humanAssigneeId ?? null,
+        workflowId: workflowId ?? null,
+        sessionId: this.sessionId,
+        workflowLineId: next.lineId,
+        parentWorkflowTaskId: parentTaskId,
+        targetAgentId: next.targetAgentId,
+        actionType: "RESPOND_OR_APPROVE",
+        inputPayload: {
+          status: "WAITING_FOR_HUMAN",
+          sourceAgentId,
+          targetAgentId: next.targetAgentId,
+          lineId: next.lineId,
+          lineName: next.lineName ?? null,
+          branchKey: branchKey ?? null,
+          payload: selectedPayload,
+        } as any,
+      },
+    });
+
+    await prisma.centralDataLedger.create({
+      data: {
+        sessionId: this.sessionId,
+        workflowId: workflowId ?? null,
+        lineId: next.lineId,
+        taskId: parentTaskId,
+        branchKey: branchKey ?? null,
+        agentId: sourceAgentId,
+        eventType: ExecutionEventType.TOOL_EXECUTION,
+        inputPayload: { selectedPayload, targetAgentId: next.targetAgentId } as any,
+        outputPayload: {
+          status: "WAITING_FOR_HUMAN",
+          humanTaskId: humanTask.id,
+          assigneeHumanAgentId: next.humanAssigneeId ?? null,
+        } as any,
+      },
+    });
+
+    await logSessionEvent(this.sessionId, "HUMAN_WAIT_CREATED", {
+      humanTaskId: humanTask.id,
+      lineId: next.lineId,
+      targetAgentId: next.targetAgentId,
+      assigneeHumanAgentId: next.humanAssigneeId ?? null,
+    });
+  }
+
+  public static buildHumanResumePayload(task: any, action: string, prompt?: string) {
+    const inputPayload = task.inputPayload || {};
+    const previousPayload = inputPayload.payload ?? inputPayload;
+    return {
+      status: action === "APPROVE" ? "HUMAN_APPROVED" : "HUMAN_RESPONDED",
+      humanAction: action,
+      humanPrompt: humanPrompt(action, prompt),
+      humanTaskId: task.id,
+      previousPayload,
+    };
   }
 
   private async releaseMergeIfReady(next: NextTask, completedTask: any, workflowId?: string) {

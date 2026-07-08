@@ -1,0 +1,8 @@
+{
+  "appId": "co.purplelayers.command",
+  "appName": "Purple Layers",
+  "webDir": "src",
+  "server": {
+    "cleartext": true
+  }
+}

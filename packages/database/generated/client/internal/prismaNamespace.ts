@@ -398,6 +398,11 @@ export const ModelName = {
   WorkflowFileBinding: 'WorkflowFileBinding',
   ConnectorProfile: 'ConnectorProfile',
   ConnectorSyncJob: 'ConnectorSyncJob',
+  ConnectorPermissionScope: 'ConnectorPermissionScope',
+  ExternalPrincipalMap: 'ExternalPrincipalMap',
+  ExternalResourceMap: 'ExternalResourceMap',
+  ExternalActionCatalog: 'ExternalActionCatalog',
+  ExternalActionExecution: 'ExternalActionExecution',
   ExtractionJob: 'ExtractionJob',
   CleanRecord: 'CleanRecord',
   MappingRule: 'MappingRule',
@@ -434,7 +439,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentConfig" | "workflow" | "workflowStage" | "workflowStagePolicy" | "workflowStagePermissionRule" | "organizationUnit" | "humanAgent" | "humanDevice" | "humanActivityEvent" | "fileSource" | "fileInventoryItem" | "workflowFileBinding" | "connectorProfile" | "connectorSyncJob" | "extractionJob" | "cleanRecord" | "mappingRule" | "humanTask" | "accessRule" | "auditTrailEntry" | "businessArtifact" | "workflowPermissionAction" | "fileVersionSnapshot" | "conflictEvent" | "syncSchedule" | "providerAccount" | "appSetting" | "workflowTrigger" | "orchestrationLine" | "centralDataLedger" | "workflowTask" | "agentRuntimeLease" | "llmCallQueue" | "providerLimitEvent" | "workflowMergeGate"
+    modelProps: "agentConfig" | "workflow" | "workflowStage" | "workflowStagePolicy" | "workflowStagePermissionRule" | "organizationUnit" | "humanAgent" | "humanDevice" | "humanActivityEvent" | "fileSource" | "fileInventoryItem" | "workflowFileBinding" | "connectorProfile" | "connectorSyncJob" | "connectorPermissionScope" | "externalPrincipalMap" | "externalResourceMap" | "externalActionCatalog" | "externalActionExecution" | "extractionJob" | "cleanRecord" | "mappingRule" | "humanTask" | "accessRule" | "auditTrailEntry" | "businessArtifact" | "workflowPermissionAction" | "fileVersionSnapshot" | "conflictEvent" | "syncSchedule" | "providerAccount" | "appSetting" | "workflowTrigger" | "orchestrationLine" | "centralDataLedger" | "workflowTask" | "agentRuntimeLease" | "llmCallQueue" | "providerLimitEvent" | "workflowMergeGate"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1471,6 +1476,376 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ConnectorSyncJobCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ConnectorSyncJobCountAggregateOutputType> | number
+        }
+      }
+    }
+    ConnectorPermissionScope: {
+      payload: Prisma.$ConnectorPermissionScopePayload<ExtArgs>
+      fields: Prisma.ConnectorPermissionScopeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ConnectorPermissionScopeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConnectorPermissionScopePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ConnectorPermissionScopeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConnectorPermissionScopePayload>
+        }
+        findFirst: {
+          args: Prisma.ConnectorPermissionScopeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConnectorPermissionScopePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ConnectorPermissionScopeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConnectorPermissionScopePayload>
+        }
+        findMany: {
+          args: Prisma.ConnectorPermissionScopeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConnectorPermissionScopePayload>[]
+        }
+        create: {
+          args: Prisma.ConnectorPermissionScopeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConnectorPermissionScopePayload>
+        }
+        createMany: {
+          args: Prisma.ConnectorPermissionScopeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ConnectorPermissionScopeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConnectorPermissionScopePayload>[]
+        }
+        delete: {
+          args: Prisma.ConnectorPermissionScopeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConnectorPermissionScopePayload>
+        }
+        update: {
+          args: Prisma.ConnectorPermissionScopeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConnectorPermissionScopePayload>
+        }
+        deleteMany: {
+          args: Prisma.ConnectorPermissionScopeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ConnectorPermissionScopeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ConnectorPermissionScopeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConnectorPermissionScopePayload>[]
+        }
+        upsert: {
+          args: Prisma.ConnectorPermissionScopeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConnectorPermissionScopePayload>
+        }
+        aggregate: {
+          args: Prisma.ConnectorPermissionScopeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateConnectorPermissionScope>
+        }
+        groupBy: {
+          args: Prisma.ConnectorPermissionScopeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConnectorPermissionScopeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ConnectorPermissionScopeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConnectorPermissionScopeCountAggregateOutputType> | number
+        }
+      }
+    }
+    ExternalPrincipalMap: {
+      payload: Prisma.$ExternalPrincipalMapPayload<ExtArgs>
+      fields: Prisma.ExternalPrincipalMapFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ExternalPrincipalMapFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalPrincipalMapPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ExternalPrincipalMapFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalPrincipalMapPayload>
+        }
+        findFirst: {
+          args: Prisma.ExternalPrincipalMapFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalPrincipalMapPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ExternalPrincipalMapFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalPrincipalMapPayload>
+        }
+        findMany: {
+          args: Prisma.ExternalPrincipalMapFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalPrincipalMapPayload>[]
+        }
+        create: {
+          args: Prisma.ExternalPrincipalMapCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalPrincipalMapPayload>
+        }
+        createMany: {
+          args: Prisma.ExternalPrincipalMapCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ExternalPrincipalMapCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalPrincipalMapPayload>[]
+        }
+        delete: {
+          args: Prisma.ExternalPrincipalMapDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalPrincipalMapPayload>
+        }
+        update: {
+          args: Prisma.ExternalPrincipalMapUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalPrincipalMapPayload>
+        }
+        deleteMany: {
+          args: Prisma.ExternalPrincipalMapDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ExternalPrincipalMapUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ExternalPrincipalMapUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalPrincipalMapPayload>[]
+        }
+        upsert: {
+          args: Prisma.ExternalPrincipalMapUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalPrincipalMapPayload>
+        }
+        aggregate: {
+          args: Prisma.ExternalPrincipalMapAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateExternalPrincipalMap>
+        }
+        groupBy: {
+          args: Prisma.ExternalPrincipalMapGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExternalPrincipalMapGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ExternalPrincipalMapCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExternalPrincipalMapCountAggregateOutputType> | number
+        }
+      }
+    }
+    ExternalResourceMap: {
+      payload: Prisma.$ExternalResourceMapPayload<ExtArgs>
+      fields: Prisma.ExternalResourceMapFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ExternalResourceMapFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalResourceMapPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ExternalResourceMapFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalResourceMapPayload>
+        }
+        findFirst: {
+          args: Prisma.ExternalResourceMapFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalResourceMapPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ExternalResourceMapFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalResourceMapPayload>
+        }
+        findMany: {
+          args: Prisma.ExternalResourceMapFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalResourceMapPayload>[]
+        }
+        create: {
+          args: Prisma.ExternalResourceMapCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalResourceMapPayload>
+        }
+        createMany: {
+          args: Prisma.ExternalResourceMapCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ExternalResourceMapCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalResourceMapPayload>[]
+        }
+        delete: {
+          args: Prisma.ExternalResourceMapDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalResourceMapPayload>
+        }
+        update: {
+          args: Prisma.ExternalResourceMapUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalResourceMapPayload>
+        }
+        deleteMany: {
+          args: Prisma.ExternalResourceMapDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ExternalResourceMapUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ExternalResourceMapUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalResourceMapPayload>[]
+        }
+        upsert: {
+          args: Prisma.ExternalResourceMapUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalResourceMapPayload>
+        }
+        aggregate: {
+          args: Prisma.ExternalResourceMapAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateExternalResourceMap>
+        }
+        groupBy: {
+          args: Prisma.ExternalResourceMapGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExternalResourceMapGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ExternalResourceMapCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExternalResourceMapCountAggregateOutputType> | number
+        }
+      }
+    }
+    ExternalActionCatalog: {
+      payload: Prisma.$ExternalActionCatalogPayload<ExtArgs>
+      fields: Prisma.ExternalActionCatalogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ExternalActionCatalogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionCatalogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ExternalActionCatalogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionCatalogPayload>
+        }
+        findFirst: {
+          args: Prisma.ExternalActionCatalogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionCatalogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ExternalActionCatalogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionCatalogPayload>
+        }
+        findMany: {
+          args: Prisma.ExternalActionCatalogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionCatalogPayload>[]
+        }
+        create: {
+          args: Prisma.ExternalActionCatalogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionCatalogPayload>
+        }
+        createMany: {
+          args: Prisma.ExternalActionCatalogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ExternalActionCatalogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionCatalogPayload>[]
+        }
+        delete: {
+          args: Prisma.ExternalActionCatalogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionCatalogPayload>
+        }
+        update: {
+          args: Prisma.ExternalActionCatalogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionCatalogPayload>
+        }
+        deleteMany: {
+          args: Prisma.ExternalActionCatalogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ExternalActionCatalogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ExternalActionCatalogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionCatalogPayload>[]
+        }
+        upsert: {
+          args: Prisma.ExternalActionCatalogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionCatalogPayload>
+        }
+        aggregate: {
+          args: Prisma.ExternalActionCatalogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateExternalActionCatalog>
+        }
+        groupBy: {
+          args: Prisma.ExternalActionCatalogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExternalActionCatalogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ExternalActionCatalogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExternalActionCatalogCountAggregateOutputType> | number
+        }
+      }
+    }
+    ExternalActionExecution: {
+      payload: Prisma.$ExternalActionExecutionPayload<ExtArgs>
+      fields: Prisma.ExternalActionExecutionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ExternalActionExecutionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionExecutionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ExternalActionExecutionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionExecutionPayload>
+        }
+        findFirst: {
+          args: Prisma.ExternalActionExecutionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionExecutionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ExternalActionExecutionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionExecutionPayload>
+        }
+        findMany: {
+          args: Prisma.ExternalActionExecutionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionExecutionPayload>[]
+        }
+        create: {
+          args: Prisma.ExternalActionExecutionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionExecutionPayload>
+        }
+        createMany: {
+          args: Prisma.ExternalActionExecutionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ExternalActionExecutionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionExecutionPayload>[]
+        }
+        delete: {
+          args: Prisma.ExternalActionExecutionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionExecutionPayload>
+        }
+        update: {
+          args: Prisma.ExternalActionExecutionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionExecutionPayload>
+        }
+        deleteMany: {
+          args: Prisma.ExternalActionExecutionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ExternalActionExecutionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ExternalActionExecutionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionExecutionPayload>[]
+        }
+        upsert: {
+          args: Prisma.ExternalActionExecutionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExternalActionExecutionPayload>
+        }
+        aggregate: {
+          args: Prisma.ExternalActionExecutionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateExternalActionExecution>
+        }
+        groupBy: {
+          args: Prisma.ExternalActionExecutionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExternalActionExecutionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ExternalActionExecutionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExternalActionExecutionCountAggregateOutputType> | number
         }
       }
     }
@@ -3322,6 +3697,118 @@ export const ConnectorSyncJobScalarFieldEnum = {
 export type ConnectorSyncJobScalarFieldEnum = (typeof ConnectorSyncJobScalarFieldEnum)[keyof typeof ConnectorSyncJobScalarFieldEnum]
 
 
+export const ConnectorPermissionScopeScalarFieldEnum = {
+  id: 'id',
+  connectorProfileId: 'connectorProfileId',
+  scopeKey: 'scopeKey',
+  label: 'label',
+  category: 'category',
+  description: 'description',
+  nativeScope: 'nativeScope',
+  isGranted: 'isGranted',
+  grantedAt: 'grantedAt',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConnectorPermissionScopeScalarFieldEnum = (typeof ConnectorPermissionScopeScalarFieldEnum)[keyof typeof ConnectorPermissionScopeScalarFieldEnum]
+
+
+export const ExternalPrincipalMapScalarFieldEnum = {
+  id: 'id',
+  connectorProfileId: 'connectorProfileId',
+  principalType: 'principalType',
+  humanAgentId: 'humanAgentId',
+  agentId: 'agentId',
+  organizationUnitId: 'organizationUnitId',
+  externalId: 'externalId',
+  externalUsername: 'externalUsername',
+  externalEmail: 'externalEmail',
+  displayName: 'displayName',
+  status: 'status',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExternalPrincipalMapScalarFieldEnum = (typeof ExternalPrincipalMapScalarFieldEnum)[keyof typeof ExternalPrincipalMapScalarFieldEnum]
+
+
+export const ExternalResourceMapScalarFieldEnum = {
+  id: 'id',
+  connectorProfileId: 'connectorProfileId',
+  resourceType: 'resourceType',
+  resourceId: 'resourceId',
+  externalId: 'externalId',
+  externalPath: 'externalPath',
+  externalUrl: 'externalUrl',
+  displayName: 'displayName',
+  projectKey: 'projectKey',
+  organizationUnitId: 'organizationUnitId',
+  fileSourceId: 'fileSourceId',
+  fileInventoryItemId: 'fileInventoryItemId',
+  businessArtifactId: 'businessArtifactId',
+  status: 'status',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExternalResourceMapScalarFieldEnum = (typeof ExternalResourceMapScalarFieldEnum)[keyof typeof ExternalResourceMapScalarFieldEnum]
+
+
+export const ExternalActionCatalogScalarFieldEnum = {
+  id: 'id',
+  connectorProfileId: 'connectorProfileId',
+  actionKey: 'actionKey',
+  label: 'label',
+  systemKey: 'systemKey',
+  actionKind: 'actionKind',
+  category: 'category',
+  description: 'description',
+  requiredScopes: 'requiredScopes',
+  inputSchema: 'inputSchema',
+  outputSchema: 'outputSchema',
+  isEnabled: 'isEnabled',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExternalActionCatalogScalarFieldEnum = (typeof ExternalActionCatalogScalarFieldEnum)[keyof typeof ExternalActionCatalogScalarFieldEnum]
+
+
+export const ExternalActionExecutionScalarFieldEnum = {
+  id: 'id',
+  actionCatalogId: 'actionCatalogId',
+  connectorProfileId: 'connectorProfileId',
+  requestedByAgentId: 'requestedByAgentId',
+  requestedByHumanAgentId: 'requestedByHumanAgentId',
+  workflowId: 'workflowId',
+  workflowStageId: 'workflowStageId',
+  sessionId: 'sessionId',
+  source: 'source',
+  actionKey: 'actionKey',
+  actionKind: 'actionKind',
+  targetResourceMapId: 'targetResourceMapId',
+  targetResourceType: 'targetResourceType',
+  targetResourceId: 'targetResourceId',
+  targetExternalId: 'targetExternalId',
+  status: 'status',
+  input: 'input',
+  output: 'output',
+  errorMessage: 'errorMessage',
+  requestedAt: 'requestedAt',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExternalActionExecutionScalarFieldEnum = (typeof ExternalActionExecutionScalarFieldEnum)[keyof typeof ExternalActionExecutionScalarFieldEnum]
+
+
 export const ExtractionJobScalarFieldEnum = {
   id: 'id',
   sourceType: 'sourceType',
@@ -3390,6 +3877,12 @@ export const HumanTaskScalarFieldEnum = {
   assigneeHumanAgentId: 'assigneeHumanAgentId',
   workflowId: 'workflowId',
   sessionId: 'sessionId',
+  workflowLineId: 'workflowLineId',
+  parentWorkflowTaskId: 'parentWorkflowTaskId',
+  targetAgentId: 'targetAgentId',
+  actionType: 'actionType',
+  inputPayload: 'inputPayload',
+  responsePayload: 'responsePayload',
   sourceRecordId: 'sourceRecordId',
   dueAt: 'dueAt',
   completedAt: 'completedAt',
@@ -3605,6 +4098,8 @@ export const OrchestrationLineScalarFieldEnum = {
   retryLimit: 'retryLimit',
   retryPrompt: 'retryPrompt',
   fallbackOrder: 'fallbackOrder',
+  humanAssigneeId: 'humanAssigneeId',
+  humanInstructions: 'humanInstructions',
   artifactOperation: 'artifactOperation',
   artifactInputType: 'artifactInputType',
   artifactSchema: 'artifactSchema',
@@ -4178,6 +4673,11 @@ export type GlobalOmitConfig = {
   workflowFileBinding?: Prisma.WorkflowFileBindingOmit
   connectorProfile?: Prisma.ConnectorProfileOmit
   connectorSyncJob?: Prisma.ConnectorSyncJobOmit
+  connectorPermissionScope?: Prisma.ConnectorPermissionScopeOmit
+  externalPrincipalMap?: Prisma.ExternalPrincipalMapOmit
+  externalResourceMap?: Prisma.ExternalResourceMapOmit
+  externalActionCatalog?: Prisma.ExternalActionCatalogOmit
+  externalActionExecution?: Prisma.ExternalActionExecutionOmit
   extractionJob?: Prisma.ExtractionJobOmit
   cleanRecord?: Prisma.CleanRecordOmit
   mappingRule?: Prisma.MappingRuleOmit

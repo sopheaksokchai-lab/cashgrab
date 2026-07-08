@@ -1,0 +1,32 @@
+{
+  "name": "@boardroom/main-shell",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "desktop": "electron ./electron/main.cjs",
+    "dist:win": "electron-builder --win portable --x64"
+  },
+  "build": {
+    "appId": "co.purplelayers.boardroom3",
+    "productName": "boardroom3",
+    "artifactName": "boardroom3.exe",
+    "electronVersion": "39.8.10",
+    "npmRebuild": false,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable"
+    }
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.12"
+  }
+}

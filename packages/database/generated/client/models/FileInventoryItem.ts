@@ -281,6 +281,7 @@ export type FileInventoryItemWhereInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingListRelationFilter
   versionSnapshots?: Prisma.FileVersionSnapshotListRelationFilter
   conflictEvents?: Prisma.ConflictEventListRelationFilter
+  externalResourceMaps?: Prisma.ExternalResourceMapListRelationFilter
 }
 
 export type FileInventoryItemOrderByWithRelationInput = {
@@ -302,6 +303,7 @@ export type FileInventoryItemOrderByWithRelationInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingOrderByRelationAggregateInput
   versionSnapshots?: Prisma.FileVersionSnapshotOrderByRelationAggregateInput
   conflictEvents?: Prisma.ConflictEventOrderByRelationAggregateInput
+  externalResourceMaps?: Prisma.ExternalResourceMapOrderByRelationAggregateInput
 }
 
 export type FileInventoryItemWhereUniqueInput = Prisma.AtLeast<{
@@ -327,6 +329,7 @@ export type FileInventoryItemWhereUniqueInput = Prisma.AtLeast<{
   workflowFileBindings?: Prisma.WorkflowFileBindingListRelationFilter
   versionSnapshots?: Prisma.FileVersionSnapshotListRelationFilter
   conflictEvents?: Prisma.ConflictEventListRelationFilter
+  externalResourceMaps?: Prisma.ExternalResourceMapListRelationFilter
 }, "id" | "fileSourceId_absolutePath">
 
 export type FileInventoryItemOrderByWithAggregationInput = {
@@ -387,6 +390,7 @@ export type FileInventoryItemCreateInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingCreateNestedManyWithoutFileInventoryItemInput
   versionSnapshots?: Prisma.FileVersionSnapshotCreateNestedManyWithoutFileInventoryItemInput
   conflictEvents?: Prisma.ConflictEventCreateNestedManyWithoutFileInventoryItemInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutFileInventoryItemInput
 }
 
 export type FileInventoryItemUncheckedCreateInput = {
@@ -407,6 +411,7 @@ export type FileInventoryItemUncheckedCreateInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedCreateNestedManyWithoutFileInventoryItemInput
   versionSnapshots?: Prisma.FileVersionSnapshotUncheckedCreateNestedManyWithoutFileInventoryItemInput
   conflictEvents?: Prisma.ConflictEventUncheckedCreateNestedManyWithoutFileInventoryItemInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutFileInventoryItemInput
 }
 
 export type FileInventoryItemUpdateInput = {
@@ -427,6 +432,7 @@ export type FileInventoryItemUpdateInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingUpdateManyWithoutFileInventoryItemNestedInput
   versionSnapshots?: Prisma.FileVersionSnapshotUpdateManyWithoutFileInventoryItemNestedInput
   conflictEvents?: Prisma.ConflictEventUpdateManyWithoutFileInventoryItemNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutFileInventoryItemNestedInput
 }
 
 export type FileInventoryItemUncheckedUpdateInput = {
@@ -447,6 +453,7 @@ export type FileInventoryItemUncheckedUpdateInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedUpdateManyWithoutFileInventoryItemNestedInput
   versionSnapshots?: Prisma.FileVersionSnapshotUncheckedUpdateManyWithoutFileInventoryItemNestedInput
   conflictEvents?: Prisma.ConflictEventUncheckedUpdateManyWithoutFileInventoryItemNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutFileInventoryItemNestedInput
 }
 
 export type FileInventoryItemCreateManyInput = {
@@ -636,6 +643,22 @@ export type FileInventoryItemUpdateOneWithoutWorkflowFileBindingsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.FileInventoryItemUpdateToOneWithWhereWithoutWorkflowFileBindingsInput, Prisma.FileInventoryItemUpdateWithoutWorkflowFileBindingsInput>, Prisma.FileInventoryItemUncheckedUpdateWithoutWorkflowFileBindingsInput>
 }
 
+export type FileInventoryItemCreateNestedOneWithoutExternalResourceMapsInput = {
+  create?: Prisma.XOR<Prisma.FileInventoryItemCreateWithoutExternalResourceMapsInput, Prisma.FileInventoryItemUncheckedCreateWithoutExternalResourceMapsInput>
+  connectOrCreate?: Prisma.FileInventoryItemCreateOrConnectWithoutExternalResourceMapsInput
+  connect?: Prisma.FileInventoryItemWhereUniqueInput
+}
+
+export type FileInventoryItemUpdateOneWithoutExternalResourceMapsNestedInput = {
+  create?: Prisma.XOR<Prisma.FileInventoryItemCreateWithoutExternalResourceMapsInput, Prisma.FileInventoryItemUncheckedCreateWithoutExternalResourceMapsInput>
+  connectOrCreate?: Prisma.FileInventoryItemCreateOrConnectWithoutExternalResourceMapsInput
+  upsert?: Prisma.FileInventoryItemUpsertWithoutExternalResourceMapsInput
+  disconnect?: Prisma.FileInventoryItemWhereInput | boolean
+  delete?: Prisma.FileInventoryItemWhereInput | boolean
+  connect?: Prisma.FileInventoryItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FileInventoryItemUpdateToOneWithWhereWithoutExternalResourceMapsInput, Prisma.FileInventoryItemUpdateWithoutExternalResourceMapsInput>, Prisma.FileInventoryItemUncheckedUpdateWithoutExternalResourceMapsInput>
+}
+
 export type FileInventoryItemCreateNestedOneWithoutCleanRecordsInput = {
   create?: Prisma.XOR<Prisma.FileInventoryItemCreateWithoutCleanRecordsInput, Prisma.FileInventoryItemUncheckedCreateWithoutCleanRecordsInput>
   connectOrCreate?: Prisma.FileInventoryItemCreateOrConnectWithoutCleanRecordsInput
@@ -701,6 +724,7 @@ export type FileInventoryItemCreateWithoutFileSourceInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingCreateNestedManyWithoutFileInventoryItemInput
   versionSnapshots?: Prisma.FileVersionSnapshotCreateNestedManyWithoutFileInventoryItemInput
   conflictEvents?: Prisma.ConflictEventCreateNestedManyWithoutFileInventoryItemInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutFileInventoryItemInput
 }
 
 export type FileInventoryItemUncheckedCreateWithoutFileSourceInput = {
@@ -720,6 +744,7 @@ export type FileInventoryItemUncheckedCreateWithoutFileSourceInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedCreateNestedManyWithoutFileInventoryItemInput
   versionSnapshots?: Prisma.FileVersionSnapshotUncheckedCreateNestedManyWithoutFileInventoryItemInput
   conflictEvents?: Prisma.ConflictEventUncheckedCreateNestedManyWithoutFileInventoryItemInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutFileInventoryItemInput
 }
 
 export type FileInventoryItemCreateOrConnectWithoutFileSourceInput = {
@@ -784,6 +809,7 @@ export type FileInventoryItemCreateWithoutWorkflowFileBindingsInput = {
   cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutFileInventoryItemInput
   versionSnapshots?: Prisma.FileVersionSnapshotCreateNestedManyWithoutFileInventoryItemInput
   conflictEvents?: Prisma.ConflictEventCreateNestedManyWithoutFileInventoryItemInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutFileInventoryItemInput
 }
 
 export type FileInventoryItemUncheckedCreateWithoutWorkflowFileBindingsInput = {
@@ -803,6 +829,7 @@ export type FileInventoryItemUncheckedCreateWithoutWorkflowFileBindingsInput = {
   cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutFileInventoryItemInput
   versionSnapshots?: Prisma.FileVersionSnapshotUncheckedCreateNestedManyWithoutFileInventoryItemInput
   conflictEvents?: Prisma.ConflictEventUncheckedCreateNestedManyWithoutFileInventoryItemInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutFileInventoryItemInput
 }
 
 export type FileInventoryItemCreateOrConnectWithoutWorkflowFileBindingsInput = {
@@ -838,6 +865,7 @@ export type FileInventoryItemUpdateWithoutWorkflowFileBindingsInput = {
   cleanRecords?: Prisma.CleanRecordUpdateManyWithoutFileInventoryItemNestedInput
   versionSnapshots?: Prisma.FileVersionSnapshotUpdateManyWithoutFileInventoryItemNestedInput
   conflictEvents?: Prisma.ConflictEventUpdateManyWithoutFileInventoryItemNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutFileInventoryItemNestedInput
 }
 
 export type FileInventoryItemUncheckedUpdateWithoutWorkflowFileBindingsInput = {
@@ -855,6 +883,103 @@ export type FileInventoryItemUncheckedUpdateWithoutWorkflowFileBindingsInput = {
   firstSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutFileInventoryItemNestedInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedUpdateManyWithoutFileInventoryItemNestedInput
+  conflictEvents?: Prisma.ConflictEventUncheckedUpdateManyWithoutFileInventoryItemNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutFileInventoryItemNestedInput
+}
+
+export type FileInventoryItemCreateWithoutExternalResourceMapsInput = {
+  id?: string
+  absolutePath: string
+  relativePath: string
+  name: string
+  extension: string
+  itemType: string
+  sizeBytes?: bigint | number | null
+  modifiedAt?: Date | string | null
+  createdAtFs?: Date | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  firstSeenAt?: Date | string
+  lastSeenAt?: Date | string
+  fileSource: Prisma.FileSourceCreateNestedOneWithoutInventoryItemsInput
+  cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutFileInventoryItemInput
+  workflowFileBindings?: Prisma.WorkflowFileBindingCreateNestedManyWithoutFileInventoryItemInput
+  versionSnapshots?: Prisma.FileVersionSnapshotCreateNestedManyWithoutFileInventoryItemInput
+  conflictEvents?: Prisma.ConflictEventCreateNestedManyWithoutFileInventoryItemInput
+}
+
+export type FileInventoryItemUncheckedCreateWithoutExternalResourceMapsInput = {
+  id?: string
+  fileSourceId: string
+  absolutePath: string
+  relativePath: string
+  name: string
+  extension: string
+  itemType: string
+  sizeBytes?: bigint | number | null
+  modifiedAt?: Date | string | null
+  createdAtFs?: Date | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  firstSeenAt?: Date | string
+  lastSeenAt?: Date | string
+  cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutFileInventoryItemInput
+  workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedCreateNestedManyWithoutFileInventoryItemInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedCreateNestedManyWithoutFileInventoryItemInput
+  conflictEvents?: Prisma.ConflictEventUncheckedCreateNestedManyWithoutFileInventoryItemInput
+}
+
+export type FileInventoryItemCreateOrConnectWithoutExternalResourceMapsInput = {
+  where: Prisma.FileInventoryItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.FileInventoryItemCreateWithoutExternalResourceMapsInput, Prisma.FileInventoryItemUncheckedCreateWithoutExternalResourceMapsInput>
+}
+
+export type FileInventoryItemUpsertWithoutExternalResourceMapsInput = {
+  update: Prisma.XOR<Prisma.FileInventoryItemUpdateWithoutExternalResourceMapsInput, Prisma.FileInventoryItemUncheckedUpdateWithoutExternalResourceMapsInput>
+  create: Prisma.XOR<Prisma.FileInventoryItemCreateWithoutExternalResourceMapsInput, Prisma.FileInventoryItemUncheckedCreateWithoutExternalResourceMapsInput>
+  where?: Prisma.FileInventoryItemWhereInput
+}
+
+export type FileInventoryItemUpdateToOneWithWhereWithoutExternalResourceMapsInput = {
+  where?: Prisma.FileInventoryItemWhereInput
+  data: Prisma.XOR<Prisma.FileInventoryItemUpdateWithoutExternalResourceMapsInput, Prisma.FileInventoryItemUncheckedUpdateWithoutExternalResourceMapsInput>
+}
+
+export type FileInventoryItemUpdateWithoutExternalResourceMapsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  absolutePath?: Prisma.StringFieldUpdateOperationsInput | string
+  relativePath?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  extension?: Prisma.StringFieldUpdateOperationsInput | string
+  itemType?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  modifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAtFs?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  firstSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fileSource?: Prisma.FileSourceUpdateOneRequiredWithoutInventoryItemsNestedInput
+  cleanRecords?: Prisma.CleanRecordUpdateManyWithoutFileInventoryItemNestedInput
+  workflowFileBindings?: Prisma.WorkflowFileBindingUpdateManyWithoutFileInventoryItemNestedInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUpdateManyWithoutFileInventoryItemNestedInput
+  conflictEvents?: Prisma.ConflictEventUpdateManyWithoutFileInventoryItemNestedInput
+}
+
+export type FileInventoryItemUncheckedUpdateWithoutExternalResourceMapsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fileSourceId?: Prisma.StringFieldUpdateOperationsInput | string
+  absolutePath?: Prisma.StringFieldUpdateOperationsInput | string
+  relativePath?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  extension?: Prisma.StringFieldUpdateOperationsInput | string
+  itemType?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  modifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAtFs?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  firstSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutFileInventoryItemNestedInput
+  workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedUpdateManyWithoutFileInventoryItemNestedInput
   versionSnapshots?: Prisma.FileVersionSnapshotUncheckedUpdateManyWithoutFileInventoryItemNestedInput
   conflictEvents?: Prisma.ConflictEventUncheckedUpdateManyWithoutFileInventoryItemNestedInput
 }
@@ -876,6 +1001,7 @@ export type FileInventoryItemCreateWithoutCleanRecordsInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingCreateNestedManyWithoutFileInventoryItemInput
   versionSnapshots?: Prisma.FileVersionSnapshotCreateNestedManyWithoutFileInventoryItemInput
   conflictEvents?: Prisma.ConflictEventCreateNestedManyWithoutFileInventoryItemInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutFileInventoryItemInput
 }
 
 export type FileInventoryItemUncheckedCreateWithoutCleanRecordsInput = {
@@ -895,6 +1021,7 @@ export type FileInventoryItemUncheckedCreateWithoutCleanRecordsInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedCreateNestedManyWithoutFileInventoryItemInput
   versionSnapshots?: Prisma.FileVersionSnapshotUncheckedCreateNestedManyWithoutFileInventoryItemInput
   conflictEvents?: Prisma.ConflictEventUncheckedCreateNestedManyWithoutFileInventoryItemInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutFileInventoryItemInput
 }
 
 export type FileInventoryItemCreateOrConnectWithoutCleanRecordsInput = {
@@ -930,6 +1057,7 @@ export type FileInventoryItemUpdateWithoutCleanRecordsInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingUpdateManyWithoutFileInventoryItemNestedInput
   versionSnapshots?: Prisma.FileVersionSnapshotUpdateManyWithoutFileInventoryItemNestedInput
   conflictEvents?: Prisma.ConflictEventUpdateManyWithoutFileInventoryItemNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutFileInventoryItemNestedInput
 }
 
 export type FileInventoryItemUncheckedUpdateWithoutCleanRecordsInput = {
@@ -949,6 +1077,7 @@ export type FileInventoryItemUncheckedUpdateWithoutCleanRecordsInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedUpdateManyWithoutFileInventoryItemNestedInput
   versionSnapshots?: Prisma.FileVersionSnapshotUncheckedUpdateManyWithoutFileInventoryItemNestedInput
   conflictEvents?: Prisma.ConflictEventUncheckedUpdateManyWithoutFileInventoryItemNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutFileInventoryItemNestedInput
 }
 
 export type FileInventoryItemCreateWithoutVersionSnapshotsInput = {
@@ -968,6 +1097,7 @@ export type FileInventoryItemCreateWithoutVersionSnapshotsInput = {
   cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutFileInventoryItemInput
   workflowFileBindings?: Prisma.WorkflowFileBindingCreateNestedManyWithoutFileInventoryItemInput
   conflictEvents?: Prisma.ConflictEventCreateNestedManyWithoutFileInventoryItemInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutFileInventoryItemInput
 }
 
 export type FileInventoryItemUncheckedCreateWithoutVersionSnapshotsInput = {
@@ -987,6 +1117,7 @@ export type FileInventoryItemUncheckedCreateWithoutVersionSnapshotsInput = {
   cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutFileInventoryItemInput
   workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedCreateNestedManyWithoutFileInventoryItemInput
   conflictEvents?: Prisma.ConflictEventUncheckedCreateNestedManyWithoutFileInventoryItemInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutFileInventoryItemInput
 }
 
 export type FileInventoryItemCreateOrConnectWithoutVersionSnapshotsInput = {
@@ -1022,6 +1153,7 @@ export type FileInventoryItemUpdateWithoutVersionSnapshotsInput = {
   cleanRecords?: Prisma.CleanRecordUpdateManyWithoutFileInventoryItemNestedInput
   workflowFileBindings?: Prisma.WorkflowFileBindingUpdateManyWithoutFileInventoryItemNestedInput
   conflictEvents?: Prisma.ConflictEventUpdateManyWithoutFileInventoryItemNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutFileInventoryItemNestedInput
 }
 
 export type FileInventoryItemUncheckedUpdateWithoutVersionSnapshotsInput = {
@@ -1041,6 +1173,7 @@ export type FileInventoryItemUncheckedUpdateWithoutVersionSnapshotsInput = {
   cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutFileInventoryItemNestedInput
   workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedUpdateManyWithoutFileInventoryItemNestedInput
   conflictEvents?: Prisma.ConflictEventUncheckedUpdateManyWithoutFileInventoryItemNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutFileInventoryItemNestedInput
 }
 
 export type FileInventoryItemCreateWithoutConflictEventsInput = {
@@ -1060,6 +1193,7 @@ export type FileInventoryItemCreateWithoutConflictEventsInput = {
   cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutFileInventoryItemInput
   workflowFileBindings?: Prisma.WorkflowFileBindingCreateNestedManyWithoutFileInventoryItemInput
   versionSnapshots?: Prisma.FileVersionSnapshotCreateNestedManyWithoutFileInventoryItemInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutFileInventoryItemInput
 }
 
 export type FileInventoryItemUncheckedCreateWithoutConflictEventsInput = {
@@ -1079,6 +1213,7 @@ export type FileInventoryItemUncheckedCreateWithoutConflictEventsInput = {
   cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutFileInventoryItemInput
   workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedCreateNestedManyWithoutFileInventoryItemInput
   versionSnapshots?: Prisma.FileVersionSnapshotUncheckedCreateNestedManyWithoutFileInventoryItemInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutFileInventoryItemInput
 }
 
 export type FileInventoryItemCreateOrConnectWithoutConflictEventsInput = {
@@ -1114,6 +1249,7 @@ export type FileInventoryItemUpdateWithoutConflictEventsInput = {
   cleanRecords?: Prisma.CleanRecordUpdateManyWithoutFileInventoryItemNestedInput
   workflowFileBindings?: Prisma.WorkflowFileBindingUpdateManyWithoutFileInventoryItemNestedInput
   versionSnapshots?: Prisma.FileVersionSnapshotUpdateManyWithoutFileInventoryItemNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutFileInventoryItemNestedInput
 }
 
 export type FileInventoryItemUncheckedUpdateWithoutConflictEventsInput = {
@@ -1133,6 +1269,7 @@ export type FileInventoryItemUncheckedUpdateWithoutConflictEventsInput = {
   cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutFileInventoryItemNestedInput
   workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedUpdateManyWithoutFileInventoryItemNestedInput
   versionSnapshots?: Prisma.FileVersionSnapshotUncheckedUpdateManyWithoutFileInventoryItemNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutFileInventoryItemNestedInput
 }
 
 export type FileInventoryItemCreateManyFileSourceInput = {
@@ -1167,6 +1304,7 @@ export type FileInventoryItemUpdateWithoutFileSourceInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingUpdateManyWithoutFileInventoryItemNestedInput
   versionSnapshots?: Prisma.FileVersionSnapshotUpdateManyWithoutFileInventoryItemNestedInput
   conflictEvents?: Prisma.ConflictEventUpdateManyWithoutFileInventoryItemNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutFileInventoryItemNestedInput
 }
 
 export type FileInventoryItemUncheckedUpdateWithoutFileSourceInput = {
@@ -1186,6 +1324,7 @@ export type FileInventoryItemUncheckedUpdateWithoutFileSourceInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedUpdateManyWithoutFileInventoryItemNestedInput
   versionSnapshots?: Prisma.FileVersionSnapshotUncheckedUpdateManyWithoutFileInventoryItemNestedInput
   conflictEvents?: Prisma.ConflictEventUncheckedUpdateManyWithoutFileInventoryItemNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutFileInventoryItemNestedInput
 }
 
 export type FileInventoryItemUncheckedUpdateManyWithoutFileSourceInput = {
@@ -1213,6 +1352,7 @@ export type FileInventoryItemCountOutputType = {
   workflowFileBindings: number
   versionSnapshots: number
   conflictEvents: number
+  externalResourceMaps: number
 }
 
 export type FileInventoryItemCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1220,6 +1360,7 @@ export type FileInventoryItemCountOutputTypeSelect<ExtArgs extends runtime.Types
   workflowFileBindings?: boolean | FileInventoryItemCountOutputTypeCountWorkflowFileBindingsArgs
   versionSnapshots?: boolean | FileInventoryItemCountOutputTypeCountVersionSnapshotsArgs
   conflictEvents?: boolean | FileInventoryItemCountOutputTypeCountConflictEventsArgs
+  externalResourceMaps?: boolean | FileInventoryItemCountOutputTypeCountExternalResourceMapsArgs
 }
 
 /**
@@ -1260,6 +1401,13 @@ export type FileInventoryItemCountOutputTypeCountConflictEventsArgs<ExtArgs exte
   where?: Prisma.ConflictEventWhereInput
 }
 
+/**
+ * FileInventoryItemCountOutputType without action
+ */
+export type FileInventoryItemCountOutputTypeCountExternalResourceMapsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExternalResourceMapWhereInput
+}
+
 
 export type FileInventoryItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1280,6 +1428,7 @@ export type FileInventoryItemSelect<ExtArgs extends runtime.Types.Extensions.Int
   workflowFileBindings?: boolean | Prisma.FileInventoryItem$workflowFileBindingsArgs<ExtArgs>
   versionSnapshots?: boolean | Prisma.FileInventoryItem$versionSnapshotsArgs<ExtArgs>
   conflictEvents?: boolean | Prisma.FileInventoryItem$conflictEventsArgs<ExtArgs>
+  externalResourceMaps?: boolean | Prisma.FileInventoryItem$externalResourceMapsArgs<ExtArgs>
   _count?: boolean | Prisma.FileInventoryItemCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["fileInventoryItem"]>
 
@@ -1340,6 +1489,7 @@ export type FileInventoryItemInclude<ExtArgs extends runtime.Types.Extensions.In
   workflowFileBindings?: boolean | Prisma.FileInventoryItem$workflowFileBindingsArgs<ExtArgs>
   versionSnapshots?: boolean | Prisma.FileInventoryItem$versionSnapshotsArgs<ExtArgs>
   conflictEvents?: boolean | Prisma.FileInventoryItem$conflictEventsArgs<ExtArgs>
+  externalResourceMaps?: boolean | Prisma.FileInventoryItem$externalResourceMapsArgs<ExtArgs>
   _count?: boolean | Prisma.FileInventoryItemCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type FileInventoryItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1357,6 +1507,7 @@ export type $FileInventoryItemPayload<ExtArgs extends runtime.Types.Extensions.I
     workflowFileBindings: Prisma.$WorkflowFileBindingPayload<ExtArgs>[]
     versionSnapshots: Prisma.$FileVersionSnapshotPayload<ExtArgs>[]
     conflictEvents: Prisma.$ConflictEventPayload<ExtArgs>[]
+    externalResourceMaps: Prisma.$ExternalResourceMapPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1771,6 +1922,7 @@ export interface Prisma__FileInventoryItemClient<T, Null = never, ExtArgs extend
   workflowFileBindings<T extends Prisma.FileInventoryItem$workflowFileBindingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FileInventoryItem$workflowFileBindingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowFileBindingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   versionSnapshots<T extends Prisma.FileInventoryItem$versionSnapshotsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FileInventoryItem$versionSnapshotsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FileVersionSnapshotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   conflictEvents<T extends Prisma.FileInventoryItem$conflictEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FileInventoryItem$conflictEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConflictEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  externalResourceMaps<T extends Prisma.FileInventoryItem$externalResourceMapsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FileInventoryItem$externalResourceMapsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExternalResourceMapPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2307,6 +2459,30 @@ export type FileInventoryItem$conflictEventsArgs<ExtArgs extends runtime.Types.E
   take?: number
   skip?: number
   distinct?: Prisma.ConflictEventScalarFieldEnum | Prisma.ConflictEventScalarFieldEnum[]
+}
+
+/**
+ * FileInventoryItem.externalResourceMaps
+ */
+export type FileInventoryItem$externalResourceMapsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExternalResourceMap
+   */
+  select?: Prisma.ExternalResourceMapSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExternalResourceMap
+   */
+  omit?: Prisma.ExternalResourceMapOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExternalResourceMapInclude<ExtArgs> | null
+  where?: Prisma.ExternalResourceMapWhereInput
+  orderBy?: Prisma.ExternalResourceMapOrderByWithRelationInput | Prisma.ExternalResourceMapOrderByWithRelationInput[]
+  cursor?: Prisma.ExternalResourceMapWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExternalResourceMapScalarFieldEnum | Prisma.ExternalResourceMapScalarFieldEnum[]
 }
 
 /**

@@ -29,7 +29,9 @@ app.use((req, res, next) => {
 });
 
 const publicDir = fileURLToPath(new URL("../public", import.meta.url));
+const productShellDir = fileURLToPath(new URL("../../product-shell/src", import.meta.url));
 app.use(express.static(publicDir));
+app.use("/product", express.static(productShellDir));
 
 
 app.use("/api/godmode", commandCentreRouter);

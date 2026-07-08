@@ -205,6 +205,8 @@ export type OrganizationUnitWhereInput = {
   fileSources?: Prisma.FileSourceListRelationFilter
   cleanRecords?: Prisma.CleanRecordListRelationFilter
   mappingRules?: Prisma.MappingRuleListRelationFilter
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapListRelationFilter
+  externalResourceMaps?: Prisma.ExternalResourceMapListRelationFilter
 }
 
 export type OrganizationUnitOrderByWithRelationInput = {
@@ -222,6 +224,8 @@ export type OrganizationUnitOrderByWithRelationInput = {
   fileSources?: Prisma.FileSourceOrderByRelationAggregateInput
   cleanRecords?: Prisma.CleanRecordOrderByRelationAggregateInput
   mappingRules?: Prisma.MappingRuleOrderByRelationAggregateInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapOrderByRelationAggregateInput
+  externalResourceMaps?: Prisma.ExternalResourceMapOrderByRelationAggregateInput
 }
 
 export type OrganizationUnitWhereUniqueInput = Prisma.AtLeast<{
@@ -242,6 +246,8 @@ export type OrganizationUnitWhereUniqueInput = Prisma.AtLeast<{
   fileSources?: Prisma.FileSourceListRelationFilter
   cleanRecords?: Prisma.CleanRecordListRelationFilter
   mappingRules?: Prisma.MappingRuleListRelationFilter
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapListRelationFilter
+  externalResourceMaps?: Prisma.ExternalResourceMapListRelationFilter
 }, "id" | "path">
 
 export type OrganizationUnitOrderByWithAggregationInput = {
@@ -284,6 +290,8 @@ export type OrganizationUnitCreateInput = {
   fileSources?: Prisma.FileSourceCreateNestedManyWithoutOrganizationUnitInput
   cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutOrganizationUnitInput
   mappingRules?: Prisma.MappingRuleCreateNestedManyWithoutOrganizationUnitInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutOrganizationUnitInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutOrganizationUnitInput
 }
 
 export type OrganizationUnitUncheckedCreateInput = {
@@ -300,6 +308,8 @@ export type OrganizationUnitUncheckedCreateInput = {
   fileSources?: Prisma.FileSourceUncheckedCreateNestedManyWithoutOrganizationUnitInput
   cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutOrganizationUnitInput
   mappingRules?: Prisma.MappingRuleUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutOrganizationUnitInput
 }
 
 export type OrganizationUnitUpdateInput = {
@@ -316,6 +326,8 @@ export type OrganizationUnitUpdateInput = {
   fileSources?: Prisma.FileSourceUpdateManyWithoutOrganizationUnitNestedInput
   cleanRecords?: Prisma.CleanRecordUpdateManyWithoutOrganizationUnitNestedInput
   mappingRules?: Prisma.MappingRuleUpdateManyWithoutOrganizationUnitNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutOrganizationUnitNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutOrganizationUnitNestedInput
 }
 
 export type OrganizationUnitUncheckedUpdateInput = {
@@ -332,6 +344,8 @@ export type OrganizationUnitUncheckedUpdateInput = {
   fileSources?: Prisma.FileSourceUncheckedUpdateManyWithoutOrganizationUnitNestedInput
   cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutOrganizationUnitNestedInput
   mappingRules?: Prisma.MappingRuleUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutOrganizationUnitNestedInput
 }
 
 export type OrganizationUnitCreateManyInput = {
@@ -514,6 +528,38 @@ export type OrganizationUnitUpdateOneWithoutFileSourcesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUnitUpdateToOneWithWhereWithoutFileSourcesInput, Prisma.OrganizationUnitUpdateWithoutFileSourcesInput>, Prisma.OrganizationUnitUncheckedUpdateWithoutFileSourcesInput>
 }
 
+export type OrganizationUnitCreateNestedOneWithoutExternalPrincipalMapsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationUnitCreateWithoutExternalPrincipalMapsInput, Prisma.OrganizationUnitUncheckedCreateWithoutExternalPrincipalMapsInput>
+  connectOrCreate?: Prisma.OrganizationUnitCreateOrConnectWithoutExternalPrincipalMapsInput
+  connect?: Prisma.OrganizationUnitWhereUniqueInput
+}
+
+export type OrganizationUnitUpdateOneWithoutExternalPrincipalMapsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationUnitCreateWithoutExternalPrincipalMapsInput, Prisma.OrganizationUnitUncheckedCreateWithoutExternalPrincipalMapsInput>
+  connectOrCreate?: Prisma.OrganizationUnitCreateOrConnectWithoutExternalPrincipalMapsInput
+  upsert?: Prisma.OrganizationUnitUpsertWithoutExternalPrincipalMapsInput
+  disconnect?: Prisma.OrganizationUnitWhereInput | boolean
+  delete?: Prisma.OrganizationUnitWhereInput | boolean
+  connect?: Prisma.OrganizationUnitWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUnitUpdateToOneWithWhereWithoutExternalPrincipalMapsInput, Prisma.OrganizationUnitUpdateWithoutExternalPrincipalMapsInput>, Prisma.OrganizationUnitUncheckedUpdateWithoutExternalPrincipalMapsInput>
+}
+
+export type OrganizationUnitCreateNestedOneWithoutExternalResourceMapsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationUnitCreateWithoutExternalResourceMapsInput, Prisma.OrganizationUnitUncheckedCreateWithoutExternalResourceMapsInput>
+  connectOrCreate?: Prisma.OrganizationUnitCreateOrConnectWithoutExternalResourceMapsInput
+  connect?: Prisma.OrganizationUnitWhereUniqueInput
+}
+
+export type OrganizationUnitUpdateOneWithoutExternalResourceMapsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationUnitCreateWithoutExternalResourceMapsInput, Prisma.OrganizationUnitUncheckedCreateWithoutExternalResourceMapsInput>
+  connectOrCreate?: Prisma.OrganizationUnitCreateOrConnectWithoutExternalResourceMapsInput
+  upsert?: Prisma.OrganizationUnitUpsertWithoutExternalResourceMapsInput
+  disconnect?: Prisma.OrganizationUnitWhereInput | boolean
+  delete?: Prisma.OrganizationUnitWhereInput | boolean
+  connect?: Prisma.OrganizationUnitWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUnitUpdateToOneWithWhereWithoutExternalResourceMapsInput, Prisma.OrganizationUnitUpdateWithoutExternalResourceMapsInput>, Prisma.OrganizationUnitUncheckedUpdateWithoutExternalResourceMapsInput>
+}
+
 export type OrganizationUnitCreateNestedOneWithoutCleanRecordsInput = {
   create?: Prisma.XOR<Prisma.OrganizationUnitCreateWithoutCleanRecordsInput, Prisma.OrganizationUnitUncheckedCreateWithoutCleanRecordsInput>
   connectOrCreate?: Prisma.OrganizationUnitCreateOrConnectWithoutCleanRecordsInput
@@ -559,6 +605,8 @@ export type OrganizationUnitCreateWithoutAgentsInput = {
   fileSources?: Prisma.FileSourceCreateNestedManyWithoutOrganizationUnitInput
   cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutOrganizationUnitInput
   mappingRules?: Prisma.MappingRuleCreateNestedManyWithoutOrganizationUnitInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutOrganizationUnitInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutOrganizationUnitInput
 }
 
 export type OrganizationUnitUncheckedCreateWithoutAgentsInput = {
@@ -574,6 +622,8 @@ export type OrganizationUnitUncheckedCreateWithoutAgentsInput = {
   fileSources?: Prisma.FileSourceUncheckedCreateNestedManyWithoutOrganizationUnitInput
   cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutOrganizationUnitInput
   mappingRules?: Prisma.MappingRuleUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutOrganizationUnitInput
 }
 
 export type OrganizationUnitCreateOrConnectWithoutAgentsInput = {
@@ -605,6 +655,8 @@ export type OrganizationUnitUpdateWithoutAgentsInput = {
   fileSources?: Prisma.FileSourceUpdateManyWithoutOrganizationUnitNestedInput
   cleanRecords?: Prisma.CleanRecordUpdateManyWithoutOrganizationUnitNestedInput
   mappingRules?: Prisma.MappingRuleUpdateManyWithoutOrganizationUnitNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutOrganizationUnitNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutOrganizationUnitNestedInput
 }
 
 export type OrganizationUnitUncheckedUpdateWithoutAgentsInput = {
@@ -620,6 +672,8 @@ export type OrganizationUnitUncheckedUpdateWithoutAgentsInput = {
   fileSources?: Prisma.FileSourceUncheckedUpdateManyWithoutOrganizationUnitNestedInput
   cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutOrganizationUnitNestedInput
   mappingRules?: Prisma.MappingRuleUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutOrganizationUnitNestedInput
 }
 
 export type OrganizationUnitCreateWithoutChildrenInput = {
@@ -635,6 +689,8 @@ export type OrganizationUnitCreateWithoutChildrenInput = {
   fileSources?: Prisma.FileSourceCreateNestedManyWithoutOrganizationUnitInput
   cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutOrganizationUnitInput
   mappingRules?: Prisma.MappingRuleCreateNestedManyWithoutOrganizationUnitInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutOrganizationUnitInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutOrganizationUnitInput
 }
 
 export type OrganizationUnitUncheckedCreateWithoutChildrenInput = {
@@ -650,6 +706,8 @@ export type OrganizationUnitUncheckedCreateWithoutChildrenInput = {
   fileSources?: Prisma.FileSourceUncheckedCreateNestedManyWithoutOrganizationUnitInput
   cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutOrganizationUnitInput
   mappingRules?: Prisma.MappingRuleUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutOrganizationUnitInput
 }
 
 export type OrganizationUnitCreateOrConnectWithoutChildrenInput = {
@@ -670,6 +728,8 @@ export type OrganizationUnitCreateWithoutParentInput = {
   fileSources?: Prisma.FileSourceCreateNestedManyWithoutOrganizationUnitInput
   cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutOrganizationUnitInput
   mappingRules?: Prisma.MappingRuleCreateNestedManyWithoutOrganizationUnitInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutOrganizationUnitInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutOrganizationUnitInput
 }
 
 export type OrganizationUnitUncheckedCreateWithoutParentInput = {
@@ -685,6 +745,8 @@ export type OrganizationUnitUncheckedCreateWithoutParentInput = {
   fileSources?: Prisma.FileSourceUncheckedCreateNestedManyWithoutOrganizationUnitInput
   cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutOrganizationUnitInput
   mappingRules?: Prisma.MappingRuleUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutOrganizationUnitInput
 }
 
 export type OrganizationUnitCreateOrConnectWithoutParentInput = {
@@ -721,6 +783,8 @@ export type OrganizationUnitUpdateWithoutChildrenInput = {
   fileSources?: Prisma.FileSourceUpdateManyWithoutOrganizationUnitNestedInput
   cleanRecords?: Prisma.CleanRecordUpdateManyWithoutOrganizationUnitNestedInput
   mappingRules?: Prisma.MappingRuleUpdateManyWithoutOrganizationUnitNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutOrganizationUnitNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutOrganizationUnitNestedInput
 }
 
 export type OrganizationUnitUncheckedUpdateWithoutChildrenInput = {
@@ -736,6 +800,8 @@ export type OrganizationUnitUncheckedUpdateWithoutChildrenInput = {
   fileSources?: Prisma.FileSourceUncheckedUpdateManyWithoutOrganizationUnitNestedInput
   cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutOrganizationUnitNestedInput
   mappingRules?: Prisma.MappingRuleUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutOrganizationUnitNestedInput
 }
 
 export type OrganizationUnitUpsertWithWhereUniqueWithoutParentInput = {
@@ -780,6 +846,8 @@ export type OrganizationUnitCreateWithoutHumanAgentsInput = {
   fileSources?: Prisma.FileSourceCreateNestedManyWithoutOrganizationUnitInput
   cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutOrganizationUnitInput
   mappingRules?: Prisma.MappingRuleCreateNestedManyWithoutOrganizationUnitInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutOrganizationUnitInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutOrganizationUnitInput
 }
 
 export type OrganizationUnitUncheckedCreateWithoutHumanAgentsInput = {
@@ -795,6 +863,8 @@ export type OrganizationUnitUncheckedCreateWithoutHumanAgentsInput = {
   fileSources?: Prisma.FileSourceUncheckedCreateNestedManyWithoutOrganizationUnitInput
   cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutOrganizationUnitInput
   mappingRules?: Prisma.MappingRuleUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutOrganizationUnitInput
 }
 
 export type OrganizationUnitCreateOrConnectWithoutHumanAgentsInput = {
@@ -826,6 +896,8 @@ export type OrganizationUnitUpdateWithoutHumanAgentsInput = {
   fileSources?: Prisma.FileSourceUpdateManyWithoutOrganizationUnitNestedInput
   cleanRecords?: Prisma.CleanRecordUpdateManyWithoutOrganizationUnitNestedInput
   mappingRules?: Prisma.MappingRuleUpdateManyWithoutOrganizationUnitNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutOrganizationUnitNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutOrganizationUnitNestedInput
 }
 
 export type OrganizationUnitUncheckedUpdateWithoutHumanAgentsInput = {
@@ -841,6 +913,8 @@ export type OrganizationUnitUncheckedUpdateWithoutHumanAgentsInput = {
   fileSources?: Prisma.FileSourceUncheckedUpdateManyWithoutOrganizationUnitNestedInput
   cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutOrganizationUnitNestedInput
   mappingRules?: Prisma.MappingRuleUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutOrganizationUnitNestedInput
 }
 
 export type OrganizationUnitCreateWithoutFileSourcesInput = {
@@ -856,6 +930,8 @@ export type OrganizationUnitCreateWithoutFileSourcesInput = {
   humanAgents?: Prisma.HumanAgentCreateNestedManyWithoutOrganizationUnitInput
   cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutOrganizationUnitInput
   mappingRules?: Prisma.MappingRuleCreateNestedManyWithoutOrganizationUnitInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutOrganizationUnitInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutOrganizationUnitInput
 }
 
 export type OrganizationUnitUncheckedCreateWithoutFileSourcesInput = {
@@ -871,6 +947,8 @@ export type OrganizationUnitUncheckedCreateWithoutFileSourcesInput = {
   humanAgents?: Prisma.HumanAgentUncheckedCreateNestedManyWithoutOrganizationUnitInput
   cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutOrganizationUnitInput
   mappingRules?: Prisma.MappingRuleUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutOrganizationUnitInput
 }
 
 export type OrganizationUnitCreateOrConnectWithoutFileSourcesInput = {
@@ -902,6 +980,8 @@ export type OrganizationUnitUpdateWithoutFileSourcesInput = {
   humanAgents?: Prisma.HumanAgentUpdateManyWithoutOrganizationUnitNestedInput
   cleanRecords?: Prisma.CleanRecordUpdateManyWithoutOrganizationUnitNestedInput
   mappingRules?: Prisma.MappingRuleUpdateManyWithoutOrganizationUnitNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutOrganizationUnitNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutOrganizationUnitNestedInput
 }
 
 export type OrganizationUnitUncheckedUpdateWithoutFileSourcesInput = {
@@ -917,6 +997,176 @@ export type OrganizationUnitUncheckedUpdateWithoutFileSourcesInput = {
   humanAgents?: Prisma.HumanAgentUncheckedUpdateManyWithoutOrganizationUnitNestedInput
   cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutOrganizationUnitNestedInput
   mappingRules?: Prisma.MappingRuleUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+}
+
+export type OrganizationUnitCreateWithoutExternalPrincipalMapsInput = {
+  id?: string
+  name: string
+  type?: string
+  path: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  parent?: Prisma.OrganizationUnitCreateNestedOneWithoutChildrenInput
+  children?: Prisma.OrganizationUnitCreateNestedManyWithoutParentInput
+  agents?: Prisma.AgentConfigCreateNestedManyWithoutOrganizationUnitInput
+  humanAgents?: Prisma.HumanAgentCreateNestedManyWithoutOrganizationUnitInput
+  fileSources?: Prisma.FileSourceCreateNestedManyWithoutOrganizationUnitInput
+  cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutOrganizationUnitInput
+  mappingRules?: Prisma.MappingRuleCreateNestedManyWithoutOrganizationUnitInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutOrganizationUnitInput
+}
+
+export type OrganizationUnitUncheckedCreateWithoutExternalPrincipalMapsInput = {
+  id?: string
+  name: string
+  type?: string
+  path: string
+  parentId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.OrganizationUnitUncheckedCreateNestedManyWithoutParentInput
+  agents?: Prisma.AgentConfigUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  humanAgents?: Prisma.HumanAgentUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  fileSources?: Prisma.FileSourceUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  mappingRules?: Prisma.MappingRuleUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutOrganizationUnitInput
+}
+
+export type OrganizationUnitCreateOrConnectWithoutExternalPrincipalMapsInput = {
+  where: Prisma.OrganizationUnitWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationUnitCreateWithoutExternalPrincipalMapsInput, Prisma.OrganizationUnitUncheckedCreateWithoutExternalPrincipalMapsInput>
+}
+
+export type OrganizationUnitUpsertWithoutExternalPrincipalMapsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUnitUpdateWithoutExternalPrincipalMapsInput, Prisma.OrganizationUnitUncheckedUpdateWithoutExternalPrincipalMapsInput>
+  create: Prisma.XOR<Prisma.OrganizationUnitCreateWithoutExternalPrincipalMapsInput, Prisma.OrganizationUnitUncheckedCreateWithoutExternalPrincipalMapsInput>
+  where?: Prisma.OrganizationUnitWhereInput
+}
+
+export type OrganizationUnitUpdateToOneWithWhereWithoutExternalPrincipalMapsInput = {
+  where?: Prisma.OrganizationUnitWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUnitUpdateWithoutExternalPrincipalMapsInput, Prisma.OrganizationUnitUncheckedUpdateWithoutExternalPrincipalMapsInput>
+}
+
+export type OrganizationUnitUpdateWithoutExternalPrincipalMapsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  path?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parent?: Prisma.OrganizationUnitUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.OrganizationUnitUpdateManyWithoutParentNestedInput
+  agents?: Prisma.AgentConfigUpdateManyWithoutOrganizationUnitNestedInput
+  humanAgents?: Prisma.HumanAgentUpdateManyWithoutOrganizationUnitNestedInput
+  fileSources?: Prisma.FileSourceUpdateManyWithoutOrganizationUnitNestedInput
+  cleanRecords?: Prisma.CleanRecordUpdateManyWithoutOrganizationUnitNestedInput
+  mappingRules?: Prisma.MappingRuleUpdateManyWithoutOrganizationUnitNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutOrganizationUnitNestedInput
+}
+
+export type OrganizationUnitUncheckedUpdateWithoutExternalPrincipalMapsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  path?: Prisma.StringFieldUpdateOperationsInput | string
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.OrganizationUnitUncheckedUpdateManyWithoutParentNestedInput
+  agents?: Prisma.AgentConfigUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  humanAgents?: Prisma.HumanAgentUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  fileSources?: Prisma.FileSourceUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  mappingRules?: Prisma.MappingRuleUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+}
+
+export type OrganizationUnitCreateWithoutExternalResourceMapsInput = {
+  id?: string
+  name: string
+  type?: string
+  path: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  parent?: Prisma.OrganizationUnitCreateNestedOneWithoutChildrenInput
+  children?: Prisma.OrganizationUnitCreateNestedManyWithoutParentInput
+  agents?: Prisma.AgentConfigCreateNestedManyWithoutOrganizationUnitInput
+  humanAgents?: Prisma.HumanAgentCreateNestedManyWithoutOrganizationUnitInput
+  fileSources?: Prisma.FileSourceCreateNestedManyWithoutOrganizationUnitInput
+  cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutOrganizationUnitInput
+  mappingRules?: Prisma.MappingRuleCreateNestedManyWithoutOrganizationUnitInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutOrganizationUnitInput
+}
+
+export type OrganizationUnitUncheckedCreateWithoutExternalResourceMapsInput = {
+  id?: string
+  name: string
+  type?: string
+  path: string
+  parentId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.OrganizationUnitUncheckedCreateNestedManyWithoutParentInput
+  agents?: Prisma.AgentConfigUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  humanAgents?: Prisma.HumanAgentUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  fileSources?: Prisma.FileSourceUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  mappingRules?: Prisma.MappingRuleUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutOrganizationUnitInput
+}
+
+export type OrganizationUnitCreateOrConnectWithoutExternalResourceMapsInput = {
+  where: Prisma.OrganizationUnitWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationUnitCreateWithoutExternalResourceMapsInput, Prisma.OrganizationUnitUncheckedCreateWithoutExternalResourceMapsInput>
+}
+
+export type OrganizationUnitUpsertWithoutExternalResourceMapsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUnitUpdateWithoutExternalResourceMapsInput, Prisma.OrganizationUnitUncheckedUpdateWithoutExternalResourceMapsInput>
+  create: Prisma.XOR<Prisma.OrganizationUnitCreateWithoutExternalResourceMapsInput, Prisma.OrganizationUnitUncheckedCreateWithoutExternalResourceMapsInput>
+  where?: Prisma.OrganizationUnitWhereInput
+}
+
+export type OrganizationUnitUpdateToOneWithWhereWithoutExternalResourceMapsInput = {
+  where?: Prisma.OrganizationUnitWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUnitUpdateWithoutExternalResourceMapsInput, Prisma.OrganizationUnitUncheckedUpdateWithoutExternalResourceMapsInput>
+}
+
+export type OrganizationUnitUpdateWithoutExternalResourceMapsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  path?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parent?: Prisma.OrganizationUnitUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.OrganizationUnitUpdateManyWithoutParentNestedInput
+  agents?: Prisma.AgentConfigUpdateManyWithoutOrganizationUnitNestedInput
+  humanAgents?: Prisma.HumanAgentUpdateManyWithoutOrganizationUnitNestedInput
+  fileSources?: Prisma.FileSourceUpdateManyWithoutOrganizationUnitNestedInput
+  cleanRecords?: Prisma.CleanRecordUpdateManyWithoutOrganizationUnitNestedInput
+  mappingRules?: Prisma.MappingRuleUpdateManyWithoutOrganizationUnitNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutOrganizationUnitNestedInput
+}
+
+export type OrganizationUnitUncheckedUpdateWithoutExternalResourceMapsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  path?: Prisma.StringFieldUpdateOperationsInput | string
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.OrganizationUnitUncheckedUpdateManyWithoutParentNestedInput
+  agents?: Prisma.AgentConfigUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  humanAgents?: Prisma.HumanAgentUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  fileSources?: Prisma.FileSourceUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  mappingRules?: Prisma.MappingRuleUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutOrganizationUnitNestedInput
 }
 
 export type OrganizationUnitCreateWithoutCleanRecordsInput = {
@@ -932,6 +1182,8 @@ export type OrganizationUnitCreateWithoutCleanRecordsInput = {
   humanAgents?: Prisma.HumanAgentCreateNestedManyWithoutOrganizationUnitInput
   fileSources?: Prisma.FileSourceCreateNestedManyWithoutOrganizationUnitInput
   mappingRules?: Prisma.MappingRuleCreateNestedManyWithoutOrganizationUnitInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutOrganizationUnitInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutOrganizationUnitInput
 }
 
 export type OrganizationUnitUncheckedCreateWithoutCleanRecordsInput = {
@@ -947,6 +1199,8 @@ export type OrganizationUnitUncheckedCreateWithoutCleanRecordsInput = {
   humanAgents?: Prisma.HumanAgentUncheckedCreateNestedManyWithoutOrganizationUnitInput
   fileSources?: Prisma.FileSourceUncheckedCreateNestedManyWithoutOrganizationUnitInput
   mappingRules?: Prisma.MappingRuleUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutOrganizationUnitInput
 }
 
 export type OrganizationUnitCreateOrConnectWithoutCleanRecordsInput = {
@@ -978,6 +1232,8 @@ export type OrganizationUnitUpdateWithoutCleanRecordsInput = {
   humanAgents?: Prisma.HumanAgentUpdateManyWithoutOrganizationUnitNestedInput
   fileSources?: Prisma.FileSourceUpdateManyWithoutOrganizationUnitNestedInput
   mappingRules?: Prisma.MappingRuleUpdateManyWithoutOrganizationUnitNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutOrganizationUnitNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutOrganizationUnitNestedInput
 }
 
 export type OrganizationUnitUncheckedUpdateWithoutCleanRecordsInput = {
@@ -993,6 +1249,8 @@ export type OrganizationUnitUncheckedUpdateWithoutCleanRecordsInput = {
   humanAgents?: Prisma.HumanAgentUncheckedUpdateManyWithoutOrganizationUnitNestedInput
   fileSources?: Prisma.FileSourceUncheckedUpdateManyWithoutOrganizationUnitNestedInput
   mappingRules?: Prisma.MappingRuleUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutOrganizationUnitNestedInput
 }
 
 export type OrganizationUnitCreateWithoutMappingRulesInput = {
@@ -1008,6 +1266,8 @@ export type OrganizationUnitCreateWithoutMappingRulesInput = {
   humanAgents?: Prisma.HumanAgentCreateNestedManyWithoutOrganizationUnitInput
   fileSources?: Prisma.FileSourceCreateNestedManyWithoutOrganizationUnitInput
   cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutOrganizationUnitInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutOrganizationUnitInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutOrganizationUnitInput
 }
 
 export type OrganizationUnitUncheckedCreateWithoutMappingRulesInput = {
@@ -1023,6 +1283,8 @@ export type OrganizationUnitUncheckedCreateWithoutMappingRulesInput = {
   humanAgents?: Prisma.HumanAgentUncheckedCreateNestedManyWithoutOrganizationUnitInput
   fileSources?: Prisma.FileSourceUncheckedCreateNestedManyWithoutOrganizationUnitInput
   cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutOrganizationUnitInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutOrganizationUnitInput
 }
 
 export type OrganizationUnitCreateOrConnectWithoutMappingRulesInput = {
@@ -1054,6 +1316,8 @@ export type OrganizationUnitUpdateWithoutMappingRulesInput = {
   humanAgents?: Prisma.HumanAgentUpdateManyWithoutOrganizationUnitNestedInput
   fileSources?: Prisma.FileSourceUpdateManyWithoutOrganizationUnitNestedInput
   cleanRecords?: Prisma.CleanRecordUpdateManyWithoutOrganizationUnitNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutOrganizationUnitNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutOrganizationUnitNestedInput
 }
 
 export type OrganizationUnitUncheckedUpdateWithoutMappingRulesInput = {
@@ -1069,6 +1333,8 @@ export type OrganizationUnitUncheckedUpdateWithoutMappingRulesInput = {
   humanAgents?: Prisma.HumanAgentUncheckedUpdateManyWithoutOrganizationUnitNestedInput
   fileSources?: Prisma.FileSourceUncheckedUpdateManyWithoutOrganizationUnitNestedInput
   cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutOrganizationUnitNestedInput
 }
 
 export type OrganizationUnitCreateManyParentInput = {
@@ -1093,6 +1359,8 @@ export type OrganizationUnitUpdateWithoutParentInput = {
   fileSources?: Prisma.FileSourceUpdateManyWithoutOrganizationUnitNestedInput
   cleanRecords?: Prisma.CleanRecordUpdateManyWithoutOrganizationUnitNestedInput
   mappingRules?: Prisma.MappingRuleUpdateManyWithoutOrganizationUnitNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutOrganizationUnitNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutOrganizationUnitNestedInput
 }
 
 export type OrganizationUnitUncheckedUpdateWithoutParentInput = {
@@ -1108,6 +1376,8 @@ export type OrganizationUnitUncheckedUpdateWithoutParentInput = {
   fileSources?: Prisma.FileSourceUncheckedUpdateManyWithoutOrganizationUnitNestedInput
   cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutOrganizationUnitNestedInput
   mappingRules?: Prisma.MappingRuleUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutOrganizationUnitNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutOrganizationUnitNestedInput
 }
 
 export type OrganizationUnitUncheckedUpdateManyWithoutParentInput = {
@@ -1131,6 +1401,8 @@ export type OrganizationUnitCountOutputType = {
   fileSources: number
   cleanRecords: number
   mappingRules: number
+  externalPrincipalMaps: number
+  externalResourceMaps: number
 }
 
 export type OrganizationUnitCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1140,6 +1412,8 @@ export type OrganizationUnitCountOutputTypeSelect<ExtArgs extends runtime.Types.
   fileSources?: boolean | OrganizationUnitCountOutputTypeCountFileSourcesArgs
   cleanRecords?: boolean | OrganizationUnitCountOutputTypeCountCleanRecordsArgs
   mappingRules?: boolean | OrganizationUnitCountOutputTypeCountMappingRulesArgs
+  externalPrincipalMaps?: boolean | OrganizationUnitCountOutputTypeCountExternalPrincipalMapsArgs
+  externalResourceMaps?: boolean | OrganizationUnitCountOutputTypeCountExternalResourceMapsArgs
 }
 
 /**
@@ -1194,6 +1468,20 @@ export type OrganizationUnitCountOutputTypeCountMappingRulesArgs<ExtArgs extends
   where?: Prisma.MappingRuleWhereInput
 }
 
+/**
+ * OrganizationUnitCountOutputType without action
+ */
+export type OrganizationUnitCountOutputTypeCountExternalPrincipalMapsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExternalPrincipalMapWhereInput
+}
+
+/**
+ * OrganizationUnitCountOutputType without action
+ */
+export type OrganizationUnitCountOutputTypeCountExternalResourceMapsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExternalResourceMapWhereInput
+}
+
 
 export type OrganizationUnitSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1210,6 +1498,8 @@ export type OrganizationUnitSelect<ExtArgs extends runtime.Types.Extensions.Inte
   fileSources?: boolean | Prisma.OrganizationUnit$fileSourcesArgs<ExtArgs>
   cleanRecords?: boolean | Prisma.OrganizationUnit$cleanRecordsArgs<ExtArgs>
   mappingRules?: boolean | Prisma.OrganizationUnit$mappingRulesArgs<ExtArgs>
+  externalPrincipalMaps?: boolean | Prisma.OrganizationUnit$externalPrincipalMapsArgs<ExtArgs>
+  externalResourceMaps?: boolean | Prisma.OrganizationUnit$externalResourceMapsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationUnitCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organizationUnit"]>
 
@@ -1254,6 +1544,8 @@ export type OrganizationUnitInclude<ExtArgs extends runtime.Types.Extensions.Int
   fileSources?: boolean | Prisma.OrganizationUnit$fileSourcesArgs<ExtArgs>
   cleanRecords?: boolean | Prisma.OrganizationUnit$cleanRecordsArgs<ExtArgs>
   mappingRules?: boolean | Prisma.OrganizationUnit$mappingRulesArgs<ExtArgs>
+  externalPrincipalMaps?: boolean | Prisma.OrganizationUnit$externalPrincipalMapsArgs<ExtArgs>
+  externalResourceMaps?: boolean | Prisma.OrganizationUnit$externalResourceMapsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationUnitCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrganizationUnitIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1273,6 +1565,8 @@ export type $OrganizationUnitPayload<ExtArgs extends runtime.Types.Extensions.In
     fileSources: Prisma.$FileSourcePayload<ExtArgs>[]
     cleanRecords: Prisma.$CleanRecordPayload<ExtArgs>[]
     mappingRules: Prisma.$MappingRulePayload<ExtArgs>[]
+    externalPrincipalMaps: Prisma.$ExternalPrincipalMapPayload<ExtArgs>[]
+    externalResourceMaps: Prisma.$ExternalResourceMapPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1683,6 +1977,8 @@ export interface Prisma__OrganizationUnitClient<T, Null = never, ExtArgs extends
   fileSources<T extends Prisma.OrganizationUnit$fileSourcesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationUnit$fileSourcesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FileSourcePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   cleanRecords<T extends Prisma.OrganizationUnit$cleanRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationUnit$cleanRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CleanRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   mappingRules<T extends Prisma.OrganizationUnit$mappingRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationUnit$mappingRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MappingRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  externalPrincipalMaps<T extends Prisma.OrganizationUnit$externalPrincipalMapsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationUnit$externalPrincipalMapsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExternalPrincipalMapPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  externalResourceMaps<T extends Prisma.OrganizationUnit$externalResourceMapsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationUnit$externalResourceMapsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExternalResourceMapPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2280,6 +2576,54 @@ export type OrganizationUnit$mappingRulesArgs<ExtArgs extends runtime.Types.Exte
   take?: number
   skip?: number
   distinct?: Prisma.MappingRuleScalarFieldEnum | Prisma.MappingRuleScalarFieldEnum[]
+}
+
+/**
+ * OrganizationUnit.externalPrincipalMaps
+ */
+export type OrganizationUnit$externalPrincipalMapsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExternalPrincipalMap
+   */
+  select?: Prisma.ExternalPrincipalMapSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExternalPrincipalMap
+   */
+  omit?: Prisma.ExternalPrincipalMapOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExternalPrincipalMapInclude<ExtArgs> | null
+  where?: Prisma.ExternalPrincipalMapWhereInput
+  orderBy?: Prisma.ExternalPrincipalMapOrderByWithRelationInput | Prisma.ExternalPrincipalMapOrderByWithRelationInput[]
+  cursor?: Prisma.ExternalPrincipalMapWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExternalPrincipalMapScalarFieldEnum | Prisma.ExternalPrincipalMapScalarFieldEnum[]
+}
+
+/**
+ * OrganizationUnit.externalResourceMaps
+ */
+export type OrganizationUnit$externalResourceMapsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExternalResourceMap
+   */
+  select?: Prisma.ExternalResourceMapSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExternalResourceMap
+   */
+  omit?: Prisma.ExternalResourceMapOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExternalResourceMapInclude<ExtArgs> | null
+  where?: Prisma.ExternalResourceMapWhereInput
+  orderBy?: Prisma.ExternalResourceMapOrderByWithRelationInput | Prisma.ExternalResourceMapOrderByWithRelationInput[]
+  cursor?: Prisma.ExternalResourceMapWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExternalResourceMapScalarFieldEnum | Prisma.ExternalResourceMapScalarFieldEnum[]
 }
 
 /**

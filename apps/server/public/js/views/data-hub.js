@@ -51,8 +51,14 @@ function mappingRuleRows(items) {
 }
 
 function taskRows(items) {
-  if (!items?.length) return '<tr><td colspan="4">No human tasks yet.</td></tr>';
-  return items.slice(0, 8).map(task => '<tr><td>' + esc(task.title) + '</td><td>' + esc(task.assigneeHumanAgent?.displayName || 'Unassigned') + '</td><td>' + esc(task.status) + '</td><td>' + esc(task.updatedAt ? new Date(task.updatedAt).toLocaleString() : '-') + '</td></tr>').join('');
+  if (!items?.length) return '<tr><td colspan="5">No human tasks yet.</td></tr>';
+  return items.slice(0, 8).map(task => {
+    const isWorkflowWait = task.status === 'WAITING_WORKFLOW' && task.sessionId && task.targetAgentId;
+    const actions = isWorkflowWait
+      ? '<button class="mini-btn" data-action="approveHumanTask" data-task-id="' + esc(task.id) + '">Approve</button><button class="mini-btn" data-action="respondHumanTask" data-task-id="' + esc(task.id) + '">Respond</button>'
+      : '-';
+    return '<tr><td>' + esc(task.title) + '</td><td>' + esc(task.assigneeHumanAgent?.displayName || 'Unassigned') + '</td><td>' + esc(task.status) + '</td><td>' + esc(task.updatedAt ? new Date(task.updatedAt).toLocaleString() : '-') + '</td><td>' + actions + '</td></tr>';
+  }).join('');
 }
 
 function trailRows(items) {
@@ -129,12 +135,28 @@ export async function renderDataHub() {
         '<table><thead><tr><th>Label</th><th>Match</th><th>Pattern</th><th>Target</th><th>Priority</th></tr></thead><tbody>' + mappingRuleRows(mappingData.mappingRules || []) + '</tbody></table></div>' +
       '<div class="twocol datahub-sections">' +
         '<div class="info-box"><h4>Clean Records</h4><table><thead><tr><th>Type</th><th>Title</th><th>Mapped To</th><th>Summary</th><th>Source</th><th>Updated</th></tr></thead><tbody>' + cleanRecordRows(cleanData.cleanRecords || []) + '</tbody></table></div>' +
-        '<div class="info-box"><h4>Human Tasks + Trails</h4><table><thead><tr><th>Task</th><th>Owner</th><th>Status</th><th>Updated</th></tr></thead><tbody>' + taskRows(taskData.humanTasks || []) + '</tbody></table><table><thead><tr><th>Trail</th><th>Title</th><th>Summary</th><th>Time</th></tr></thead><tbody>' + trailRows(trailData.auditTrails || []) + '</tbody></table></div>' +
+        '<div class="info-box"><h4>Human Tasks + Trails</h4><table><thead><tr><th>Task</th><th>Owner</th><th>Status</th><th>Updated</th><th>Action</th></tr></thead><tbody>' + taskRows(taskData.humanTasks || []) + '</tbody></table><table><thead><tr><th>Trail</th><th>Title</th><th>Summary</th><th>Time</th></tr></thead><tbody>' + trailRows(trailData.auditTrails || []) + '</tbody></table></div>' +
       '</div>' +
       '<div class="info-box datahub-folder-box"><h4>Backend Folder Structure</h4><div class="editor-status">' + esc(overview.folders?.root || '') + '</div><table><thead><tr><th>Folder</th><th>Items</th><th>Path</th></tr></thead><tbody>' + folderRows(overview.folders?.items) + '</tbody></table></div>';
   } catch (error) {
     root.innerHTML = '<div class="view-error">Data Hub unavailable: ' + esc(error.message) + '</div>';
   }
+}
+
+export async function approveHumanTask(source) {
+  const id = source?.dataset?.taskId || '';
+  if (!id) return;
+  await api.respondHumanTask(id, { action: 'APPROVE' });
+  await renderDataHub();
+}
+
+export async function respondHumanTask(source) {
+  const id = source?.dataset?.taskId || '';
+  if (!id) return;
+  const prompt = window.prompt('Write the human response / next-step prompt for the workflow:') || '';
+  if (!prompt.trim()) return;
+  await api.respondHumanTask(id, { action: 'RESPOND', prompt });
+  await renderDataHub();
 }
 
 export async function bootstrapDataHub() {

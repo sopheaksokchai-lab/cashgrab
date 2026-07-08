@@ -208,6 +208,11 @@ export type ConnectorProfileWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"ConnectorProfile"> | Date | string
   syncJobs?: Prisma.ConnectorSyncJobListRelationFilter
   permissionActions?: Prisma.WorkflowPermissionActionListRelationFilter
+  permissionScopes?: Prisma.ConnectorPermissionScopeListRelationFilter
+  principalMaps?: Prisma.ExternalPrincipalMapListRelationFilter
+  resourceMaps?: Prisma.ExternalResourceMapListRelationFilter
+  actionCatalog?: Prisma.ExternalActionCatalogListRelationFilter
+  actionExecutions?: Prisma.ExternalActionExecutionListRelationFilter
 }
 
 export type ConnectorProfileOrderByWithRelationInput = {
@@ -222,6 +227,11 @@ export type ConnectorProfileOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   syncJobs?: Prisma.ConnectorSyncJobOrderByRelationAggregateInput
   permissionActions?: Prisma.WorkflowPermissionActionOrderByRelationAggregateInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeOrderByRelationAggregateInput
+  principalMaps?: Prisma.ExternalPrincipalMapOrderByRelationAggregateInput
+  resourceMaps?: Prisma.ExternalResourceMapOrderByRelationAggregateInput
+  actionCatalog?: Prisma.ExternalActionCatalogOrderByRelationAggregateInput
+  actionExecutions?: Prisma.ExternalActionExecutionOrderByRelationAggregateInput
 }
 
 export type ConnectorProfileWhereUniqueInput = Prisma.AtLeast<{
@@ -239,6 +249,11 @@ export type ConnectorProfileWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"ConnectorProfile"> | Date | string
   syncJobs?: Prisma.ConnectorSyncJobListRelationFilter
   permissionActions?: Prisma.WorkflowPermissionActionListRelationFilter
+  permissionScopes?: Prisma.ConnectorPermissionScopeListRelationFilter
+  principalMaps?: Prisma.ExternalPrincipalMapListRelationFilter
+  resourceMaps?: Prisma.ExternalResourceMapListRelationFilter
+  actionCatalog?: Prisma.ExternalActionCatalogListRelationFilter
+  actionExecutions?: Prisma.ExternalActionExecutionListRelationFilter
 }, "id">
 
 export type ConnectorProfileOrderByWithAggregationInput = {
@@ -283,6 +298,11 @@ export type ConnectorProfileCreateInput = {
   updatedAt?: Date | string
   syncJobs?: Prisma.ConnectorSyncJobCreateNestedManyWithoutConnectorInput
   permissionActions?: Prisma.WorkflowPermissionActionCreateNestedManyWithoutConnectorProfileInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeCreateNestedManyWithoutConnectorProfileInput
+  principalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutConnectorProfileInput
+  resourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutConnectorProfileInput
+  actionCatalog?: Prisma.ExternalActionCatalogCreateNestedManyWithoutConnectorProfileInput
+  actionExecutions?: Prisma.ExternalActionExecutionCreateNestedManyWithoutConnectorProfileInput
 }
 
 export type ConnectorProfileUncheckedCreateInput = {
@@ -297,6 +317,11 @@ export type ConnectorProfileUncheckedCreateInput = {
   updatedAt?: Date | string
   syncJobs?: Prisma.ConnectorSyncJobUncheckedCreateNestedManyWithoutConnectorInput
   permissionActions?: Prisma.WorkflowPermissionActionUncheckedCreateNestedManyWithoutConnectorProfileInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeUncheckedCreateNestedManyWithoutConnectorProfileInput
+  principalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutConnectorProfileInput
+  resourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutConnectorProfileInput
+  actionCatalog?: Prisma.ExternalActionCatalogUncheckedCreateNestedManyWithoutConnectorProfileInput
+  actionExecutions?: Prisma.ExternalActionExecutionUncheckedCreateNestedManyWithoutConnectorProfileInput
 }
 
 export type ConnectorProfileUpdateInput = {
@@ -311,6 +336,11 @@ export type ConnectorProfileUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   syncJobs?: Prisma.ConnectorSyncJobUpdateManyWithoutConnectorNestedInput
   permissionActions?: Prisma.WorkflowPermissionActionUpdateManyWithoutConnectorProfileNestedInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeUpdateManyWithoutConnectorProfileNestedInput
+  principalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutConnectorProfileNestedInput
+  resourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutConnectorProfileNestedInput
+  actionCatalog?: Prisma.ExternalActionCatalogUpdateManyWithoutConnectorProfileNestedInput
+  actionExecutions?: Prisma.ExternalActionExecutionUpdateManyWithoutConnectorProfileNestedInput
 }
 
 export type ConnectorProfileUncheckedUpdateInput = {
@@ -325,6 +355,11 @@ export type ConnectorProfileUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   syncJobs?: Prisma.ConnectorSyncJobUncheckedUpdateManyWithoutConnectorNestedInput
   permissionActions?: Prisma.WorkflowPermissionActionUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  principalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  resourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  actionCatalog?: Prisma.ExternalActionCatalogUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  actionExecutions?: Prisma.ExternalActionExecutionUncheckedUpdateManyWithoutConnectorProfileNestedInput
 }
 
 export type ConnectorProfileCreateManyInput = {
@@ -419,6 +454,78 @@ export type ConnectorProfileUpdateOneRequiredWithoutSyncJobsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ConnectorProfileUpdateToOneWithWhereWithoutSyncJobsInput, Prisma.ConnectorProfileUpdateWithoutSyncJobsInput>, Prisma.ConnectorProfileUncheckedUpdateWithoutSyncJobsInput>
 }
 
+export type ConnectorProfileCreateNestedOneWithoutPermissionScopesInput = {
+  create?: Prisma.XOR<Prisma.ConnectorProfileCreateWithoutPermissionScopesInput, Prisma.ConnectorProfileUncheckedCreateWithoutPermissionScopesInput>
+  connectOrCreate?: Prisma.ConnectorProfileCreateOrConnectWithoutPermissionScopesInput
+  connect?: Prisma.ConnectorProfileWhereUniqueInput
+}
+
+export type ConnectorProfileUpdateOneRequiredWithoutPermissionScopesNestedInput = {
+  create?: Prisma.XOR<Prisma.ConnectorProfileCreateWithoutPermissionScopesInput, Prisma.ConnectorProfileUncheckedCreateWithoutPermissionScopesInput>
+  connectOrCreate?: Prisma.ConnectorProfileCreateOrConnectWithoutPermissionScopesInput
+  upsert?: Prisma.ConnectorProfileUpsertWithoutPermissionScopesInput
+  connect?: Prisma.ConnectorProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ConnectorProfileUpdateToOneWithWhereWithoutPermissionScopesInput, Prisma.ConnectorProfileUpdateWithoutPermissionScopesInput>, Prisma.ConnectorProfileUncheckedUpdateWithoutPermissionScopesInput>
+}
+
+export type ConnectorProfileCreateNestedOneWithoutPrincipalMapsInput = {
+  create?: Prisma.XOR<Prisma.ConnectorProfileCreateWithoutPrincipalMapsInput, Prisma.ConnectorProfileUncheckedCreateWithoutPrincipalMapsInput>
+  connectOrCreate?: Prisma.ConnectorProfileCreateOrConnectWithoutPrincipalMapsInput
+  connect?: Prisma.ConnectorProfileWhereUniqueInput
+}
+
+export type ConnectorProfileUpdateOneRequiredWithoutPrincipalMapsNestedInput = {
+  create?: Prisma.XOR<Prisma.ConnectorProfileCreateWithoutPrincipalMapsInput, Prisma.ConnectorProfileUncheckedCreateWithoutPrincipalMapsInput>
+  connectOrCreate?: Prisma.ConnectorProfileCreateOrConnectWithoutPrincipalMapsInput
+  upsert?: Prisma.ConnectorProfileUpsertWithoutPrincipalMapsInput
+  connect?: Prisma.ConnectorProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ConnectorProfileUpdateToOneWithWhereWithoutPrincipalMapsInput, Prisma.ConnectorProfileUpdateWithoutPrincipalMapsInput>, Prisma.ConnectorProfileUncheckedUpdateWithoutPrincipalMapsInput>
+}
+
+export type ConnectorProfileCreateNestedOneWithoutResourceMapsInput = {
+  create?: Prisma.XOR<Prisma.ConnectorProfileCreateWithoutResourceMapsInput, Prisma.ConnectorProfileUncheckedCreateWithoutResourceMapsInput>
+  connectOrCreate?: Prisma.ConnectorProfileCreateOrConnectWithoutResourceMapsInput
+  connect?: Prisma.ConnectorProfileWhereUniqueInput
+}
+
+export type ConnectorProfileUpdateOneRequiredWithoutResourceMapsNestedInput = {
+  create?: Prisma.XOR<Prisma.ConnectorProfileCreateWithoutResourceMapsInput, Prisma.ConnectorProfileUncheckedCreateWithoutResourceMapsInput>
+  connectOrCreate?: Prisma.ConnectorProfileCreateOrConnectWithoutResourceMapsInput
+  upsert?: Prisma.ConnectorProfileUpsertWithoutResourceMapsInput
+  connect?: Prisma.ConnectorProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ConnectorProfileUpdateToOneWithWhereWithoutResourceMapsInput, Prisma.ConnectorProfileUpdateWithoutResourceMapsInput>, Prisma.ConnectorProfileUncheckedUpdateWithoutResourceMapsInput>
+}
+
+export type ConnectorProfileCreateNestedOneWithoutActionCatalogInput = {
+  create?: Prisma.XOR<Prisma.ConnectorProfileCreateWithoutActionCatalogInput, Prisma.ConnectorProfileUncheckedCreateWithoutActionCatalogInput>
+  connectOrCreate?: Prisma.ConnectorProfileCreateOrConnectWithoutActionCatalogInput
+  connect?: Prisma.ConnectorProfileWhereUniqueInput
+}
+
+export type ConnectorProfileUpdateOneWithoutActionCatalogNestedInput = {
+  create?: Prisma.XOR<Prisma.ConnectorProfileCreateWithoutActionCatalogInput, Prisma.ConnectorProfileUncheckedCreateWithoutActionCatalogInput>
+  connectOrCreate?: Prisma.ConnectorProfileCreateOrConnectWithoutActionCatalogInput
+  upsert?: Prisma.ConnectorProfileUpsertWithoutActionCatalogInput
+  disconnect?: Prisma.ConnectorProfileWhereInput | boolean
+  delete?: Prisma.ConnectorProfileWhereInput | boolean
+  connect?: Prisma.ConnectorProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ConnectorProfileUpdateToOneWithWhereWithoutActionCatalogInput, Prisma.ConnectorProfileUpdateWithoutActionCatalogInput>, Prisma.ConnectorProfileUncheckedUpdateWithoutActionCatalogInput>
+}
+
+export type ConnectorProfileCreateNestedOneWithoutActionExecutionsInput = {
+  create?: Prisma.XOR<Prisma.ConnectorProfileCreateWithoutActionExecutionsInput, Prisma.ConnectorProfileUncheckedCreateWithoutActionExecutionsInput>
+  connectOrCreate?: Prisma.ConnectorProfileCreateOrConnectWithoutActionExecutionsInput
+  connect?: Prisma.ConnectorProfileWhereUniqueInput
+}
+
+export type ConnectorProfileUpdateOneRequiredWithoutActionExecutionsNestedInput = {
+  create?: Prisma.XOR<Prisma.ConnectorProfileCreateWithoutActionExecutionsInput, Prisma.ConnectorProfileUncheckedCreateWithoutActionExecutionsInput>
+  connectOrCreate?: Prisma.ConnectorProfileCreateOrConnectWithoutActionExecutionsInput
+  upsert?: Prisma.ConnectorProfileUpsertWithoutActionExecutionsInput
+  connect?: Prisma.ConnectorProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ConnectorProfileUpdateToOneWithWhereWithoutActionExecutionsInput, Prisma.ConnectorProfileUpdateWithoutActionExecutionsInput>, Prisma.ConnectorProfileUncheckedUpdateWithoutActionExecutionsInput>
+}
+
 export type ConnectorProfileCreateNestedOneWithoutPermissionActionsInput = {
   create?: Prisma.XOR<Prisma.ConnectorProfileCreateWithoutPermissionActionsInput, Prisma.ConnectorProfileUncheckedCreateWithoutPermissionActionsInput>
   connectOrCreate?: Prisma.ConnectorProfileCreateOrConnectWithoutPermissionActionsInput
@@ -446,6 +553,11 @@ export type ConnectorProfileCreateWithoutSyncJobsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   permissionActions?: Prisma.WorkflowPermissionActionCreateNestedManyWithoutConnectorProfileInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeCreateNestedManyWithoutConnectorProfileInput
+  principalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutConnectorProfileInput
+  resourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutConnectorProfileInput
+  actionCatalog?: Prisma.ExternalActionCatalogCreateNestedManyWithoutConnectorProfileInput
+  actionExecutions?: Prisma.ExternalActionExecutionCreateNestedManyWithoutConnectorProfileInput
 }
 
 export type ConnectorProfileUncheckedCreateWithoutSyncJobsInput = {
@@ -459,6 +571,11 @@ export type ConnectorProfileUncheckedCreateWithoutSyncJobsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   permissionActions?: Prisma.WorkflowPermissionActionUncheckedCreateNestedManyWithoutConnectorProfileInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeUncheckedCreateNestedManyWithoutConnectorProfileInput
+  principalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutConnectorProfileInput
+  resourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutConnectorProfileInput
+  actionCatalog?: Prisma.ExternalActionCatalogUncheckedCreateNestedManyWithoutConnectorProfileInput
+  actionExecutions?: Prisma.ExternalActionExecutionUncheckedCreateNestedManyWithoutConnectorProfileInput
 }
 
 export type ConnectorProfileCreateOrConnectWithoutSyncJobsInput = {
@@ -488,6 +605,11 @@ export type ConnectorProfileUpdateWithoutSyncJobsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissionActions?: Prisma.WorkflowPermissionActionUpdateManyWithoutConnectorProfileNestedInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeUpdateManyWithoutConnectorProfileNestedInput
+  principalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutConnectorProfileNestedInput
+  resourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutConnectorProfileNestedInput
+  actionCatalog?: Prisma.ExternalActionCatalogUpdateManyWithoutConnectorProfileNestedInput
+  actionExecutions?: Prisma.ExternalActionExecutionUpdateManyWithoutConnectorProfileNestedInput
 }
 
 export type ConnectorProfileUncheckedUpdateWithoutSyncJobsInput = {
@@ -501,6 +623,451 @@ export type ConnectorProfileUncheckedUpdateWithoutSyncJobsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissionActions?: Prisma.WorkflowPermissionActionUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  principalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  resourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  actionCatalog?: Prisma.ExternalActionCatalogUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  actionExecutions?: Prisma.ExternalActionExecutionUncheckedUpdateManyWithoutConnectorProfileNestedInput
+}
+
+export type ConnectorProfileCreateWithoutPermissionScopesInput = {
+  id?: string
+  label: string
+  connectorType: string
+  status?: string
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  lastSyncAt?: Date | string | null
+  lastSyncSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  syncJobs?: Prisma.ConnectorSyncJobCreateNestedManyWithoutConnectorInput
+  permissionActions?: Prisma.WorkflowPermissionActionCreateNestedManyWithoutConnectorProfileInput
+  principalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutConnectorProfileInput
+  resourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutConnectorProfileInput
+  actionCatalog?: Prisma.ExternalActionCatalogCreateNestedManyWithoutConnectorProfileInput
+  actionExecutions?: Prisma.ExternalActionExecutionCreateNestedManyWithoutConnectorProfileInput
+}
+
+export type ConnectorProfileUncheckedCreateWithoutPermissionScopesInput = {
+  id?: string
+  label: string
+  connectorType: string
+  status?: string
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  lastSyncAt?: Date | string | null
+  lastSyncSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  syncJobs?: Prisma.ConnectorSyncJobUncheckedCreateNestedManyWithoutConnectorInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedCreateNestedManyWithoutConnectorProfileInput
+  principalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutConnectorProfileInput
+  resourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutConnectorProfileInput
+  actionCatalog?: Prisma.ExternalActionCatalogUncheckedCreateNestedManyWithoutConnectorProfileInput
+  actionExecutions?: Prisma.ExternalActionExecutionUncheckedCreateNestedManyWithoutConnectorProfileInput
+}
+
+export type ConnectorProfileCreateOrConnectWithoutPermissionScopesInput = {
+  where: Prisma.ConnectorProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConnectorProfileCreateWithoutPermissionScopesInput, Prisma.ConnectorProfileUncheckedCreateWithoutPermissionScopesInput>
+}
+
+export type ConnectorProfileUpsertWithoutPermissionScopesInput = {
+  update: Prisma.XOR<Prisma.ConnectorProfileUpdateWithoutPermissionScopesInput, Prisma.ConnectorProfileUncheckedUpdateWithoutPermissionScopesInput>
+  create: Prisma.XOR<Prisma.ConnectorProfileCreateWithoutPermissionScopesInput, Prisma.ConnectorProfileUncheckedCreateWithoutPermissionScopesInput>
+  where?: Prisma.ConnectorProfileWhereInput
+}
+
+export type ConnectorProfileUpdateToOneWithWhereWithoutPermissionScopesInput = {
+  where?: Prisma.ConnectorProfileWhereInput
+  data: Prisma.XOR<Prisma.ConnectorProfileUpdateWithoutPermissionScopesInput, Prisma.ConnectorProfileUncheckedUpdateWithoutPermissionScopesInput>
+}
+
+export type ConnectorProfileUpdateWithoutPermissionScopesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  connectorType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  lastSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncJobs?: Prisma.ConnectorSyncJobUpdateManyWithoutConnectorNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUpdateManyWithoutConnectorProfileNestedInput
+  principalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutConnectorProfileNestedInput
+  resourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutConnectorProfileNestedInput
+  actionCatalog?: Prisma.ExternalActionCatalogUpdateManyWithoutConnectorProfileNestedInput
+  actionExecutions?: Prisma.ExternalActionExecutionUpdateManyWithoutConnectorProfileNestedInput
+}
+
+export type ConnectorProfileUncheckedUpdateWithoutPermissionScopesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  connectorType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  lastSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncJobs?: Prisma.ConnectorSyncJobUncheckedUpdateManyWithoutConnectorNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  principalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  resourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  actionCatalog?: Prisma.ExternalActionCatalogUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  actionExecutions?: Prisma.ExternalActionExecutionUncheckedUpdateManyWithoutConnectorProfileNestedInput
+}
+
+export type ConnectorProfileCreateWithoutPrincipalMapsInput = {
+  id?: string
+  label: string
+  connectorType: string
+  status?: string
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  lastSyncAt?: Date | string | null
+  lastSyncSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  syncJobs?: Prisma.ConnectorSyncJobCreateNestedManyWithoutConnectorInput
+  permissionActions?: Prisma.WorkflowPermissionActionCreateNestedManyWithoutConnectorProfileInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeCreateNestedManyWithoutConnectorProfileInput
+  resourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutConnectorProfileInput
+  actionCatalog?: Prisma.ExternalActionCatalogCreateNestedManyWithoutConnectorProfileInput
+  actionExecutions?: Prisma.ExternalActionExecutionCreateNestedManyWithoutConnectorProfileInput
+}
+
+export type ConnectorProfileUncheckedCreateWithoutPrincipalMapsInput = {
+  id?: string
+  label: string
+  connectorType: string
+  status?: string
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  lastSyncAt?: Date | string | null
+  lastSyncSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  syncJobs?: Prisma.ConnectorSyncJobUncheckedCreateNestedManyWithoutConnectorInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedCreateNestedManyWithoutConnectorProfileInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeUncheckedCreateNestedManyWithoutConnectorProfileInput
+  resourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutConnectorProfileInput
+  actionCatalog?: Prisma.ExternalActionCatalogUncheckedCreateNestedManyWithoutConnectorProfileInput
+  actionExecutions?: Prisma.ExternalActionExecutionUncheckedCreateNestedManyWithoutConnectorProfileInput
+}
+
+export type ConnectorProfileCreateOrConnectWithoutPrincipalMapsInput = {
+  where: Prisma.ConnectorProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConnectorProfileCreateWithoutPrincipalMapsInput, Prisma.ConnectorProfileUncheckedCreateWithoutPrincipalMapsInput>
+}
+
+export type ConnectorProfileUpsertWithoutPrincipalMapsInput = {
+  update: Prisma.XOR<Prisma.ConnectorProfileUpdateWithoutPrincipalMapsInput, Prisma.ConnectorProfileUncheckedUpdateWithoutPrincipalMapsInput>
+  create: Prisma.XOR<Prisma.ConnectorProfileCreateWithoutPrincipalMapsInput, Prisma.ConnectorProfileUncheckedCreateWithoutPrincipalMapsInput>
+  where?: Prisma.ConnectorProfileWhereInput
+}
+
+export type ConnectorProfileUpdateToOneWithWhereWithoutPrincipalMapsInput = {
+  where?: Prisma.ConnectorProfileWhereInput
+  data: Prisma.XOR<Prisma.ConnectorProfileUpdateWithoutPrincipalMapsInput, Prisma.ConnectorProfileUncheckedUpdateWithoutPrincipalMapsInput>
+}
+
+export type ConnectorProfileUpdateWithoutPrincipalMapsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  connectorType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  lastSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncJobs?: Prisma.ConnectorSyncJobUpdateManyWithoutConnectorNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUpdateManyWithoutConnectorProfileNestedInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeUpdateManyWithoutConnectorProfileNestedInput
+  resourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutConnectorProfileNestedInput
+  actionCatalog?: Prisma.ExternalActionCatalogUpdateManyWithoutConnectorProfileNestedInput
+  actionExecutions?: Prisma.ExternalActionExecutionUpdateManyWithoutConnectorProfileNestedInput
+}
+
+export type ConnectorProfileUncheckedUpdateWithoutPrincipalMapsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  connectorType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  lastSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncJobs?: Prisma.ConnectorSyncJobUncheckedUpdateManyWithoutConnectorNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  resourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  actionCatalog?: Prisma.ExternalActionCatalogUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  actionExecutions?: Prisma.ExternalActionExecutionUncheckedUpdateManyWithoutConnectorProfileNestedInput
+}
+
+export type ConnectorProfileCreateWithoutResourceMapsInput = {
+  id?: string
+  label: string
+  connectorType: string
+  status?: string
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  lastSyncAt?: Date | string | null
+  lastSyncSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  syncJobs?: Prisma.ConnectorSyncJobCreateNestedManyWithoutConnectorInput
+  permissionActions?: Prisma.WorkflowPermissionActionCreateNestedManyWithoutConnectorProfileInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeCreateNestedManyWithoutConnectorProfileInput
+  principalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutConnectorProfileInput
+  actionCatalog?: Prisma.ExternalActionCatalogCreateNestedManyWithoutConnectorProfileInput
+  actionExecutions?: Prisma.ExternalActionExecutionCreateNestedManyWithoutConnectorProfileInput
+}
+
+export type ConnectorProfileUncheckedCreateWithoutResourceMapsInput = {
+  id?: string
+  label: string
+  connectorType: string
+  status?: string
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  lastSyncAt?: Date | string | null
+  lastSyncSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  syncJobs?: Prisma.ConnectorSyncJobUncheckedCreateNestedManyWithoutConnectorInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedCreateNestedManyWithoutConnectorProfileInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeUncheckedCreateNestedManyWithoutConnectorProfileInput
+  principalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutConnectorProfileInput
+  actionCatalog?: Prisma.ExternalActionCatalogUncheckedCreateNestedManyWithoutConnectorProfileInput
+  actionExecutions?: Prisma.ExternalActionExecutionUncheckedCreateNestedManyWithoutConnectorProfileInput
+}
+
+export type ConnectorProfileCreateOrConnectWithoutResourceMapsInput = {
+  where: Prisma.ConnectorProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConnectorProfileCreateWithoutResourceMapsInput, Prisma.ConnectorProfileUncheckedCreateWithoutResourceMapsInput>
+}
+
+export type ConnectorProfileUpsertWithoutResourceMapsInput = {
+  update: Prisma.XOR<Prisma.ConnectorProfileUpdateWithoutResourceMapsInput, Prisma.ConnectorProfileUncheckedUpdateWithoutResourceMapsInput>
+  create: Prisma.XOR<Prisma.ConnectorProfileCreateWithoutResourceMapsInput, Prisma.ConnectorProfileUncheckedCreateWithoutResourceMapsInput>
+  where?: Prisma.ConnectorProfileWhereInput
+}
+
+export type ConnectorProfileUpdateToOneWithWhereWithoutResourceMapsInput = {
+  where?: Prisma.ConnectorProfileWhereInput
+  data: Prisma.XOR<Prisma.ConnectorProfileUpdateWithoutResourceMapsInput, Prisma.ConnectorProfileUncheckedUpdateWithoutResourceMapsInput>
+}
+
+export type ConnectorProfileUpdateWithoutResourceMapsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  connectorType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  lastSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncJobs?: Prisma.ConnectorSyncJobUpdateManyWithoutConnectorNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUpdateManyWithoutConnectorProfileNestedInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeUpdateManyWithoutConnectorProfileNestedInput
+  principalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutConnectorProfileNestedInput
+  actionCatalog?: Prisma.ExternalActionCatalogUpdateManyWithoutConnectorProfileNestedInput
+  actionExecutions?: Prisma.ExternalActionExecutionUpdateManyWithoutConnectorProfileNestedInput
+}
+
+export type ConnectorProfileUncheckedUpdateWithoutResourceMapsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  connectorType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  lastSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncJobs?: Prisma.ConnectorSyncJobUncheckedUpdateManyWithoutConnectorNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  principalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  actionCatalog?: Prisma.ExternalActionCatalogUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  actionExecutions?: Prisma.ExternalActionExecutionUncheckedUpdateManyWithoutConnectorProfileNestedInput
+}
+
+export type ConnectorProfileCreateWithoutActionCatalogInput = {
+  id?: string
+  label: string
+  connectorType: string
+  status?: string
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  lastSyncAt?: Date | string | null
+  lastSyncSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  syncJobs?: Prisma.ConnectorSyncJobCreateNestedManyWithoutConnectorInput
+  permissionActions?: Prisma.WorkflowPermissionActionCreateNestedManyWithoutConnectorProfileInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeCreateNestedManyWithoutConnectorProfileInput
+  principalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutConnectorProfileInput
+  resourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutConnectorProfileInput
+  actionExecutions?: Prisma.ExternalActionExecutionCreateNestedManyWithoutConnectorProfileInput
+}
+
+export type ConnectorProfileUncheckedCreateWithoutActionCatalogInput = {
+  id?: string
+  label: string
+  connectorType: string
+  status?: string
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  lastSyncAt?: Date | string | null
+  lastSyncSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  syncJobs?: Prisma.ConnectorSyncJobUncheckedCreateNestedManyWithoutConnectorInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedCreateNestedManyWithoutConnectorProfileInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeUncheckedCreateNestedManyWithoutConnectorProfileInput
+  principalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutConnectorProfileInput
+  resourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutConnectorProfileInput
+  actionExecutions?: Prisma.ExternalActionExecutionUncheckedCreateNestedManyWithoutConnectorProfileInput
+}
+
+export type ConnectorProfileCreateOrConnectWithoutActionCatalogInput = {
+  where: Prisma.ConnectorProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConnectorProfileCreateWithoutActionCatalogInput, Prisma.ConnectorProfileUncheckedCreateWithoutActionCatalogInput>
+}
+
+export type ConnectorProfileUpsertWithoutActionCatalogInput = {
+  update: Prisma.XOR<Prisma.ConnectorProfileUpdateWithoutActionCatalogInput, Prisma.ConnectorProfileUncheckedUpdateWithoutActionCatalogInput>
+  create: Prisma.XOR<Prisma.ConnectorProfileCreateWithoutActionCatalogInput, Prisma.ConnectorProfileUncheckedCreateWithoutActionCatalogInput>
+  where?: Prisma.ConnectorProfileWhereInput
+}
+
+export type ConnectorProfileUpdateToOneWithWhereWithoutActionCatalogInput = {
+  where?: Prisma.ConnectorProfileWhereInput
+  data: Prisma.XOR<Prisma.ConnectorProfileUpdateWithoutActionCatalogInput, Prisma.ConnectorProfileUncheckedUpdateWithoutActionCatalogInput>
+}
+
+export type ConnectorProfileUpdateWithoutActionCatalogInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  connectorType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  lastSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncJobs?: Prisma.ConnectorSyncJobUpdateManyWithoutConnectorNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUpdateManyWithoutConnectorProfileNestedInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeUpdateManyWithoutConnectorProfileNestedInput
+  principalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutConnectorProfileNestedInput
+  resourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutConnectorProfileNestedInput
+  actionExecutions?: Prisma.ExternalActionExecutionUpdateManyWithoutConnectorProfileNestedInput
+}
+
+export type ConnectorProfileUncheckedUpdateWithoutActionCatalogInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  connectorType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  lastSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncJobs?: Prisma.ConnectorSyncJobUncheckedUpdateManyWithoutConnectorNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  principalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  resourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  actionExecutions?: Prisma.ExternalActionExecutionUncheckedUpdateManyWithoutConnectorProfileNestedInput
+}
+
+export type ConnectorProfileCreateWithoutActionExecutionsInput = {
+  id?: string
+  label: string
+  connectorType: string
+  status?: string
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  lastSyncAt?: Date | string | null
+  lastSyncSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  syncJobs?: Prisma.ConnectorSyncJobCreateNestedManyWithoutConnectorInput
+  permissionActions?: Prisma.WorkflowPermissionActionCreateNestedManyWithoutConnectorProfileInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeCreateNestedManyWithoutConnectorProfileInput
+  principalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutConnectorProfileInput
+  resourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutConnectorProfileInput
+  actionCatalog?: Prisma.ExternalActionCatalogCreateNestedManyWithoutConnectorProfileInput
+}
+
+export type ConnectorProfileUncheckedCreateWithoutActionExecutionsInput = {
+  id?: string
+  label: string
+  connectorType: string
+  status?: string
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  lastSyncAt?: Date | string | null
+  lastSyncSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  syncJobs?: Prisma.ConnectorSyncJobUncheckedCreateNestedManyWithoutConnectorInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedCreateNestedManyWithoutConnectorProfileInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeUncheckedCreateNestedManyWithoutConnectorProfileInput
+  principalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutConnectorProfileInput
+  resourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutConnectorProfileInput
+  actionCatalog?: Prisma.ExternalActionCatalogUncheckedCreateNestedManyWithoutConnectorProfileInput
+}
+
+export type ConnectorProfileCreateOrConnectWithoutActionExecutionsInput = {
+  where: Prisma.ConnectorProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConnectorProfileCreateWithoutActionExecutionsInput, Prisma.ConnectorProfileUncheckedCreateWithoutActionExecutionsInput>
+}
+
+export type ConnectorProfileUpsertWithoutActionExecutionsInput = {
+  update: Prisma.XOR<Prisma.ConnectorProfileUpdateWithoutActionExecutionsInput, Prisma.ConnectorProfileUncheckedUpdateWithoutActionExecutionsInput>
+  create: Prisma.XOR<Prisma.ConnectorProfileCreateWithoutActionExecutionsInput, Prisma.ConnectorProfileUncheckedCreateWithoutActionExecutionsInput>
+  where?: Prisma.ConnectorProfileWhereInput
+}
+
+export type ConnectorProfileUpdateToOneWithWhereWithoutActionExecutionsInput = {
+  where?: Prisma.ConnectorProfileWhereInput
+  data: Prisma.XOR<Prisma.ConnectorProfileUpdateWithoutActionExecutionsInput, Prisma.ConnectorProfileUncheckedUpdateWithoutActionExecutionsInput>
+}
+
+export type ConnectorProfileUpdateWithoutActionExecutionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  connectorType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  lastSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncJobs?: Prisma.ConnectorSyncJobUpdateManyWithoutConnectorNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUpdateManyWithoutConnectorProfileNestedInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeUpdateManyWithoutConnectorProfileNestedInput
+  principalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutConnectorProfileNestedInput
+  resourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutConnectorProfileNestedInput
+  actionCatalog?: Prisma.ExternalActionCatalogUpdateManyWithoutConnectorProfileNestedInput
+}
+
+export type ConnectorProfileUncheckedUpdateWithoutActionExecutionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  connectorType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  lastSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncJobs?: Prisma.ConnectorSyncJobUncheckedUpdateManyWithoutConnectorNestedInput
+  permissionActions?: Prisma.WorkflowPermissionActionUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  principalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  resourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  actionCatalog?: Prisma.ExternalActionCatalogUncheckedUpdateManyWithoutConnectorProfileNestedInput
 }
 
 export type ConnectorProfileCreateWithoutPermissionActionsInput = {
@@ -514,6 +1081,11 @@ export type ConnectorProfileCreateWithoutPermissionActionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   syncJobs?: Prisma.ConnectorSyncJobCreateNestedManyWithoutConnectorInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeCreateNestedManyWithoutConnectorProfileInput
+  principalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutConnectorProfileInput
+  resourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutConnectorProfileInput
+  actionCatalog?: Prisma.ExternalActionCatalogCreateNestedManyWithoutConnectorProfileInput
+  actionExecutions?: Prisma.ExternalActionExecutionCreateNestedManyWithoutConnectorProfileInput
 }
 
 export type ConnectorProfileUncheckedCreateWithoutPermissionActionsInput = {
@@ -527,6 +1099,11 @@ export type ConnectorProfileUncheckedCreateWithoutPermissionActionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   syncJobs?: Prisma.ConnectorSyncJobUncheckedCreateNestedManyWithoutConnectorInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeUncheckedCreateNestedManyWithoutConnectorProfileInput
+  principalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutConnectorProfileInput
+  resourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutConnectorProfileInput
+  actionCatalog?: Prisma.ExternalActionCatalogUncheckedCreateNestedManyWithoutConnectorProfileInput
+  actionExecutions?: Prisma.ExternalActionExecutionUncheckedCreateNestedManyWithoutConnectorProfileInput
 }
 
 export type ConnectorProfileCreateOrConnectWithoutPermissionActionsInput = {
@@ -556,6 +1133,11 @@ export type ConnectorProfileUpdateWithoutPermissionActionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   syncJobs?: Prisma.ConnectorSyncJobUpdateManyWithoutConnectorNestedInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeUpdateManyWithoutConnectorProfileNestedInput
+  principalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutConnectorProfileNestedInput
+  resourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutConnectorProfileNestedInput
+  actionCatalog?: Prisma.ExternalActionCatalogUpdateManyWithoutConnectorProfileNestedInput
+  actionExecutions?: Prisma.ExternalActionExecutionUpdateManyWithoutConnectorProfileNestedInput
 }
 
 export type ConnectorProfileUncheckedUpdateWithoutPermissionActionsInput = {
@@ -569,6 +1151,11 @@ export type ConnectorProfileUncheckedUpdateWithoutPermissionActionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   syncJobs?: Prisma.ConnectorSyncJobUncheckedUpdateManyWithoutConnectorNestedInput
+  permissionScopes?: Prisma.ConnectorPermissionScopeUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  principalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  resourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  actionCatalog?: Prisma.ExternalActionCatalogUncheckedUpdateManyWithoutConnectorProfileNestedInput
+  actionExecutions?: Prisma.ExternalActionExecutionUncheckedUpdateManyWithoutConnectorProfileNestedInput
 }
 
 
@@ -579,11 +1166,21 @@ export type ConnectorProfileUncheckedUpdateWithoutPermissionActionsInput = {
 export type ConnectorProfileCountOutputType = {
   syncJobs: number
   permissionActions: number
+  permissionScopes: number
+  principalMaps: number
+  resourceMaps: number
+  actionCatalog: number
+  actionExecutions: number
 }
 
 export type ConnectorProfileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   syncJobs?: boolean | ConnectorProfileCountOutputTypeCountSyncJobsArgs
   permissionActions?: boolean | ConnectorProfileCountOutputTypeCountPermissionActionsArgs
+  permissionScopes?: boolean | ConnectorProfileCountOutputTypeCountPermissionScopesArgs
+  principalMaps?: boolean | ConnectorProfileCountOutputTypeCountPrincipalMapsArgs
+  resourceMaps?: boolean | ConnectorProfileCountOutputTypeCountResourceMapsArgs
+  actionCatalog?: boolean | ConnectorProfileCountOutputTypeCountActionCatalogArgs
+  actionExecutions?: boolean | ConnectorProfileCountOutputTypeCountActionExecutionsArgs
 }
 
 /**
@@ -610,6 +1207,41 @@ export type ConnectorProfileCountOutputTypeCountPermissionActionsArgs<ExtArgs ex
   where?: Prisma.WorkflowPermissionActionWhereInput
 }
 
+/**
+ * ConnectorProfileCountOutputType without action
+ */
+export type ConnectorProfileCountOutputTypeCountPermissionScopesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ConnectorPermissionScopeWhereInput
+}
+
+/**
+ * ConnectorProfileCountOutputType without action
+ */
+export type ConnectorProfileCountOutputTypeCountPrincipalMapsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExternalPrincipalMapWhereInput
+}
+
+/**
+ * ConnectorProfileCountOutputType without action
+ */
+export type ConnectorProfileCountOutputTypeCountResourceMapsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExternalResourceMapWhereInput
+}
+
+/**
+ * ConnectorProfileCountOutputType without action
+ */
+export type ConnectorProfileCountOutputTypeCountActionCatalogArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExternalActionCatalogWhereInput
+}
+
+/**
+ * ConnectorProfileCountOutputType without action
+ */
+export type ConnectorProfileCountOutputTypeCountActionExecutionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExternalActionExecutionWhereInput
+}
+
 
 export type ConnectorProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -623,6 +1255,11 @@ export type ConnectorProfileSelect<ExtArgs extends runtime.Types.Extensions.Inte
   updatedAt?: boolean
   syncJobs?: boolean | Prisma.ConnectorProfile$syncJobsArgs<ExtArgs>
   permissionActions?: boolean | Prisma.ConnectorProfile$permissionActionsArgs<ExtArgs>
+  permissionScopes?: boolean | Prisma.ConnectorProfile$permissionScopesArgs<ExtArgs>
+  principalMaps?: boolean | Prisma.ConnectorProfile$principalMapsArgs<ExtArgs>
+  resourceMaps?: boolean | Prisma.ConnectorProfile$resourceMapsArgs<ExtArgs>
+  actionCatalog?: boolean | Prisma.ConnectorProfile$actionCatalogArgs<ExtArgs>
+  actionExecutions?: boolean | Prisma.ConnectorProfile$actionExecutionsArgs<ExtArgs>
   _count?: boolean | Prisma.ConnectorProfileCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["connectorProfile"]>
 
@@ -666,6 +1303,11 @@ export type ConnectorProfileOmit<ExtArgs extends runtime.Types.Extensions.Intern
 export type ConnectorProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   syncJobs?: boolean | Prisma.ConnectorProfile$syncJobsArgs<ExtArgs>
   permissionActions?: boolean | Prisma.ConnectorProfile$permissionActionsArgs<ExtArgs>
+  permissionScopes?: boolean | Prisma.ConnectorProfile$permissionScopesArgs<ExtArgs>
+  principalMaps?: boolean | Prisma.ConnectorProfile$principalMapsArgs<ExtArgs>
+  resourceMaps?: boolean | Prisma.ConnectorProfile$resourceMapsArgs<ExtArgs>
+  actionCatalog?: boolean | Prisma.ConnectorProfile$actionCatalogArgs<ExtArgs>
+  actionExecutions?: boolean | Prisma.ConnectorProfile$actionExecutionsArgs<ExtArgs>
   _count?: boolean | Prisma.ConnectorProfileCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ConnectorProfileIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -676,6 +1318,11 @@ export type $ConnectorProfilePayload<ExtArgs extends runtime.Types.Extensions.In
   objects: {
     syncJobs: Prisma.$ConnectorSyncJobPayload<ExtArgs>[]
     permissionActions: Prisma.$WorkflowPermissionActionPayload<ExtArgs>[]
+    permissionScopes: Prisma.$ConnectorPermissionScopePayload<ExtArgs>[]
+    principalMaps: Prisma.$ExternalPrincipalMapPayload<ExtArgs>[]
+    resourceMaps: Prisma.$ExternalResourceMapPayload<ExtArgs>[]
+    actionCatalog: Prisma.$ExternalActionCatalogPayload<ExtArgs>[]
+    actionExecutions: Prisma.$ExternalActionExecutionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1083,6 +1730,11 @@ export interface Prisma__ConnectorProfileClient<T, Null = never, ExtArgs extends
   readonly [Symbol.toStringTag]: "PrismaPromise"
   syncJobs<T extends Prisma.ConnectorProfile$syncJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ConnectorProfile$syncJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConnectorSyncJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   permissionActions<T extends Prisma.ConnectorProfile$permissionActionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ConnectorProfile$permissionActionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowPermissionActionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  permissionScopes<T extends Prisma.ConnectorProfile$permissionScopesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ConnectorProfile$permissionScopesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConnectorPermissionScopePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  principalMaps<T extends Prisma.ConnectorProfile$principalMapsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ConnectorProfile$principalMapsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExternalPrincipalMapPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  resourceMaps<T extends Prisma.ConnectorProfile$resourceMapsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ConnectorProfile$resourceMapsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExternalResourceMapPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  actionCatalog<T extends Prisma.ConnectorProfile$actionCatalogArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ConnectorProfile$actionCatalogArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExternalActionCatalogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  actionExecutions<T extends Prisma.ConnectorProfile$actionExecutionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ConnectorProfile$actionExecutionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExternalActionExecutionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1559,6 +2211,126 @@ export type ConnectorProfile$permissionActionsArgs<ExtArgs extends runtime.Types
   take?: number
   skip?: number
   distinct?: Prisma.WorkflowPermissionActionScalarFieldEnum | Prisma.WorkflowPermissionActionScalarFieldEnum[]
+}
+
+/**
+ * ConnectorProfile.permissionScopes
+ */
+export type ConnectorProfile$permissionScopesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ConnectorPermissionScope
+   */
+  select?: Prisma.ConnectorPermissionScopeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ConnectorPermissionScope
+   */
+  omit?: Prisma.ConnectorPermissionScopeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConnectorPermissionScopeInclude<ExtArgs> | null
+  where?: Prisma.ConnectorPermissionScopeWhereInput
+  orderBy?: Prisma.ConnectorPermissionScopeOrderByWithRelationInput | Prisma.ConnectorPermissionScopeOrderByWithRelationInput[]
+  cursor?: Prisma.ConnectorPermissionScopeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConnectorPermissionScopeScalarFieldEnum | Prisma.ConnectorPermissionScopeScalarFieldEnum[]
+}
+
+/**
+ * ConnectorProfile.principalMaps
+ */
+export type ConnectorProfile$principalMapsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExternalPrincipalMap
+   */
+  select?: Prisma.ExternalPrincipalMapSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExternalPrincipalMap
+   */
+  omit?: Prisma.ExternalPrincipalMapOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExternalPrincipalMapInclude<ExtArgs> | null
+  where?: Prisma.ExternalPrincipalMapWhereInput
+  orderBy?: Prisma.ExternalPrincipalMapOrderByWithRelationInput | Prisma.ExternalPrincipalMapOrderByWithRelationInput[]
+  cursor?: Prisma.ExternalPrincipalMapWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExternalPrincipalMapScalarFieldEnum | Prisma.ExternalPrincipalMapScalarFieldEnum[]
+}
+
+/**
+ * ConnectorProfile.resourceMaps
+ */
+export type ConnectorProfile$resourceMapsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExternalResourceMap
+   */
+  select?: Prisma.ExternalResourceMapSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExternalResourceMap
+   */
+  omit?: Prisma.ExternalResourceMapOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExternalResourceMapInclude<ExtArgs> | null
+  where?: Prisma.ExternalResourceMapWhereInput
+  orderBy?: Prisma.ExternalResourceMapOrderByWithRelationInput | Prisma.ExternalResourceMapOrderByWithRelationInput[]
+  cursor?: Prisma.ExternalResourceMapWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExternalResourceMapScalarFieldEnum | Prisma.ExternalResourceMapScalarFieldEnum[]
+}
+
+/**
+ * ConnectorProfile.actionCatalog
+ */
+export type ConnectorProfile$actionCatalogArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExternalActionCatalog
+   */
+  select?: Prisma.ExternalActionCatalogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExternalActionCatalog
+   */
+  omit?: Prisma.ExternalActionCatalogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExternalActionCatalogInclude<ExtArgs> | null
+  where?: Prisma.ExternalActionCatalogWhereInput
+  orderBy?: Prisma.ExternalActionCatalogOrderByWithRelationInput | Prisma.ExternalActionCatalogOrderByWithRelationInput[]
+  cursor?: Prisma.ExternalActionCatalogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExternalActionCatalogScalarFieldEnum | Prisma.ExternalActionCatalogScalarFieldEnum[]
+}
+
+/**
+ * ConnectorProfile.actionExecutions
+ */
+export type ConnectorProfile$actionExecutionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExternalActionExecution
+   */
+  select?: Prisma.ExternalActionExecutionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExternalActionExecution
+   */
+  omit?: Prisma.ExternalActionExecutionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExternalActionExecutionInclude<ExtArgs> | null
+  where?: Prisma.ExternalActionExecutionWhereInput
+  orderBy?: Prisma.ExternalActionExecutionOrderByWithRelationInput | Prisma.ExternalActionExecutionOrderByWithRelationInput[]
+  cursor?: Prisma.ExternalActionExecutionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExternalActionExecutionScalarFieldEnum | Prisma.ExternalActionExecutionScalarFieldEnum[]
 }
 
 /**

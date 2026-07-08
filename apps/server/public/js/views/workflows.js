@@ -9,7 +9,7 @@ let selectedLineId = "";
 const RULE_FIELDS = ["", "status", "confidence", "raw", "content", "message", "result", "files", "artifacts", "success", "error"];
 const RULE_OPERATORS = ["ALWAYS", "EQUALS", "GREATER_THAN", "CONTAINS"];
 const RULE_VALUES = ["", "ANY_OUTPUT", "SPLIT", "MERGED", "COMPLETE", "APPROVED", "REJECTED", "READY_FOR_REVIEW", "CODE_TASK", "SUPPORT_TASK", "USER_INPUT", "UNKNOWN", "SUCCESS", "FAILED", "true", "false"];
-const LINE_TYPES = ["NORMAL", "SPLIT", "MERGE", "RETRY", "FALLBACK"];
+const LINE_TYPES = ["NORMAL", "SPLIT", "MERGE", "HUMAN_WAIT", "RETRY", "FALLBACK"];
 const PAYLOAD_MODES = ["FULL_OUTPUT", "SELECT_PATH", "TEMPLATE"];
 const MERGE_STRATEGIES = ["WAIT_FOR_ALL", "WAIT_FOR_ANY", "WAIT_FOR_N"];
 const ARTIFACT_OPERATIONS = ["", "EXTRACT_ROWS_CSV", "MERGE_ROWS_CSV", "RENDER_REPORT_PDF"];
@@ -37,6 +37,14 @@ function workflowOptions() {
 
 function agentOptions(selected) {
   return '<option value="">auto entry agent</option>' + state.agents.map(agent => '<option value="' + esc(agent.id) + '"' + (String(agent.id) === String(selected) ? ' selected' : '') + '>' + esc(prettyName(agent.name)) + '</option>').join('');
+}
+
+function humanOptions(selected) {
+  const humans = state.humanAgents || [];
+  return '<option value="">any human / unassigned</option>' + humans.map(human => {
+    const label = human.displayName + (human.roleTitle ? ' / ' + human.roleTitle : '') + (human.email ? ' / ' + human.email : '');
+    return '<option value="' + esc(human.id) + '"' + (String(human.id) === String(selected) ? ' selected' : '') + '>' + esc(label) + '</option>';
+  }).join('');
 }
 
 function agentIdForName(name) {
@@ -130,6 +138,8 @@ export function renderWorkflowTable() {
     + '<label>Retry Limit<input class="editor-input" id="retryLimit" type="number" min="0" placeholder="3"></label>'
     + '<label>Retry Prompt<input class="editor-input" id="retryPrompt" placeholder="Fix previous output because {{reasons}}"></label>'
     + '<label>Fallback Order<input class="editor-input" id="fallbackOrder" type="number" min="0" placeholder="99"></label>'
+    + '<label>Human Assignee<select class="editor-input" id="humanAssigneeId"></select></label>'
+    + '<label class="wide">Human Instructions<textarea class="editor-textarea" id="humanInstructions" placeholder="Tell the human what to approve, review, or answer before the next AI worker continues."></textarea></label>'
     + '<label>Active<select class="editor-input" id="lineActive"><option value="true">true</option><option value="false">false</option></select></label>'
     + '<label>Loop Closing<select class="editor-input" id="lineLoopClosing"><option value="false">false</option><option value="true">true</option></select></label>'
     + '<div class="editor-actions wide"><button class="mini-btn" data-action="saveLineConfig">Save Line</button><button class="mini-btn" data-action="createLineConfig">Create As New</button><button class="mini-btn danger" data-action="deleteLineConfig">Delete Line</button><span id="lineEditorStatus" class="editor-status">Ready.</span></div>'
@@ -240,8 +250,10 @@ export function fillLineEditor(id) {
   const target = line ? agentIdForName(line.to) : (state.agents[1]?.id || state.agents[0]?.id || '');
   const sourceEl = document.getElementById('lineSource');
   const targetEl = document.getElementById('lineTarget');
+  const humanEl = document.getElementById('humanAssigneeId');
   if (sourceEl) sourceEl.innerHTML = agentOptions(source);
   if (targetEl) targetEl.innerHTML = agentOptions(target);
+  if (humanEl) humanEl.innerHTML = humanOptions(line?.humanAssigneeId || '');
 
   set('lineName', line?.name || '');
   set('lineType', line?.lineType || 'NORMAL');
@@ -265,6 +277,8 @@ export function fillLineEditor(id) {
   set('retryLimit', line?.retryLimit ?? '');
   set('retryPrompt', line?.retryPrompt || '');
   set('fallbackOrder', line?.fallbackOrder ?? '');
+  set('humanAssigneeId', line?.humanAssigneeId || '');
+  set('humanInstructions', line?.humanInstructions || '');
   set('lineActive', line?.isActive === false ? 'false' : 'true');
   set('lineLoopClosing', line?.isLoopClosing ? 'true' : 'false');
   syncLineRuleControls();
@@ -322,6 +336,8 @@ function readLineEditor() {
     retryLimit: blankToNull(getValue('retryLimit')),
     retryPrompt: blankToNull(getValue('retryPrompt')),
     fallbackOrder: blankToNull(getValue('fallbackOrder')),
+    humanAssigneeId: blankToNull(getValue('humanAssigneeId')),
+    humanInstructions: blankToNull(getValue('humanInstructions')),
     priority: Number(getValue('linePriority') || 0),
     isActive: getValue('lineActive') !== 'false',
     isLoopClosing: getValue('lineLoopClosing') === 'true'

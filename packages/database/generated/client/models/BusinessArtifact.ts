@@ -230,6 +230,7 @@ export type BusinessArtifactWhereInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingListRelationFilter
   versionSnapshots?: Prisma.FileVersionSnapshotListRelationFilter
   conflictEvents?: Prisma.ConflictEventListRelationFilter
+  externalResourceMaps?: Prisma.ExternalResourceMapListRelationFilter
 }
 
 export type BusinessArtifactOrderByWithRelationInput = {
@@ -248,6 +249,7 @@ export type BusinessArtifactOrderByWithRelationInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingOrderByRelationAggregateInput
   versionSnapshots?: Prisma.FileVersionSnapshotOrderByRelationAggregateInput
   conflictEvents?: Prisma.ConflictEventOrderByRelationAggregateInput
+  externalResourceMaps?: Prisma.ExternalResourceMapOrderByRelationAggregateInput
 }
 
 export type BusinessArtifactWhereUniqueInput = Prisma.AtLeast<{
@@ -269,6 +271,7 @@ export type BusinessArtifactWhereUniqueInput = Prisma.AtLeast<{
   workflowFileBindings?: Prisma.WorkflowFileBindingListRelationFilter
   versionSnapshots?: Prisma.FileVersionSnapshotListRelationFilter
   conflictEvents?: Prisma.ConflictEventListRelationFilter
+  externalResourceMaps?: Prisma.ExternalResourceMapListRelationFilter
 }, "id">
 
 export type BusinessArtifactOrderByWithAggregationInput = {
@@ -320,6 +323,7 @@ export type BusinessArtifactCreateInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingCreateNestedManyWithoutBusinessArtifactInput
   versionSnapshots?: Prisma.FileVersionSnapshotCreateNestedManyWithoutBusinessArtifactInput
   conflictEvents?: Prisma.ConflictEventCreateNestedManyWithoutBusinessArtifactInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutBusinessArtifactInput
 }
 
 export type BusinessArtifactUncheckedCreateInput = {
@@ -337,6 +341,7 @@ export type BusinessArtifactUncheckedCreateInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedCreateNestedManyWithoutBusinessArtifactInput
   versionSnapshots?: Prisma.FileVersionSnapshotUncheckedCreateNestedManyWithoutBusinessArtifactInput
   conflictEvents?: Prisma.ConflictEventUncheckedCreateNestedManyWithoutBusinessArtifactInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutBusinessArtifactInput
 }
 
 export type BusinessArtifactUpdateInput = {
@@ -354,6 +359,7 @@ export type BusinessArtifactUpdateInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingUpdateManyWithoutBusinessArtifactNestedInput
   versionSnapshots?: Prisma.FileVersionSnapshotUpdateManyWithoutBusinessArtifactNestedInput
   conflictEvents?: Prisma.ConflictEventUpdateManyWithoutBusinessArtifactNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutBusinessArtifactNestedInput
 }
 
 export type BusinessArtifactUncheckedUpdateInput = {
@@ -371,6 +377,7 @@ export type BusinessArtifactUncheckedUpdateInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedUpdateManyWithoutBusinessArtifactNestedInput
   versionSnapshots?: Prisma.FileVersionSnapshotUncheckedUpdateManyWithoutBusinessArtifactNestedInput
   conflictEvents?: Prisma.ConflictEventUncheckedUpdateManyWithoutBusinessArtifactNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutBusinessArtifactNestedInput
 }
 
 export type BusinessArtifactCreateManyInput = {
@@ -485,6 +492,22 @@ export type BusinessArtifactUpdateOneWithoutWorkflowFileBindingsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BusinessArtifactUpdateToOneWithWhereWithoutWorkflowFileBindingsInput, Prisma.BusinessArtifactUpdateWithoutWorkflowFileBindingsInput>, Prisma.BusinessArtifactUncheckedUpdateWithoutWorkflowFileBindingsInput>
 }
 
+export type BusinessArtifactCreateNestedOneWithoutExternalResourceMapsInput = {
+  create?: Prisma.XOR<Prisma.BusinessArtifactCreateWithoutExternalResourceMapsInput, Prisma.BusinessArtifactUncheckedCreateWithoutExternalResourceMapsInput>
+  connectOrCreate?: Prisma.BusinessArtifactCreateOrConnectWithoutExternalResourceMapsInput
+  connect?: Prisma.BusinessArtifactWhereUniqueInput
+}
+
+export type BusinessArtifactUpdateOneWithoutExternalResourceMapsNestedInput = {
+  create?: Prisma.XOR<Prisma.BusinessArtifactCreateWithoutExternalResourceMapsInput, Prisma.BusinessArtifactUncheckedCreateWithoutExternalResourceMapsInput>
+  connectOrCreate?: Prisma.BusinessArtifactCreateOrConnectWithoutExternalResourceMapsInput
+  upsert?: Prisma.BusinessArtifactUpsertWithoutExternalResourceMapsInput
+  disconnect?: Prisma.BusinessArtifactWhereInput | boolean
+  delete?: Prisma.BusinessArtifactWhereInput | boolean
+  connect?: Prisma.BusinessArtifactWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BusinessArtifactUpdateToOneWithWhereWithoutExternalResourceMapsInput, Prisma.BusinessArtifactUpdateWithoutExternalResourceMapsInput>, Prisma.BusinessArtifactUncheckedUpdateWithoutExternalResourceMapsInput>
+}
+
 export type BusinessArtifactCreateNestedManyWithoutSourceRecordInput = {
   create?: Prisma.XOR<Prisma.BusinessArtifactCreateWithoutSourceRecordInput, Prisma.BusinessArtifactUncheckedCreateWithoutSourceRecordInput> | Prisma.BusinessArtifactCreateWithoutSourceRecordInput[] | Prisma.BusinessArtifactUncheckedCreateWithoutSourceRecordInput[]
   connectOrCreate?: Prisma.BusinessArtifactCreateOrConnectWithoutSourceRecordInput | Prisma.BusinessArtifactCreateOrConnectWithoutSourceRecordInput[]
@@ -573,6 +596,7 @@ export type BusinessArtifactCreateWithoutWorkflowFileBindingsInput = {
   sourceRecord?: Prisma.CleanRecordCreateNestedOneWithoutArtifactsInput
   versionSnapshots?: Prisma.FileVersionSnapshotCreateNestedManyWithoutBusinessArtifactInput
   conflictEvents?: Prisma.ConflictEventCreateNestedManyWithoutBusinessArtifactInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutBusinessArtifactInput
 }
 
 export type BusinessArtifactUncheckedCreateWithoutWorkflowFileBindingsInput = {
@@ -589,6 +613,7 @@ export type BusinessArtifactUncheckedCreateWithoutWorkflowFileBindingsInput = {
   updatedAt?: Date | string
   versionSnapshots?: Prisma.FileVersionSnapshotUncheckedCreateNestedManyWithoutBusinessArtifactInput
   conflictEvents?: Prisma.ConflictEventUncheckedCreateNestedManyWithoutBusinessArtifactInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutBusinessArtifactInput
 }
 
 export type BusinessArtifactCreateOrConnectWithoutWorkflowFileBindingsInput = {
@@ -621,6 +646,7 @@ export type BusinessArtifactUpdateWithoutWorkflowFileBindingsInput = {
   sourceRecord?: Prisma.CleanRecordUpdateOneWithoutArtifactsNestedInput
   versionSnapshots?: Prisma.FileVersionSnapshotUpdateManyWithoutBusinessArtifactNestedInput
   conflictEvents?: Prisma.ConflictEventUpdateManyWithoutBusinessArtifactNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutBusinessArtifactNestedInput
 }
 
 export type BusinessArtifactUncheckedUpdateWithoutWorkflowFileBindingsInput = {
@@ -635,6 +661,91 @@ export type BusinessArtifactUncheckedUpdateWithoutWorkflowFileBindingsInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedUpdateManyWithoutBusinessArtifactNestedInput
+  conflictEvents?: Prisma.ConflictEventUncheckedUpdateManyWithoutBusinessArtifactNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutBusinessArtifactNestedInput
+}
+
+export type BusinessArtifactCreateWithoutExternalResourceMapsInput = {
+  id?: string
+  title: string
+  artifactType: string
+  filePath?: string | null
+  mimeType?: string | null
+  projectKey?: string | null
+  sessionId?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sourceRecord?: Prisma.CleanRecordCreateNestedOneWithoutArtifactsInput
+  workflowFileBindings?: Prisma.WorkflowFileBindingCreateNestedManyWithoutBusinessArtifactInput
+  versionSnapshots?: Prisma.FileVersionSnapshotCreateNestedManyWithoutBusinessArtifactInput
+  conflictEvents?: Prisma.ConflictEventCreateNestedManyWithoutBusinessArtifactInput
+}
+
+export type BusinessArtifactUncheckedCreateWithoutExternalResourceMapsInput = {
+  id?: string
+  title: string
+  artifactType: string
+  filePath?: string | null
+  mimeType?: string | null
+  projectKey?: string | null
+  sourceRecordId?: string | null
+  sessionId?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedCreateNestedManyWithoutBusinessArtifactInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUncheckedCreateNestedManyWithoutBusinessArtifactInput
+  conflictEvents?: Prisma.ConflictEventUncheckedCreateNestedManyWithoutBusinessArtifactInput
+}
+
+export type BusinessArtifactCreateOrConnectWithoutExternalResourceMapsInput = {
+  where: Prisma.BusinessArtifactWhereUniqueInput
+  create: Prisma.XOR<Prisma.BusinessArtifactCreateWithoutExternalResourceMapsInput, Prisma.BusinessArtifactUncheckedCreateWithoutExternalResourceMapsInput>
+}
+
+export type BusinessArtifactUpsertWithoutExternalResourceMapsInput = {
+  update: Prisma.XOR<Prisma.BusinessArtifactUpdateWithoutExternalResourceMapsInput, Prisma.BusinessArtifactUncheckedUpdateWithoutExternalResourceMapsInput>
+  create: Prisma.XOR<Prisma.BusinessArtifactCreateWithoutExternalResourceMapsInput, Prisma.BusinessArtifactUncheckedCreateWithoutExternalResourceMapsInput>
+  where?: Prisma.BusinessArtifactWhereInput
+}
+
+export type BusinessArtifactUpdateToOneWithWhereWithoutExternalResourceMapsInput = {
+  where?: Prisma.BusinessArtifactWhereInput
+  data: Prisma.XOR<Prisma.BusinessArtifactUpdateWithoutExternalResourceMapsInput, Prisma.BusinessArtifactUncheckedUpdateWithoutExternalResourceMapsInput>
+}
+
+export type BusinessArtifactUpdateWithoutExternalResourceMapsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  artifactType?: Prisma.StringFieldUpdateOperationsInput | string
+  filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sourceRecord?: Prisma.CleanRecordUpdateOneWithoutArtifactsNestedInput
+  workflowFileBindings?: Prisma.WorkflowFileBindingUpdateManyWithoutBusinessArtifactNestedInput
+  versionSnapshots?: Prisma.FileVersionSnapshotUpdateManyWithoutBusinessArtifactNestedInput
+  conflictEvents?: Prisma.ConflictEventUpdateManyWithoutBusinessArtifactNestedInput
+}
+
+export type BusinessArtifactUncheckedUpdateWithoutExternalResourceMapsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  artifactType?: Prisma.StringFieldUpdateOperationsInput | string
+  filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedUpdateManyWithoutBusinessArtifactNestedInput
   versionSnapshots?: Prisma.FileVersionSnapshotUncheckedUpdateManyWithoutBusinessArtifactNestedInput
   conflictEvents?: Prisma.ConflictEventUncheckedUpdateManyWithoutBusinessArtifactNestedInput
 }
@@ -653,6 +764,7 @@ export type BusinessArtifactCreateWithoutSourceRecordInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingCreateNestedManyWithoutBusinessArtifactInput
   versionSnapshots?: Prisma.FileVersionSnapshotCreateNestedManyWithoutBusinessArtifactInput
   conflictEvents?: Prisma.ConflictEventCreateNestedManyWithoutBusinessArtifactInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutBusinessArtifactInput
 }
 
 export type BusinessArtifactUncheckedCreateWithoutSourceRecordInput = {
@@ -669,6 +781,7 @@ export type BusinessArtifactUncheckedCreateWithoutSourceRecordInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedCreateNestedManyWithoutBusinessArtifactInput
   versionSnapshots?: Prisma.FileVersionSnapshotUncheckedCreateNestedManyWithoutBusinessArtifactInput
   conflictEvents?: Prisma.ConflictEventUncheckedCreateNestedManyWithoutBusinessArtifactInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutBusinessArtifactInput
 }
 
 export type BusinessArtifactCreateOrConnectWithoutSourceRecordInput = {
@@ -728,6 +841,7 @@ export type BusinessArtifactCreateWithoutVersionSnapshotsInput = {
   sourceRecord?: Prisma.CleanRecordCreateNestedOneWithoutArtifactsInput
   workflowFileBindings?: Prisma.WorkflowFileBindingCreateNestedManyWithoutBusinessArtifactInput
   conflictEvents?: Prisma.ConflictEventCreateNestedManyWithoutBusinessArtifactInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutBusinessArtifactInput
 }
 
 export type BusinessArtifactUncheckedCreateWithoutVersionSnapshotsInput = {
@@ -744,6 +858,7 @@ export type BusinessArtifactUncheckedCreateWithoutVersionSnapshotsInput = {
   updatedAt?: Date | string
   workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedCreateNestedManyWithoutBusinessArtifactInput
   conflictEvents?: Prisma.ConflictEventUncheckedCreateNestedManyWithoutBusinessArtifactInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutBusinessArtifactInput
 }
 
 export type BusinessArtifactCreateOrConnectWithoutVersionSnapshotsInput = {
@@ -776,6 +891,7 @@ export type BusinessArtifactUpdateWithoutVersionSnapshotsInput = {
   sourceRecord?: Prisma.CleanRecordUpdateOneWithoutArtifactsNestedInput
   workflowFileBindings?: Prisma.WorkflowFileBindingUpdateManyWithoutBusinessArtifactNestedInput
   conflictEvents?: Prisma.ConflictEventUpdateManyWithoutBusinessArtifactNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutBusinessArtifactNestedInput
 }
 
 export type BusinessArtifactUncheckedUpdateWithoutVersionSnapshotsInput = {
@@ -792,6 +908,7 @@ export type BusinessArtifactUncheckedUpdateWithoutVersionSnapshotsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedUpdateManyWithoutBusinessArtifactNestedInput
   conflictEvents?: Prisma.ConflictEventUncheckedUpdateManyWithoutBusinessArtifactNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutBusinessArtifactNestedInput
 }
 
 export type BusinessArtifactCreateWithoutConflictEventsInput = {
@@ -808,6 +925,7 @@ export type BusinessArtifactCreateWithoutConflictEventsInput = {
   sourceRecord?: Prisma.CleanRecordCreateNestedOneWithoutArtifactsInput
   workflowFileBindings?: Prisma.WorkflowFileBindingCreateNestedManyWithoutBusinessArtifactInput
   versionSnapshots?: Prisma.FileVersionSnapshotCreateNestedManyWithoutBusinessArtifactInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutBusinessArtifactInput
 }
 
 export type BusinessArtifactUncheckedCreateWithoutConflictEventsInput = {
@@ -824,6 +942,7 @@ export type BusinessArtifactUncheckedCreateWithoutConflictEventsInput = {
   updatedAt?: Date | string
   workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedCreateNestedManyWithoutBusinessArtifactInput
   versionSnapshots?: Prisma.FileVersionSnapshotUncheckedCreateNestedManyWithoutBusinessArtifactInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutBusinessArtifactInput
 }
 
 export type BusinessArtifactCreateOrConnectWithoutConflictEventsInput = {
@@ -856,6 +975,7 @@ export type BusinessArtifactUpdateWithoutConflictEventsInput = {
   sourceRecord?: Prisma.CleanRecordUpdateOneWithoutArtifactsNestedInput
   workflowFileBindings?: Prisma.WorkflowFileBindingUpdateManyWithoutBusinessArtifactNestedInput
   versionSnapshots?: Prisma.FileVersionSnapshotUpdateManyWithoutBusinessArtifactNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutBusinessArtifactNestedInput
 }
 
 export type BusinessArtifactUncheckedUpdateWithoutConflictEventsInput = {
@@ -872,6 +992,7 @@ export type BusinessArtifactUncheckedUpdateWithoutConflictEventsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedUpdateManyWithoutBusinessArtifactNestedInput
   versionSnapshots?: Prisma.FileVersionSnapshotUncheckedUpdateManyWithoutBusinessArtifactNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutBusinessArtifactNestedInput
 }
 
 export type BusinessArtifactCreateManySourceRecordInput = {
@@ -901,6 +1022,7 @@ export type BusinessArtifactUpdateWithoutSourceRecordInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingUpdateManyWithoutBusinessArtifactNestedInput
   versionSnapshots?: Prisma.FileVersionSnapshotUpdateManyWithoutBusinessArtifactNestedInput
   conflictEvents?: Prisma.ConflictEventUpdateManyWithoutBusinessArtifactNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutBusinessArtifactNestedInput
 }
 
 export type BusinessArtifactUncheckedUpdateWithoutSourceRecordInput = {
@@ -917,6 +1039,7 @@ export type BusinessArtifactUncheckedUpdateWithoutSourceRecordInput = {
   workflowFileBindings?: Prisma.WorkflowFileBindingUncheckedUpdateManyWithoutBusinessArtifactNestedInput
   versionSnapshots?: Prisma.FileVersionSnapshotUncheckedUpdateManyWithoutBusinessArtifactNestedInput
   conflictEvents?: Prisma.ConflictEventUncheckedUpdateManyWithoutBusinessArtifactNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutBusinessArtifactNestedInput
 }
 
 export type BusinessArtifactUncheckedUpdateManyWithoutSourceRecordInput = {
@@ -941,12 +1064,14 @@ export type BusinessArtifactCountOutputType = {
   workflowFileBindings: number
   versionSnapshots: number
   conflictEvents: number
+  externalResourceMaps: number
 }
 
 export type BusinessArtifactCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   workflowFileBindings?: boolean | BusinessArtifactCountOutputTypeCountWorkflowFileBindingsArgs
   versionSnapshots?: boolean | BusinessArtifactCountOutputTypeCountVersionSnapshotsArgs
   conflictEvents?: boolean | BusinessArtifactCountOutputTypeCountConflictEventsArgs
+  externalResourceMaps?: boolean | BusinessArtifactCountOutputTypeCountExternalResourceMapsArgs
 }
 
 /**
@@ -980,6 +1105,13 @@ export type BusinessArtifactCountOutputTypeCountConflictEventsArgs<ExtArgs exten
   where?: Prisma.ConflictEventWhereInput
 }
 
+/**
+ * BusinessArtifactCountOutputType without action
+ */
+export type BusinessArtifactCountOutputTypeCountExternalResourceMapsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExternalResourceMapWhereInput
+}
+
 
 export type BusinessArtifactSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -997,6 +1129,7 @@ export type BusinessArtifactSelect<ExtArgs extends runtime.Types.Extensions.Inte
   workflowFileBindings?: boolean | Prisma.BusinessArtifact$workflowFileBindingsArgs<ExtArgs>
   versionSnapshots?: boolean | Prisma.BusinessArtifact$versionSnapshotsArgs<ExtArgs>
   conflictEvents?: boolean | Prisma.BusinessArtifact$conflictEventsArgs<ExtArgs>
+  externalResourceMaps?: boolean | Prisma.BusinessArtifact$externalResourceMapsArgs<ExtArgs>
   _count?: boolean | Prisma.BusinessArtifactCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["businessArtifact"]>
 
@@ -1050,6 +1183,7 @@ export type BusinessArtifactInclude<ExtArgs extends runtime.Types.Extensions.Int
   workflowFileBindings?: boolean | Prisma.BusinessArtifact$workflowFileBindingsArgs<ExtArgs>
   versionSnapshots?: boolean | Prisma.BusinessArtifact$versionSnapshotsArgs<ExtArgs>
   conflictEvents?: boolean | Prisma.BusinessArtifact$conflictEventsArgs<ExtArgs>
+  externalResourceMaps?: boolean | Prisma.BusinessArtifact$externalResourceMapsArgs<ExtArgs>
   _count?: boolean | Prisma.BusinessArtifactCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BusinessArtifactIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1066,6 +1200,7 @@ export type $BusinessArtifactPayload<ExtArgs extends runtime.Types.Extensions.In
     workflowFileBindings: Prisma.$WorkflowFileBindingPayload<ExtArgs>[]
     versionSnapshots: Prisma.$FileVersionSnapshotPayload<ExtArgs>[]
     conflictEvents: Prisma.$ConflictEventPayload<ExtArgs>[]
+    externalResourceMaps: Prisma.$ExternalResourceMapPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1477,6 +1612,7 @@ export interface Prisma__BusinessArtifactClient<T, Null = never, ExtArgs extends
   workflowFileBindings<T extends Prisma.BusinessArtifact$workflowFileBindingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessArtifact$workflowFileBindingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowFileBindingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   versionSnapshots<T extends Prisma.BusinessArtifact$versionSnapshotsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessArtifact$versionSnapshotsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FileVersionSnapshotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   conflictEvents<T extends Prisma.BusinessArtifact$conflictEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessArtifact$conflictEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConflictEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  externalResourceMaps<T extends Prisma.BusinessArtifact$externalResourceMapsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessArtifact$externalResourceMapsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExternalResourceMapPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2006,6 +2142,30 @@ export type BusinessArtifact$conflictEventsArgs<ExtArgs extends runtime.Types.Ex
   take?: number
   skip?: number
   distinct?: Prisma.ConflictEventScalarFieldEnum | Prisma.ConflictEventScalarFieldEnum[]
+}
+
+/**
+ * BusinessArtifact.externalResourceMaps
+ */
+export type BusinessArtifact$externalResourceMapsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExternalResourceMap
+   */
+  select?: Prisma.ExternalResourceMapSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExternalResourceMap
+   */
+  omit?: Prisma.ExternalResourceMapOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExternalResourceMapInclude<ExtArgs> | null
+  where?: Prisma.ExternalResourceMapWhereInput
+  orderBy?: Prisma.ExternalResourceMapOrderByWithRelationInput | Prisma.ExternalResourceMapOrderByWithRelationInput[]
+  cursor?: Prisma.ExternalResourceMapWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExternalResourceMapScalarFieldEnum | Prisma.ExternalResourceMapScalarFieldEnum[]
 }
 
 /**

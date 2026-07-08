@@ -51,6 +51,7 @@ export const OrchestrationLineType = {
   NORMAL: 'NORMAL',
   SPLIT: 'SPLIT',
   MERGE: 'MERGE',
+  HUMAN_WAIT: 'HUMAN_WAIT',
   RETRY: 'RETRY',
   FALLBACK: 'FALLBACK'
 } as const

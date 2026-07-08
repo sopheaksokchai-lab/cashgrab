@@ -57,6 +57,8 @@ export type OrchestrationLineMinAggregateOutputType = {
   retryLimit: number | null
   retryPrompt: string | null
   fallbackOrder: number | null
+  humanAssigneeId: string | null
+  humanInstructions: string | null
   artifactOperation: string | null
   artifactInputType: string | null
   artifactSchema: string | null
@@ -83,6 +85,8 @@ export type OrchestrationLineMaxAggregateOutputType = {
   retryLimit: number | null
   retryPrompt: string | null
   fallbackOrder: number | null
+  humanAssigneeId: string | null
+  humanInstructions: string | null
   artifactOperation: string | null
   artifactInputType: string | null
   artifactSchema: string | null
@@ -110,6 +114,8 @@ export type OrchestrationLineCountAggregateOutputType = {
   retryLimit: number
   retryPrompt: number
   fallbackOrder: number
+  humanAssigneeId: number
+  humanInstructions: number
   artifactOperation: number
   artifactInputType: number
   artifactSchema: number
@@ -154,6 +160,8 @@ export type OrchestrationLineMinAggregateInputType = {
   retryLimit?: true
   retryPrompt?: true
   fallbackOrder?: true
+  humanAssigneeId?: true
+  humanInstructions?: true
   artifactOperation?: true
   artifactInputType?: true
   artifactSchema?: true
@@ -180,6 +188,8 @@ export type OrchestrationLineMaxAggregateInputType = {
   retryLimit?: true
   retryPrompt?: true
   fallbackOrder?: true
+  humanAssigneeId?: true
+  humanInstructions?: true
   artifactOperation?: true
   artifactInputType?: true
   artifactSchema?: true
@@ -207,6 +217,8 @@ export type OrchestrationLineCountAggregateInputType = {
   retryLimit?: true
   retryPrompt?: true
   fallbackOrder?: true
+  humanAssigneeId?: true
+  humanInstructions?: true
   artifactOperation?: true
   artifactInputType?: true
   artifactSchema?: true
@@ -323,6 +335,8 @@ export type OrchestrationLineGroupByOutputType = {
   retryLimit: number | null
   retryPrompt: string | null
   fallbackOrder: number | null
+  humanAssigneeId: string | null
+  humanInstructions: string | null
   artifactOperation: string | null
   artifactInputType: string | null
   artifactSchema: string | null
@@ -375,6 +389,8 @@ export type OrchestrationLineWhereInput = {
   retryLimit?: Prisma.IntNullableFilter<"OrchestrationLine"> | number | null
   retryPrompt?: Prisma.StringNullableFilter<"OrchestrationLine"> | string | null
   fallbackOrder?: Prisma.IntNullableFilter<"OrchestrationLine"> | number | null
+  humanAssigneeId?: Prisma.StringNullableFilter<"OrchestrationLine"> | string | null
+  humanInstructions?: Prisma.StringNullableFilter<"OrchestrationLine"> | string | null
   artifactOperation?: Prisma.StringNullableFilter<"OrchestrationLine"> | string | null
   artifactInputType?: Prisma.StringNullableFilter<"OrchestrationLine"> | string | null
   artifactSchema?: Prisma.StringNullableFilter<"OrchestrationLine"> | string | null
@@ -408,6 +424,8 @@ export type OrchestrationLineOrderByWithRelationInput = {
   retryLimit?: Prisma.SortOrderInput | Prisma.SortOrder
   retryPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
   fallbackOrder?: Prisma.SortOrderInput | Prisma.SortOrder
+  humanAssigneeId?: Prisma.SortOrderInput | Prisma.SortOrder
+  humanInstructions?: Prisma.SortOrderInput | Prisma.SortOrder
   artifactOperation?: Prisma.SortOrderInput | Prisma.SortOrder
   artifactInputType?: Prisma.SortOrderInput | Prisma.SortOrder
   artifactSchema?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -445,6 +463,8 @@ export type OrchestrationLineWhereUniqueInput = Prisma.AtLeast<{
   retryLimit?: Prisma.IntNullableFilter<"OrchestrationLine"> | number | null
   retryPrompt?: Prisma.StringNullableFilter<"OrchestrationLine"> | string | null
   fallbackOrder?: Prisma.IntNullableFilter<"OrchestrationLine"> | number | null
+  humanAssigneeId?: Prisma.StringNullableFilter<"OrchestrationLine"> | string | null
+  humanInstructions?: Prisma.StringNullableFilter<"OrchestrationLine"> | string | null
   artifactOperation?: Prisma.StringNullableFilter<"OrchestrationLine"> | string | null
   artifactInputType?: Prisma.StringNullableFilter<"OrchestrationLine"> | string | null
   artifactSchema?: Prisma.StringNullableFilter<"OrchestrationLine"> | string | null
@@ -478,6 +498,8 @@ export type OrchestrationLineOrderByWithAggregationInput = {
   retryLimit?: Prisma.SortOrderInput | Prisma.SortOrder
   retryPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
   fallbackOrder?: Prisma.SortOrderInput | Prisma.SortOrder
+  humanAssigneeId?: Prisma.SortOrderInput | Prisma.SortOrder
+  humanInstructions?: Prisma.SortOrderInput | Prisma.SortOrder
   artifactOperation?: Prisma.SortOrderInput | Prisma.SortOrder
   artifactInputType?: Prisma.SortOrderInput | Prisma.SortOrder
   artifactSchema?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -515,6 +537,8 @@ export type OrchestrationLineScalarWhereWithAggregatesInput = {
   retryLimit?: Prisma.IntNullableWithAggregatesFilter<"OrchestrationLine"> | number | null
   retryPrompt?: Prisma.StringNullableWithAggregatesFilter<"OrchestrationLine"> | string | null
   fallbackOrder?: Prisma.IntNullableWithAggregatesFilter<"OrchestrationLine"> | number | null
+  humanAssigneeId?: Prisma.StringNullableWithAggregatesFilter<"OrchestrationLine"> | string | null
+  humanInstructions?: Prisma.StringNullableWithAggregatesFilter<"OrchestrationLine"> | string | null
   artifactOperation?: Prisma.StringNullableWithAggregatesFilter<"OrchestrationLine"> | string | null
   artifactInputType?: Prisma.StringNullableWithAggregatesFilter<"OrchestrationLine"> | string | null
   artifactSchema?: Prisma.StringNullableWithAggregatesFilter<"OrchestrationLine"> | string | null
@@ -541,6 +565,8 @@ export type OrchestrationLineCreateInput = {
   retryLimit?: number | null
   retryPrompt?: string | null
   fallbackOrder?: number | null
+  humanAssigneeId?: string | null
+  humanInstructions?: string | null
   artifactOperation?: string | null
   artifactInputType?: string | null
   artifactSchema?: string | null
@@ -574,6 +600,8 @@ export type OrchestrationLineUncheckedCreateInput = {
   retryLimit?: number | null
   retryPrompt?: string | null
   fallbackOrder?: number | null
+  humanAssigneeId?: string | null
+  humanInstructions?: string | null
   artifactOperation?: string | null
   artifactInputType?: string | null
   artifactSchema?: string | null
@@ -601,6 +629,8 @@ export type OrchestrationLineUpdateInput = {
   retryLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   retryPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fallbackOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  humanAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactOperation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactInputType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -634,6 +664,8 @@ export type OrchestrationLineUncheckedUpdateInput = {
   retryLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   retryPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fallbackOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  humanAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactOperation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactInputType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -664,6 +696,8 @@ export type OrchestrationLineCreateManyInput = {
   retryLimit?: number | null
   retryPrompt?: string | null
   fallbackOrder?: number | null
+  humanAssigneeId?: string | null
+  humanInstructions?: string | null
   artifactOperation?: string | null
   artifactInputType?: string | null
   artifactSchema?: string | null
@@ -690,6 +724,8 @@ export type OrchestrationLineUpdateManyMutationInput = {
   retryLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   retryPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fallbackOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  humanAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactOperation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactInputType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -719,6 +755,8 @@ export type OrchestrationLineUncheckedUpdateManyInput = {
   retryLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   retryPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fallbackOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  humanAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactOperation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactInputType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -765,6 +803,8 @@ export type OrchestrationLineCountOrderByAggregateInput = {
   retryLimit?: Prisma.SortOrder
   retryPrompt?: Prisma.SortOrder
   fallbackOrder?: Prisma.SortOrder
+  humanAssigneeId?: Prisma.SortOrder
+  humanInstructions?: Prisma.SortOrder
   artifactOperation?: Prisma.SortOrder
   artifactInputType?: Prisma.SortOrder
   artifactSchema?: Prisma.SortOrder
@@ -800,6 +840,8 @@ export type OrchestrationLineMaxOrderByAggregateInput = {
   retryLimit?: Prisma.SortOrder
   retryPrompt?: Prisma.SortOrder
   fallbackOrder?: Prisma.SortOrder
+  humanAssigneeId?: Prisma.SortOrder
+  humanInstructions?: Prisma.SortOrder
   artifactOperation?: Prisma.SortOrder
   artifactInputType?: Prisma.SortOrder
   artifactSchema?: Prisma.SortOrder
@@ -826,6 +868,8 @@ export type OrchestrationLineMinOrderByAggregateInput = {
   retryLimit?: Prisma.SortOrder
   retryPrompt?: Prisma.SortOrder
   fallbackOrder?: Prisma.SortOrder
+  humanAssigneeId?: Prisma.SortOrder
+  humanInstructions?: Prisma.SortOrder
   artifactOperation?: Prisma.SortOrder
   artifactInputType?: Prisma.SortOrder
   artifactSchema?: Prisma.SortOrder
@@ -1034,6 +1078,8 @@ export type OrchestrationLineCreateWithoutSourceAgentInput = {
   retryLimit?: number | null
   retryPrompt?: string | null
   fallbackOrder?: number | null
+  humanAssigneeId?: string | null
+  humanInstructions?: string | null
   artifactOperation?: string | null
   artifactInputType?: string | null
   artifactSchema?: string | null
@@ -1065,6 +1111,8 @@ export type OrchestrationLineUncheckedCreateWithoutSourceAgentInput = {
   retryLimit?: number | null
   retryPrompt?: string | null
   fallbackOrder?: number | null
+  humanAssigneeId?: string | null
+  humanInstructions?: string | null
   artifactOperation?: string | null
   artifactInputType?: string | null
   artifactSchema?: string | null
@@ -1102,6 +1150,8 @@ export type OrchestrationLineCreateWithoutTargetAgentInput = {
   retryLimit?: number | null
   retryPrompt?: string | null
   fallbackOrder?: number | null
+  humanAssigneeId?: string | null
+  humanInstructions?: string | null
   artifactOperation?: string | null
   artifactInputType?: string | null
   artifactSchema?: string | null
@@ -1133,6 +1183,8 @@ export type OrchestrationLineUncheckedCreateWithoutTargetAgentInput = {
   retryLimit?: number | null
   retryPrompt?: string | null
   fallbackOrder?: number | null
+  humanAssigneeId?: string | null
+  humanInstructions?: string | null
   artifactOperation?: string | null
   artifactInputType?: string | null
   artifactSchema?: string | null
@@ -1192,6 +1244,8 @@ export type OrchestrationLineScalarWhereInput = {
   retryLimit?: Prisma.IntNullableFilter<"OrchestrationLine"> | number | null
   retryPrompt?: Prisma.StringNullableFilter<"OrchestrationLine"> | string | null
   fallbackOrder?: Prisma.IntNullableFilter<"OrchestrationLine"> | number | null
+  humanAssigneeId?: Prisma.StringNullableFilter<"OrchestrationLine"> | string | null
+  humanInstructions?: Prisma.StringNullableFilter<"OrchestrationLine"> | string | null
   artifactOperation?: Prisma.StringNullableFilter<"OrchestrationLine"> | string | null
   artifactInputType?: Prisma.StringNullableFilter<"OrchestrationLine"> | string | null
   artifactSchema?: Prisma.StringNullableFilter<"OrchestrationLine"> | string | null
@@ -1234,6 +1288,8 @@ export type OrchestrationLineCreateWithoutWorkflowInput = {
   retryLimit?: number | null
   retryPrompt?: string | null
   fallbackOrder?: number | null
+  humanAssigneeId?: string | null
+  humanInstructions?: string | null
   artifactOperation?: string | null
   artifactInputType?: string | null
   artifactSchema?: string | null
@@ -1265,6 +1321,8 @@ export type OrchestrationLineUncheckedCreateWithoutWorkflowInput = {
   retryLimit?: number | null
   retryPrompt?: string | null
   fallbackOrder?: number | null
+  humanAssigneeId?: string | null
+  humanInstructions?: string | null
   artifactOperation?: string | null
   artifactInputType?: string | null
   artifactSchema?: string | null
@@ -1318,6 +1376,8 @@ export type OrchestrationLineCreateWithoutTasksInput = {
   retryLimit?: number | null
   retryPrompt?: string | null
   fallbackOrder?: number | null
+  humanAssigneeId?: string | null
+  humanInstructions?: string | null
   artifactOperation?: string | null
   artifactInputType?: string | null
   artifactSchema?: string | null
@@ -1350,6 +1410,8 @@ export type OrchestrationLineUncheckedCreateWithoutTasksInput = {
   retryLimit?: number | null
   retryPrompt?: string | null
   fallbackOrder?: number | null
+  humanAssigneeId?: string | null
+  humanInstructions?: string | null
   artifactOperation?: string | null
   artifactInputType?: string | null
   artifactSchema?: string | null
@@ -1392,6 +1454,8 @@ export type OrchestrationLineUpdateWithoutTasksInput = {
   retryLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   retryPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fallbackOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  humanAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactOperation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactInputType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1424,6 +1488,8 @@ export type OrchestrationLineUncheckedUpdateWithoutTasksInput = {
   retryLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   retryPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fallbackOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  humanAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactOperation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactInputType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1452,6 +1518,8 @@ export type OrchestrationLineCreateManySourceAgentInput = {
   retryLimit?: number | null
   retryPrompt?: string | null
   fallbackOrder?: number | null
+  humanAssigneeId?: string | null
+  humanInstructions?: string | null
   artifactOperation?: string | null
   artifactInputType?: string | null
   artifactSchema?: string | null
@@ -1480,6 +1548,8 @@ export type OrchestrationLineCreateManyTargetAgentInput = {
   retryLimit?: number | null
   retryPrompt?: string | null
   fallbackOrder?: number | null
+  humanAssigneeId?: string | null
+  humanInstructions?: string | null
   artifactOperation?: string | null
   artifactInputType?: string | null
   artifactSchema?: string | null
@@ -1506,6 +1576,8 @@ export type OrchestrationLineUpdateWithoutSourceAgentInput = {
   retryLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   retryPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fallbackOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  humanAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactOperation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactInputType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1537,6 +1609,8 @@ export type OrchestrationLineUncheckedUpdateWithoutSourceAgentInput = {
   retryLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   retryPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fallbackOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  humanAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactOperation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactInputType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1566,6 +1640,8 @@ export type OrchestrationLineUncheckedUpdateManyWithoutSourceAgentInput = {
   retryLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   retryPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fallbackOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  humanAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactOperation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactInputType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1592,6 +1668,8 @@ export type OrchestrationLineUpdateWithoutTargetAgentInput = {
   retryLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   retryPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fallbackOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  humanAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactOperation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactInputType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1623,6 +1701,8 @@ export type OrchestrationLineUncheckedUpdateWithoutTargetAgentInput = {
   retryLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   retryPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fallbackOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  humanAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactOperation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactInputType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1652,6 +1732,8 @@ export type OrchestrationLineUncheckedUpdateManyWithoutTargetAgentInput = {
   retryLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   retryPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fallbackOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  humanAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactOperation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactInputType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1680,6 +1762,8 @@ export type OrchestrationLineCreateManyWorkflowInput = {
   retryLimit?: number | null
   retryPrompt?: string | null
   fallbackOrder?: number | null
+  humanAssigneeId?: string | null
+  humanInstructions?: string | null
   artifactOperation?: string | null
   artifactInputType?: string | null
   artifactSchema?: string | null
@@ -1706,6 +1790,8 @@ export type OrchestrationLineUpdateWithoutWorkflowInput = {
   retryLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   retryPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fallbackOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  humanAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactOperation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactInputType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1737,6 +1823,8 @@ export type OrchestrationLineUncheckedUpdateWithoutWorkflowInput = {
   retryLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   retryPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fallbackOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  humanAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactOperation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactInputType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1766,6 +1854,8 @@ export type OrchestrationLineUncheckedUpdateManyWithoutWorkflowInput = {
   retryLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   retryPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fallbackOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  humanAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactOperation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactInputType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artifactSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1826,6 +1916,8 @@ export type OrchestrationLineSelect<ExtArgs extends runtime.Types.Extensions.Int
   retryLimit?: boolean
   retryPrompt?: boolean
   fallbackOrder?: boolean
+  humanAssigneeId?: boolean
+  humanInstructions?: boolean
   artifactOperation?: boolean
   artifactInputType?: boolean
   artifactSchema?: boolean
@@ -1860,6 +1952,8 @@ export type OrchestrationLineSelectCreateManyAndReturn<ExtArgs extends runtime.T
   retryLimit?: boolean
   retryPrompt?: boolean
   fallbackOrder?: boolean
+  humanAssigneeId?: boolean
+  humanInstructions?: boolean
   artifactOperation?: boolean
   artifactInputType?: boolean
   artifactSchema?: boolean
@@ -1892,6 +1986,8 @@ export type OrchestrationLineSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   retryLimit?: boolean
   retryPrompt?: boolean
   fallbackOrder?: boolean
+  humanAssigneeId?: boolean
+  humanInstructions?: boolean
   artifactOperation?: boolean
   artifactInputType?: boolean
   artifactSchema?: boolean
@@ -1924,6 +2020,8 @@ export type OrchestrationLineSelectScalar = {
   retryLimit?: boolean
   retryPrompt?: boolean
   fallbackOrder?: boolean
+  humanAssigneeId?: boolean
+  humanInstructions?: boolean
   artifactOperation?: boolean
   artifactInputType?: boolean
   artifactSchema?: boolean
@@ -1935,7 +2033,7 @@ export type OrchestrationLineSelectScalar = {
   isActive?: boolean
 }
 
-export type OrchestrationLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "workflowId" | "sourceAgentId" | "targetAgentId" | "conditionRule" | "lineType" | "payloadMode" | "payloadSelector" | "payloadTemplate" | "splitGroup" | "mergeGroup" | "mergeStrategy" | "requiredCount" | "retryLimit" | "retryPrompt" | "fallbackOrder" | "artifactOperation" | "artifactInputType" | "artifactSchema" | "artifactOutputFormats" | "artifactDedupeKeys" | "artifactFileName" | "isLoopClosing" | "priority" | "isActive", ExtArgs["result"]["orchestrationLine"]>
+export type OrchestrationLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "workflowId" | "sourceAgentId" | "targetAgentId" | "conditionRule" | "lineType" | "payloadMode" | "payloadSelector" | "payloadTemplate" | "splitGroup" | "mergeGroup" | "mergeStrategy" | "requiredCount" | "retryLimit" | "retryPrompt" | "fallbackOrder" | "humanAssigneeId" | "humanInstructions" | "artifactOperation" | "artifactInputType" | "artifactSchema" | "artifactOutputFormats" | "artifactDedupeKeys" | "artifactFileName" | "isLoopClosing" | "priority" | "isActive", ExtArgs["result"]["orchestrationLine"]>
 export type OrchestrationLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   workflow?: boolean | Prisma.OrchestrationLine$workflowArgs<ExtArgs>
   sourceAgent?: boolean | Prisma.AgentConfigDefaultArgs<ExtArgs>
@@ -1980,6 +2078,8 @@ export type $OrchestrationLinePayload<ExtArgs extends runtime.Types.Extensions.I
     retryLimit: number | null
     retryPrompt: string | null
     fallbackOrder: number | null
+    humanAssigneeId: string | null
+    humanInstructions: string | null
     artifactOperation: string | null
     artifactInputType: string | null
     artifactSchema: string | null
@@ -2433,6 +2533,8 @@ export interface OrchestrationLineFieldRefs {
   readonly retryLimit: Prisma.FieldRef<"OrchestrationLine", 'Int'>
   readonly retryPrompt: Prisma.FieldRef<"OrchestrationLine", 'String'>
   readonly fallbackOrder: Prisma.FieldRef<"OrchestrationLine", 'Int'>
+  readonly humanAssigneeId: Prisma.FieldRef<"OrchestrationLine", 'String'>
+  readonly humanInstructions: Prisma.FieldRef<"OrchestrationLine", 'String'>
   readonly artifactOperation: Prisma.FieldRef<"OrchestrationLine", 'String'>
   readonly artifactInputType: Prisma.FieldRef<"OrchestrationLine", 'String'>
   readonly artifactSchema: Prisma.FieldRef<"OrchestrationLine", 'String'>

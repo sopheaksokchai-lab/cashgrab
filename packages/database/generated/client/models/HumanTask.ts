@@ -32,6 +32,10 @@ export type HumanTaskMinAggregateOutputType = {
   assigneeHumanAgentId: string | null
   workflowId: string | null
   sessionId: string | null
+  workflowLineId: string | null
+  parentWorkflowTaskId: string | null
+  targetAgentId: string | null
+  actionType: string | null
   sourceRecordId: string | null
   dueAt: Date | null
   completedAt: Date | null
@@ -47,6 +51,10 @@ export type HumanTaskMaxAggregateOutputType = {
   assigneeHumanAgentId: string | null
   workflowId: string | null
   sessionId: string | null
+  workflowLineId: string | null
+  parentWorkflowTaskId: string | null
+  targetAgentId: string | null
+  actionType: string | null
   sourceRecordId: string | null
   dueAt: Date | null
   completedAt: Date | null
@@ -62,6 +70,12 @@ export type HumanTaskCountAggregateOutputType = {
   assigneeHumanAgentId: number
   workflowId: number
   sessionId: number
+  workflowLineId: number
+  parentWorkflowTaskId: number
+  targetAgentId: number
+  actionType: number
+  inputPayload: number
+  responsePayload: number
   sourceRecordId: number
   dueAt: number
   completedAt: number
@@ -79,6 +93,10 @@ export type HumanTaskMinAggregateInputType = {
   assigneeHumanAgentId?: true
   workflowId?: true
   sessionId?: true
+  workflowLineId?: true
+  parentWorkflowTaskId?: true
+  targetAgentId?: true
+  actionType?: true
   sourceRecordId?: true
   dueAt?: true
   completedAt?: true
@@ -94,6 +112,10 @@ export type HumanTaskMaxAggregateInputType = {
   assigneeHumanAgentId?: true
   workflowId?: true
   sessionId?: true
+  workflowLineId?: true
+  parentWorkflowTaskId?: true
+  targetAgentId?: true
+  actionType?: true
   sourceRecordId?: true
   dueAt?: true
   completedAt?: true
@@ -109,6 +131,12 @@ export type HumanTaskCountAggregateInputType = {
   assigneeHumanAgentId?: true
   workflowId?: true
   sessionId?: true
+  workflowLineId?: true
+  parentWorkflowTaskId?: true
+  targetAgentId?: true
+  actionType?: true
+  inputPayload?: true
+  responsePayload?: true
   sourceRecordId?: true
   dueAt?: true
   completedAt?: true
@@ -197,6 +225,12 @@ export type HumanTaskGroupByOutputType = {
   assigneeHumanAgentId: string | null
   workflowId: string | null
   sessionId: string | null
+  workflowLineId: string | null
+  parentWorkflowTaskId: string | null
+  targetAgentId: string | null
+  actionType: string
+  inputPayload: runtime.JsonValue | null
+  responsePayload: runtime.JsonValue | null
   sourceRecordId: string | null
   dueAt: Date | null
   completedAt: Date | null
@@ -233,6 +267,12 @@ export type HumanTaskWhereInput = {
   assigneeHumanAgentId?: Prisma.StringNullableFilter<"HumanTask"> | string | null
   workflowId?: Prisma.StringNullableFilter<"HumanTask"> | string | null
   sessionId?: Prisma.StringNullableFilter<"HumanTask"> | string | null
+  workflowLineId?: Prisma.StringNullableFilter<"HumanTask"> | string | null
+  parentWorkflowTaskId?: Prisma.StringNullableFilter<"HumanTask"> | string | null
+  targetAgentId?: Prisma.StringNullableFilter<"HumanTask"> | string | null
+  actionType?: Prisma.StringFilter<"HumanTask"> | string
+  inputPayload?: Prisma.JsonNullableFilter<"HumanTask">
+  responsePayload?: Prisma.JsonNullableFilter<"HumanTask">
   sourceRecordId?: Prisma.StringNullableFilter<"HumanTask"> | string | null
   dueAt?: Prisma.DateTimeNullableFilter<"HumanTask"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"HumanTask"> | Date | string | null
@@ -250,6 +290,12 @@ export type HumanTaskOrderByWithRelationInput = {
   assigneeHumanAgentId?: Prisma.SortOrderInput | Prisma.SortOrder
   workflowId?: Prisma.SortOrderInput | Prisma.SortOrder
   sessionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  workflowLineId?: Prisma.SortOrderInput | Prisma.SortOrder
+  parentWorkflowTaskId?: Prisma.SortOrderInput | Prisma.SortOrder
+  targetAgentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  actionType?: Prisma.SortOrder
+  inputPayload?: Prisma.SortOrderInput | Prisma.SortOrder
+  responsePayload?: Prisma.SortOrderInput | Prisma.SortOrder
   sourceRecordId?: Prisma.SortOrderInput | Prisma.SortOrder
   dueAt?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -270,6 +316,12 @@ export type HumanTaskWhereUniqueInput = Prisma.AtLeast<{
   assigneeHumanAgentId?: Prisma.StringNullableFilter<"HumanTask"> | string | null
   workflowId?: Prisma.StringNullableFilter<"HumanTask"> | string | null
   sessionId?: Prisma.StringNullableFilter<"HumanTask"> | string | null
+  workflowLineId?: Prisma.StringNullableFilter<"HumanTask"> | string | null
+  parentWorkflowTaskId?: Prisma.StringNullableFilter<"HumanTask"> | string | null
+  targetAgentId?: Prisma.StringNullableFilter<"HumanTask"> | string | null
+  actionType?: Prisma.StringFilter<"HumanTask"> | string
+  inputPayload?: Prisma.JsonNullableFilter<"HumanTask">
+  responsePayload?: Prisma.JsonNullableFilter<"HumanTask">
   sourceRecordId?: Prisma.StringNullableFilter<"HumanTask"> | string | null
   dueAt?: Prisma.DateTimeNullableFilter<"HumanTask"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"HumanTask"> | Date | string | null
@@ -287,6 +339,12 @@ export type HumanTaskOrderByWithAggregationInput = {
   assigneeHumanAgentId?: Prisma.SortOrderInput | Prisma.SortOrder
   workflowId?: Prisma.SortOrderInput | Prisma.SortOrder
   sessionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  workflowLineId?: Prisma.SortOrderInput | Prisma.SortOrder
+  parentWorkflowTaskId?: Prisma.SortOrderInput | Prisma.SortOrder
+  targetAgentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  actionType?: Prisma.SortOrder
+  inputPayload?: Prisma.SortOrderInput | Prisma.SortOrder
+  responsePayload?: Prisma.SortOrderInput | Prisma.SortOrder
   sourceRecordId?: Prisma.SortOrderInput | Prisma.SortOrder
   dueAt?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -308,6 +366,12 @@ export type HumanTaskScalarWhereWithAggregatesInput = {
   assigneeHumanAgentId?: Prisma.StringNullableWithAggregatesFilter<"HumanTask"> | string | null
   workflowId?: Prisma.StringNullableWithAggregatesFilter<"HumanTask"> | string | null
   sessionId?: Prisma.StringNullableWithAggregatesFilter<"HumanTask"> | string | null
+  workflowLineId?: Prisma.StringNullableWithAggregatesFilter<"HumanTask"> | string | null
+  parentWorkflowTaskId?: Prisma.StringNullableWithAggregatesFilter<"HumanTask"> | string | null
+  targetAgentId?: Prisma.StringNullableWithAggregatesFilter<"HumanTask"> | string | null
+  actionType?: Prisma.StringWithAggregatesFilter<"HumanTask"> | string
+  inputPayload?: Prisma.JsonNullableWithAggregatesFilter<"HumanTask">
+  responsePayload?: Prisma.JsonNullableWithAggregatesFilter<"HumanTask">
   sourceRecordId?: Prisma.StringNullableWithAggregatesFilter<"HumanTask"> | string | null
   dueAt?: Prisma.DateTimeNullableWithAggregatesFilter<"HumanTask"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"HumanTask"> | Date | string | null
@@ -322,6 +386,12 @@ export type HumanTaskCreateInput = {
   status?: string
   workflowId?: string | null
   sessionId?: string | null
+  workflowLineId?: string | null
+  parentWorkflowTaskId?: string | null
+  targetAgentId?: string | null
+  actionType?: string
+  inputPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dueAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -338,6 +408,12 @@ export type HumanTaskUncheckedCreateInput = {
   assigneeHumanAgentId?: string | null
   workflowId?: string | null
   sessionId?: string | null
+  workflowLineId?: string | null
+  parentWorkflowTaskId?: string | null
+  targetAgentId?: string | null
+  actionType?: string
+  inputPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sourceRecordId?: string | null
   dueAt?: Date | string | null
   completedAt?: Date | string | null
@@ -352,6 +428,12 @@ export type HumanTaskUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   workflowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workflowLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWorkflowTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actionType?: Prisma.StringFieldUpdateOperationsInput | string
+  inputPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -368,6 +450,12 @@ export type HumanTaskUncheckedUpdateInput = {
   assigneeHumanAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workflowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workflowLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWorkflowTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actionType?: Prisma.StringFieldUpdateOperationsInput | string
+  inputPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sourceRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -383,6 +471,12 @@ export type HumanTaskCreateManyInput = {
   assigneeHumanAgentId?: string | null
   workflowId?: string | null
   sessionId?: string | null
+  workflowLineId?: string | null
+  parentWorkflowTaskId?: string | null
+  targetAgentId?: string | null
+  actionType?: string
+  inputPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sourceRecordId?: string | null
   dueAt?: Date | string | null
   completedAt?: Date | string | null
@@ -397,6 +491,12 @@ export type HumanTaskUpdateManyMutationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   workflowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workflowLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWorkflowTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actionType?: Prisma.StringFieldUpdateOperationsInput | string
+  inputPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -411,6 +511,12 @@ export type HumanTaskUncheckedUpdateManyInput = {
   assigneeHumanAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workflowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workflowLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWorkflowTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actionType?: Prisma.StringFieldUpdateOperationsInput | string
+  inputPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sourceRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -436,6 +542,12 @@ export type HumanTaskCountOrderByAggregateInput = {
   assigneeHumanAgentId?: Prisma.SortOrder
   workflowId?: Prisma.SortOrder
   sessionId?: Prisma.SortOrder
+  workflowLineId?: Prisma.SortOrder
+  parentWorkflowTaskId?: Prisma.SortOrder
+  targetAgentId?: Prisma.SortOrder
+  actionType?: Prisma.SortOrder
+  inputPayload?: Prisma.SortOrder
+  responsePayload?: Prisma.SortOrder
   sourceRecordId?: Prisma.SortOrder
   dueAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
@@ -451,6 +563,10 @@ export type HumanTaskMaxOrderByAggregateInput = {
   assigneeHumanAgentId?: Prisma.SortOrder
   workflowId?: Prisma.SortOrder
   sessionId?: Prisma.SortOrder
+  workflowLineId?: Prisma.SortOrder
+  parentWorkflowTaskId?: Prisma.SortOrder
+  targetAgentId?: Prisma.SortOrder
+  actionType?: Prisma.SortOrder
   sourceRecordId?: Prisma.SortOrder
   dueAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
@@ -466,6 +582,10 @@ export type HumanTaskMinOrderByAggregateInput = {
   assigneeHumanAgentId?: Prisma.SortOrder
   workflowId?: Prisma.SortOrder
   sessionId?: Prisma.SortOrder
+  workflowLineId?: Prisma.SortOrder
+  parentWorkflowTaskId?: Prisma.SortOrder
+  targetAgentId?: Prisma.SortOrder
+  actionType?: Prisma.SortOrder
   sourceRecordId?: Prisma.SortOrder
   dueAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
@@ -564,6 +684,12 @@ export type HumanTaskCreateWithoutAssigneeHumanAgentInput = {
   status?: string
   workflowId?: string | null
   sessionId?: string | null
+  workflowLineId?: string | null
+  parentWorkflowTaskId?: string | null
+  targetAgentId?: string | null
+  actionType?: string
+  inputPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dueAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -578,6 +704,12 @@ export type HumanTaskUncheckedCreateWithoutAssigneeHumanAgentInput = {
   status?: string
   workflowId?: string | null
   sessionId?: string | null
+  workflowLineId?: string | null
+  parentWorkflowTaskId?: string | null
+  targetAgentId?: string | null
+  actionType?: string
+  inputPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sourceRecordId?: string | null
   dueAt?: Date | string | null
   completedAt?: Date | string | null
@@ -622,6 +754,12 @@ export type HumanTaskScalarWhereInput = {
   assigneeHumanAgentId?: Prisma.StringNullableFilter<"HumanTask"> | string | null
   workflowId?: Prisma.StringNullableFilter<"HumanTask"> | string | null
   sessionId?: Prisma.StringNullableFilter<"HumanTask"> | string | null
+  workflowLineId?: Prisma.StringNullableFilter<"HumanTask"> | string | null
+  parentWorkflowTaskId?: Prisma.StringNullableFilter<"HumanTask"> | string | null
+  targetAgentId?: Prisma.StringNullableFilter<"HumanTask"> | string | null
+  actionType?: Prisma.StringFilter<"HumanTask"> | string
+  inputPayload?: Prisma.JsonNullableFilter<"HumanTask">
+  responsePayload?: Prisma.JsonNullableFilter<"HumanTask">
   sourceRecordId?: Prisma.StringNullableFilter<"HumanTask"> | string | null
   dueAt?: Prisma.DateTimeNullableFilter<"HumanTask"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"HumanTask"> | Date | string | null
@@ -636,6 +774,12 @@ export type HumanTaskCreateWithoutSourceRecordInput = {
   status?: string
   workflowId?: string | null
   sessionId?: string | null
+  workflowLineId?: string | null
+  parentWorkflowTaskId?: string | null
+  targetAgentId?: string | null
+  actionType?: string
+  inputPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dueAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -651,6 +795,12 @@ export type HumanTaskUncheckedCreateWithoutSourceRecordInput = {
   assigneeHumanAgentId?: string | null
   workflowId?: string | null
   sessionId?: string | null
+  workflowLineId?: string | null
+  parentWorkflowTaskId?: string | null
+  targetAgentId?: string | null
+  actionType?: string
+  inputPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dueAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -690,6 +840,12 @@ export type HumanTaskCreateManyAssigneeHumanAgentInput = {
   status?: string
   workflowId?: string | null
   sessionId?: string | null
+  workflowLineId?: string | null
+  parentWorkflowTaskId?: string | null
+  targetAgentId?: string | null
+  actionType?: string
+  inputPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sourceRecordId?: string | null
   dueAt?: Date | string | null
   completedAt?: Date | string | null
@@ -704,6 +860,12 @@ export type HumanTaskUpdateWithoutAssigneeHumanAgentInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   workflowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workflowLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWorkflowTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actionType?: Prisma.StringFieldUpdateOperationsInput | string
+  inputPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -718,6 +880,12 @@ export type HumanTaskUncheckedUpdateWithoutAssigneeHumanAgentInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   workflowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workflowLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWorkflowTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actionType?: Prisma.StringFieldUpdateOperationsInput | string
+  inputPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sourceRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -732,6 +900,12 @@ export type HumanTaskUncheckedUpdateManyWithoutAssigneeHumanAgentInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   workflowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workflowLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWorkflowTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actionType?: Prisma.StringFieldUpdateOperationsInput | string
+  inputPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sourceRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -747,6 +921,12 @@ export type HumanTaskCreateManySourceRecordInput = {
   assigneeHumanAgentId?: string | null
   workflowId?: string | null
   sessionId?: string | null
+  workflowLineId?: string | null
+  parentWorkflowTaskId?: string | null
+  targetAgentId?: string | null
+  actionType?: string
+  inputPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dueAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -760,6 +940,12 @@ export type HumanTaskUpdateWithoutSourceRecordInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   workflowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workflowLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWorkflowTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actionType?: Prisma.StringFieldUpdateOperationsInput | string
+  inputPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -775,6 +961,12 @@ export type HumanTaskUncheckedUpdateWithoutSourceRecordInput = {
   assigneeHumanAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workflowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workflowLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWorkflowTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actionType?: Prisma.StringFieldUpdateOperationsInput | string
+  inputPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -789,6 +981,12 @@ export type HumanTaskUncheckedUpdateManyWithoutSourceRecordInput = {
   assigneeHumanAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workflowId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workflowLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWorkflowTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actionType?: Prisma.StringFieldUpdateOperationsInput | string
+  inputPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -805,6 +1003,12 @@ export type HumanTaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   assigneeHumanAgentId?: boolean
   workflowId?: boolean
   sessionId?: boolean
+  workflowLineId?: boolean
+  parentWorkflowTaskId?: boolean
+  targetAgentId?: boolean
+  actionType?: boolean
+  inputPayload?: boolean
+  responsePayload?: boolean
   sourceRecordId?: boolean
   dueAt?: boolean
   completedAt?: boolean
@@ -822,6 +1026,12 @@ export type HumanTaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   assigneeHumanAgentId?: boolean
   workflowId?: boolean
   sessionId?: boolean
+  workflowLineId?: boolean
+  parentWorkflowTaskId?: boolean
+  targetAgentId?: boolean
+  actionType?: boolean
+  inputPayload?: boolean
+  responsePayload?: boolean
   sourceRecordId?: boolean
   dueAt?: boolean
   completedAt?: boolean
@@ -839,6 +1049,12 @@ export type HumanTaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   assigneeHumanAgentId?: boolean
   workflowId?: boolean
   sessionId?: boolean
+  workflowLineId?: boolean
+  parentWorkflowTaskId?: boolean
+  targetAgentId?: boolean
+  actionType?: boolean
+  inputPayload?: boolean
+  responsePayload?: boolean
   sourceRecordId?: boolean
   dueAt?: boolean
   completedAt?: boolean
@@ -856,6 +1072,12 @@ export type HumanTaskSelectScalar = {
   assigneeHumanAgentId?: boolean
   workflowId?: boolean
   sessionId?: boolean
+  workflowLineId?: boolean
+  parentWorkflowTaskId?: boolean
+  targetAgentId?: boolean
+  actionType?: boolean
+  inputPayload?: boolean
+  responsePayload?: boolean
   sourceRecordId?: boolean
   dueAt?: boolean
   completedAt?: boolean
@@ -863,7 +1085,7 @@ export type HumanTaskSelectScalar = {
   updatedAt?: boolean
 }
 
-export type HumanTaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "status" | "assigneeHumanAgentId" | "workflowId" | "sessionId" | "sourceRecordId" | "dueAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["humanTask"]>
+export type HumanTaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "status" | "assigneeHumanAgentId" | "workflowId" | "sessionId" | "workflowLineId" | "parentWorkflowTaskId" | "targetAgentId" | "actionType" | "inputPayload" | "responsePayload" | "sourceRecordId" | "dueAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["humanTask"]>
 export type HumanTaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assigneeHumanAgent?: boolean | Prisma.HumanTask$assigneeHumanAgentArgs<ExtArgs>
   sourceRecord?: boolean | Prisma.HumanTask$sourceRecordArgs<ExtArgs>
@@ -891,6 +1113,12 @@ export type $HumanTaskPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     assigneeHumanAgentId: string | null
     workflowId: string | null
     sessionId: string | null
+    workflowLineId: string | null
+    parentWorkflowTaskId: string | null
+    targetAgentId: string | null
+    actionType: string
+    inputPayload: runtime.JsonValue | null
+    responsePayload: runtime.JsonValue | null
     sourceRecordId: string | null
     dueAt: Date | null
     completedAt: Date | null
@@ -1328,6 +1556,12 @@ export interface HumanTaskFieldRefs {
   readonly assigneeHumanAgentId: Prisma.FieldRef<"HumanTask", 'String'>
   readonly workflowId: Prisma.FieldRef<"HumanTask", 'String'>
   readonly sessionId: Prisma.FieldRef<"HumanTask", 'String'>
+  readonly workflowLineId: Prisma.FieldRef<"HumanTask", 'String'>
+  readonly parentWorkflowTaskId: Prisma.FieldRef<"HumanTask", 'String'>
+  readonly targetAgentId: Prisma.FieldRef<"HumanTask", 'String'>
+  readonly actionType: Prisma.FieldRef<"HumanTask", 'String'>
+  readonly inputPayload: Prisma.FieldRef<"HumanTask", 'Json'>
+  readonly responsePayload: Prisma.FieldRef<"HumanTask", 'Json'>
   readonly sourceRecordId: Prisma.FieldRef<"HumanTask", 'String'>
   readonly dueAt: Prisma.FieldRef<"HumanTask", 'DateTime'>
   readonly completedAt: Prisma.FieldRef<"HumanTask", 'DateTime'>

@@ -10,7 +10,7 @@ export const adminRouter = Router();
 const providers = new Set(Object.values(ModelProvider));
 const workflowModes = new Set(Object.values(WorkflowMode));
 const operators = new Set(["ALWAYS", "EQUALS", "GREATER_THAN", "CONTAINS"]);
-const lineTypes = new Set(["NORMAL", "SPLIT", "MERGE", "RETRY", "FALLBACK"]);
+const lineTypes = new Set(["NORMAL", "SPLIT", "MERGE", "HUMAN_WAIT", "RETRY", "FALLBACK"]);
 const payloadModes = new Set(["FULL_OUTPUT", "SELECT_PATH", "TEMPLATE"]);
 const mergeStrategies = new Set(["WAIT_FOR_ALL", "WAIT_FOR_ANY", "WAIT_FOR_N"]);
 const artifactOperations = new Set(["", "NONE", "EXTRACT_ROWS_CSV", "MERGE_ROWS_CSV", "RENDER_REPORT_PDF"]);
@@ -262,7 +262,7 @@ function workflowPayload(body: any, partial = false) {
 
 function linePayload(body: any, partial = false) {
   const data: any = {};
-  const allowed = ["name", "workflowId", "sourceAgentId", "targetAgentId", "conditionRule", "lineType", "payloadMode", "payloadSelector", "payloadTemplate", "splitGroup", "mergeGroup", "mergeStrategy", "requiredCount", "retryLimit", "retryPrompt", "fallbackOrder", "artifactOperation", "artifactInputType", "artifactSchema", "artifactOutputFormats", "artifactDedupeKeys", "artifactFileName", "isLoopClosing", "priority", "isActive"];
+  const allowed = ["name", "workflowId", "sourceAgentId", "targetAgentId", "conditionRule", "lineType", "payloadMode", "payloadSelector", "payloadTemplate", "splitGroup", "mergeGroup", "mergeStrategy", "requiredCount", "retryLimit", "retryPrompt", "fallbackOrder", "humanAssigneeId", "humanInstructions", "artifactOperation", "artifactInputType", "artifactSchema", "artifactOutputFormats", "artifactDedupeKeys", "artifactFileName", "isLoopClosing", "priority", "isActive"];
   for (const key of allowed) {
     if (body[key] !== undefined) data[key] = body[key];
   }
@@ -295,7 +295,7 @@ function linePayload(body: any, partial = false) {
   if (data.mergeStrategy !== undefined && data.mergeStrategy !== null && data.mergeStrategy !== "") {
     if (!mergeStrategies.has(data.mergeStrategy)) throw new Error("Invalid merge strategy.");
   }
-  for (const key of ["payloadSelector", "payloadTemplate", "splitGroup", "mergeGroup", "retryPrompt"]) {
+  for (const key of ["payloadSelector", "payloadTemplate", "splitGroup", "mergeGroup", "retryPrompt", "humanAssigneeId", "humanInstructions"]) {
     if (data[key] !== undefined) data[key] = data[key] ? String(data[key]) : null;
   }
   if (data.artifactOperation !== undefined) {
@@ -400,6 +400,8 @@ function scriptLinePayload(line: any, workflowId: string, agentIds: Map<string, 
     retryLimit: line.retryLimit ?? null,
     retryPrompt: line.retryPrompt ?? null,
     fallbackOrder: line.fallbackOrder ?? null,
+    humanAssigneeId: line.humanAssigneeId ?? null,
+    humanInstructions: line.humanInstructions ?? null,
     artifactOperation: line.artifactOperation ?? null,
     artifactInputType: line.artifactInputType ?? null,
     artifactSchema: line.artifactSchema ?? null,

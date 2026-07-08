@@ -2,7 +2,9 @@ import { Router } from "express";
 import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import { basename, extname, join, relative, resolve } from "node:path";
+import { WorkflowRunner } from "@repo/core";
 import { prisma } from "@repo/database";
+import { isSessionRunning, launchResumeRun } from "../run-registry";
 
 export const dataHubRouter = Router();
 
@@ -369,22 +371,6 @@ const defaultConnectors: DataHubConnector[] = [
     ],
   },
   {
-    id: "quickbooks",
-    name: "QuickBooks",
-    group: "Accounting",
-    lane: "cloud",
-    status: "READY_FOR_CONFIG",
-    description: "QuickBooks connector for customers, invoices, payments, accounts, vendors, and reports.",
-    extracts: ["customers", "invoices", "payments", "accounts", "vendors", "reports"],
-    requiredInputs: ["realm id", "client id", "client secret", "refresh token"],
-    configFields: [
-      { key: "realmId", label: "Realm ID", type: "text", required: true },
-      { key: "clientId", label: "Client ID", type: "text", required: true },
-      { key: "clientSecret", label: "Client Secret", type: "password", required: true },
-      { key: "refreshToken", label: "Refresh Token", type: "password" },
-    ],
-  },
-  {
     id: "human-agent-runtime",
     name: "Human Agent Runtime",
     group: "Human Agents",
@@ -400,6 +386,8 @@ const defaultConnectors: DataHubConnector[] = [
     ],
   },
 ];
+
+const retiredConnectorIds = new Set(["quickbooks"]);
 
 function dataRoot() {
   return resolve(process.env.BOARDROOM_DATA_DIR || join(process.cwd(), "boardroom-data"));
@@ -505,7 +493,7 @@ async function ensureDataHub() {
 async function readConnectors() {
   await ensureDataHub();
   const text = await readFile(connectorsFile(), "utf8");
-  const existing = JSON.parse(text) as DataHubConnector[];
+  const existing = (JSON.parse(text) as DataHubConnector[]).filter((connector) => !retiredConnectorIds.has(connector.id));
   const byId = new Map(existing.map((connector) => [connector.id, connector]));
   let changed = false;
   const merged = defaultConnectors.map((template) => {
@@ -527,7 +515,7 @@ async function readConnectors() {
   });
 
   for (const connector of existing) {
-    if (!defaultConnectors.some((template) => template.id === connector.id)) merged.push({ ...connector, config: connector.config || {} });
+    if (!retiredConnectorIds.has(connector.id) && !defaultConnectors.some((template) => template.id === connector.id)) merged.push({ ...connector, config: connector.config || {} });
   }
 
   if (changed || merged.length !== existing.length) await writeConnectors(merged);
@@ -587,6 +575,259 @@ async function writeSyncLog(connector: DataHubConnector, action: "test" | "sync"
     },
   });
   return { ...payload, logFile: file };
+}
+
+async function writeConnectorAuditLog(connector: DataHubConnector, action: "test" | "sync", payload: Record<string, any>) {
+  const root = await ensureDataHub();
+  const now = new Date();
+  const day = now.toISOString().slice(0, 10);
+  const folder = join(root, "audit", "connector-syncs", day);
+  await mkdir(folder, { recursive: true });
+  const file = join(folder, `${now.toISOString().replace(/[:.]/g, "-")}_${connector.id}_${action}.json`);
+  const logPayload: any = {
+    connectorId: connector.id,
+    connectorName: connector.name,
+    action,
+    timestamp: now.toISOString(),
+    ...payload,
+  };
+  await writeFile(file, JSON.stringify(logPayload, null, 2), "utf8");
+  const connectorProfile = await upsertConnectorProfileFromTemplate(connector);
+  await prisma.connectorSyncJob.create({
+    data: {
+      connectorId: connectorProfile.id,
+      status: String(logPayload.status || "UNKNOWN"),
+      jobType: action === "test" ? "CONFIG_TEST" : "MANUAL_SYNC",
+      startedAt: now,
+      completedAt: new Date(),
+      summary: { ...logPayload, logFile: file },
+      errorMessage: logPayload.status === "CONNECTED" ? null : String(logPayload.message || "Connector test failed."),
+    },
+  });
+  return { ...logPayload, logFile: file };
+}
+
+async function testSlackConnector(connector: DataHubConnector) {
+  const token = String(connector.config?.botToken || "").trim();
+  if (!token) {
+    return writeConnectorAuditLog(connector, "test", {
+      status: "MISSING_REQUIRED_FIELDS",
+      missingRequiredFields: ["Bot Token"],
+      message: "Missing required connector fields: Bot Token.",
+    });
+  }
+
+  try {
+    const response = await fetch("https://slack.com/api/auth.test", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+    });
+    const data = await response.json() as any;
+    if (!response.ok || !data.ok) {
+      return writeConnectorAuditLog(connector, "test", {
+        status: "NEEDS_ATTENTION",
+        message: `Slack connection failed: ${data?.error || response.statusText}.`,
+        providerResponse: {
+          ok: Boolean(data?.ok),
+          error: data?.error || response.statusText,
+        },
+      });
+    }
+    return writeConnectorAuditLog(connector, "test", {
+      status: "CONNECTED",
+      message: `Slack connected successfully to ${data.team || "workspace"} as ${data.user || "bot"}.`,
+      providerResponse: {
+        ok: true,
+        team: data.team,
+        teamId: data.team_id,
+        user: data.user,
+        userId: data.user_id,
+        botId: data.bot_id,
+        url: data.url,
+      },
+    });
+  } catch (error: any) {
+    return writeConnectorAuditLog(connector, "test", {
+      status: "NEEDS_ATTENTION",
+      message: `Slack connection failed: ${error.message || "Unable to reach Slack."}`,
+    });
+  }
+}
+
+function missingRequiredFields(connector: DataHubConnector) {
+  return (connector.configFields || [])
+    .filter((field) => field.required && !String(connector.config?.[field.key] || "").trim())
+    .map((field) => field.label);
+}
+
+async function requestOAuthToken(url: string, params: Record<string, string>) {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams(params),
+  });
+  const data = await response.json().catch(() => ({})) as any;
+  return { response, data };
+}
+
+function providerError(data: any, fallback: string) {
+  const detail = data?.error_description || data?.error?.message || data?.message || data?.error;
+  return String(detail || fallback);
+}
+
+async function testMicrosoft365Connector(connector: DataHubConnector) {
+  const missing = missingRequiredFields(connector);
+  if (missing.length) {
+    return writeConnectorAuditLog(connector, "test", {
+      status: "MISSING_REQUIRED_FIELDS",
+      missingRequiredFields: missing,
+      message: `Missing required connector fields: ${missing.join(", ")}.`,
+    });
+  }
+
+  const tenantId = String(connector.config?.tenantId || "").trim();
+  const clientId = String(connector.config?.clientId || "").trim();
+  const clientSecret = String(connector.config?.clientSecret || "").trim();
+  const tokenResult = await requestOAuthToken(`https://login.microsoftonline.com/${encodeURIComponent(tenantId)}/oauth2/v2.0/token`, {
+    client_id: clientId,
+    client_secret: clientSecret,
+    grant_type: "client_credentials",
+    scope: "https://graph.microsoft.com/.default",
+  });
+  if (!tokenResult.response.ok || !tokenResult.data?.access_token) {
+    return writeConnectorAuditLog(connector, "test", {
+      status: "NEEDS_ATTENTION",
+      message: `Microsoft 365 token request failed: ${providerError(tokenResult.data, tokenResult.response.statusText)}.`,
+      providerResponse: { error: tokenResult.data?.error, status: tokenResult.response.status },
+    });
+  }
+
+  const graphResponse = await fetch("https://graph.microsoft.com/v1.0/organization?$select=id,displayName", {
+    headers: { Authorization: `Bearer ${tokenResult.data.access_token}` },
+  });
+  const graphData = await graphResponse.json().catch(() => ({})) as any;
+  if (!graphResponse.ok) {
+    return writeConnectorAuditLog(connector, "test", {
+      status: "AUTHENTICATED_NEEDS_PERMISSION",
+      message: `Microsoft 365 authenticated, but Graph organization read failed: ${providerError(graphData, graphResponse.statusText)}.`,
+      providerResponse: { status: graphResponse.status, error: graphData?.error },
+    });
+  }
+
+  const organization = Array.isArray(graphData?.value) ? graphData.value[0] : graphData;
+  return writeConnectorAuditLog(connector, "test", {
+    status: "CONNECTED",
+    message: `Microsoft 365 connected successfully${organization?.displayName ? ` to ${organization.displayName}` : ""}.`,
+    providerResponse: {
+      tenantId,
+      organizationId: organization?.id,
+      organizationName: organization?.displayName,
+    },
+  });
+}
+
+async function testPowerBiConnector(connector: DataHubConnector) {
+  const missing = missingRequiredFields(connector);
+  if (missing.length) {
+    return writeConnectorAuditLog(connector, "test", {
+      status: "MISSING_REQUIRED_FIELDS",
+      missingRequiredFields: missing,
+      message: `Missing required connector fields: ${missing.join(", ")}.`,
+    });
+  }
+
+  const tenantId = String(connector.config?.tenantId || "").trim();
+  const clientId = String(connector.config?.clientId || "").trim();
+  const clientSecret = String(connector.config?.clientSecret || "").trim();
+  const workspaceId = String(connector.config?.workspaceId || "").trim();
+  const tokenResult = await requestOAuthToken(`https://login.microsoftonline.com/${encodeURIComponent(tenantId)}/oauth2/v2.0/token`, {
+    client_id: clientId,
+    client_secret: clientSecret,
+    grant_type: "client_credentials",
+    scope: "https://analysis.windows.net/powerbi/api/.default",
+  });
+  if (!tokenResult.response.ok || !tokenResult.data?.access_token) {
+    return writeConnectorAuditLog(connector, "test", {
+      status: "NEEDS_ATTENTION",
+      message: `Power BI token request failed: ${providerError(tokenResult.data, tokenResult.response.statusText)}.`,
+      providerResponse: { error: tokenResult.data?.error, status: tokenResult.response.status },
+    });
+  }
+
+  const workspaceResponse = await fetch(`https://api.powerbi.com/v1.0/myorg/groups/${encodeURIComponent(workspaceId)}`, {
+    headers: { Authorization: `Bearer ${tokenResult.data.access_token}` },
+  });
+  const workspaceData = await workspaceResponse.json().catch(() => ({})) as any;
+  if (!workspaceResponse.ok) {
+    return writeConnectorAuditLog(connector, "test", {
+      status: "AUTHENTICATED_NEEDS_PERMISSION",
+      message: `Power BI authenticated, but workspace read failed: ${providerError(workspaceData, workspaceResponse.statusText)}.`,
+      providerResponse: { status: workspaceResponse.status, error: workspaceData?.error },
+    });
+  }
+
+  return writeConnectorAuditLog(connector, "test", {
+    status: "CONNECTED",
+    message: `Power BI connected successfully to workspace ${workspaceData?.name || workspaceId}.`,
+    providerResponse: {
+      workspaceId,
+      workspaceName: workspaceData?.name,
+      datasetId: connector.config?.datasetId || null,
+    },
+  });
+}
+
+async function testSalesforceConnector(connector: DataHubConnector) {
+  const missing = missingRequiredFields(connector);
+  if (missing.length) {
+    return writeConnectorAuditLog(connector, "test", {
+      status: "MISSING_REQUIRED_FIELDS",
+      missingRequiredFields: missing,
+      message: `Missing required connector fields: ${missing.join(", ")}.`,
+    });
+  }
+
+  const instanceUrl = String(connector.config?.instanceUrl || "").trim().replace(/\/+$/, "");
+  const clientId = String(connector.config?.clientId || "").trim();
+  const clientSecret = String(connector.config?.clientSecret || "").trim();
+  const apiVersion = String(connector.config?.apiVersion || "v61.0").trim() || "v61.0";
+  const tokenResult = await requestOAuthToken(`${instanceUrl}/services/oauth2/token`, {
+    grant_type: "client_credentials",
+    client_id: clientId,
+    client_secret: clientSecret,
+  });
+  if (!tokenResult.response.ok || !tokenResult.data?.access_token) {
+    return writeConnectorAuditLog(connector, "test", {
+      status: "NEEDS_ATTENTION",
+      message: `Salesforce token request failed: ${providerError(tokenResult.data, tokenResult.response.statusText)}.`,
+      providerResponse: { error: tokenResult.data?.error, status: tokenResult.response.status },
+    });
+  }
+
+  const apiBase = String(tokenResult.data.instance_url || instanceUrl).replace(/\/+$/, "");
+  const limitsResponse = await fetch(`${apiBase}/services/data/${apiVersion}/limits`, {
+    headers: { Authorization: `Bearer ${tokenResult.data.access_token}` },
+  });
+  const limitsData = await limitsResponse.json().catch(() => ({})) as any;
+  if (!limitsResponse.ok) {
+    return writeConnectorAuditLog(connector, "test", {
+      status: "AUTHENTICATED_NEEDS_PERMISSION",
+      message: `Salesforce authenticated, but API limits read failed: ${providerError(limitsData, limitsResponse.statusText)}.`,
+      providerResponse: { status: limitsResponse.status, error: limitsData?.error },
+    });
+  }
+
+  return writeConnectorAuditLog(connector, "test", {
+    status: "CONNECTED",
+    message: "Salesforce connected successfully and API limits were readable.",
+    providerResponse: {
+      instanceUrl: apiBase,
+      apiVersion,
+      dailyApiRequests: limitsData?.DailyApiRequests || null,
+    },
+  });
 }
 
 async function upsertConnectorProfileFromTemplate(connector: DataHubConnector) {
@@ -1026,6 +1267,10 @@ dataHubRouter.patch("/connectors/:id", async (req, res) => {
 dataHubRouter.post("/connectors/:id/test", async (req, res) => {
   const connector = (await readConnectors()).find(item => item.id === req.params.id);
   if (!connector) return res.status(404).json({ error: "Connector not found." });
+  if (connector.id === "slack") return res.json(await testSlackConnector(connector));
+  if (connector.id === "microsoft-365") return res.json(await testMicrosoft365Connector(connector));
+  if (connector.id === "power-bi") return res.json(await testPowerBiConnector(connector));
+  if (connector.id === "salesforce") return res.json(await testSalesforceConnector(connector));
   res.json(await writeSyncLog(connector, "test"));
 });
 
@@ -1417,8 +1662,13 @@ dataHubRouter.post("/mapping-rules", async (req, res) => {
 });
 
 dataHubRouter.get("/human-tasks", async (_req, res) => {
-  const tasks = await prisma.humanTask.findMany({ include: { assigneeHumanAgent: true, sourceRecord: true }, orderBy: { updatedAt: "desc" } });
-  res.json({ humanTasks: tasks });
+  try {
+    const tasks = await prisma.humanTask.findMany({ include: { assigneeHumanAgent: true, sourceRecord: true }, orderBy: { updatedAt: "desc" } });
+    res.json({ humanTasks: tasks });
+  } catch (error: any) {
+    console.error("Failed to load human tasks", error?.message ?? error);
+    res.status(503).json({ error: "CashGrab database is not reachable.", humanTasks: [] });
+  }
 });
 
 dataHubRouter.post("/human-tasks", async (req, res) => {
@@ -1434,6 +1684,12 @@ dataHubRouter.post("/human-tasks", async (req, res) => {
         assigneeHumanAgentId: body.assigneeHumanAgentId ? String(body.assigneeHumanAgentId) : null,
         workflowId: body.workflowId ? String(body.workflowId) : null,
         sessionId: body.sessionId ? String(body.sessionId) : null,
+        workflowLineId: body.workflowLineId ? String(body.workflowLineId) : null,
+        parentWorkflowTaskId: body.parentWorkflowTaskId ? String(body.parentWorkflowTaskId) : null,
+        targetAgentId: body.targetAgentId ? String(body.targetAgentId) : null,
+        actionType: body.actionType ? String(body.actionType) : "RESPOND_OR_APPROVE",
+        inputPayload: body.inputPayload || null,
+        responsePayload: body.responsePayload || null,
         sourceRecordId: body.sourceRecordId ? String(body.sourceRecordId) : null,
         dueAt: body.dueAt ? new Date(body.dueAt) : null,
       },
@@ -1456,12 +1712,82 @@ dataHubRouter.patch("/human-tasks/:id", async (req, res) => {
         ...(status ? { status, completedAt: status === "DONE" || status === "CLOSED" ? new Date() : undefined } : {}),
         ...(body.description !== undefined ? { description: String(body.description) } : {}),
         ...(body.assigneeHumanAgentId !== undefined ? { assigneeHumanAgentId: body.assigneeHumanAgentId || null } : {}),
+        ...(body.responsePayload !== undefined ? { responsePayload: body.responsePayload || null } : {}),
       },
       include: { assigneeHumanAgent: true, sourceRecord: true },
     });
     res.json({ humanTask: task });
   } catch (error: any) {
     res.status(400).json({ error: error.message ?? "Unable to update human task." });
+  }
+});
+
+dataHubRouter.post("/human-tasks/:id/respond", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const action = String(body.action || "RESPOND").toUpperCase() === "APPROVE" ? "APPROVE" : "RESPOND";
+    const prompt = body.prompt === undefined ? "" : String(body.prompt);
+
+    const humanTask = await prisma.humanTask.findUnique({
+      where: { id: req.params.id },
+      include: { assigneeHumanAgent: true },
+    });
+    if (!humanTask) return res.status(404).json({ error: "Human task not found." });
+    if (!humanTask.sessionId) return res.status(400).json({ error: "This human task is not attached to a workflow session." });
+    if (!humanTask.targetAgentId) return res.status(400).json({ error: "This human task has no target agent to resume into." });
+    if (humanTask.status === "DONE" || humanTask.status === "CLOSED") return res.status(409).json({ error: "This human task has already been completed." });
+    if (isSessionRunning(humanTask.sessionId)) return res.status(409).json({ error: "Session is still running. Wait for it to pause before responding." });
+
+    const responsePayload = {
+      action,
+      prompt,
+      humanAgentId: humanTask.assigneeHumanAgentId ?? null,
+      respondedAt: new Date().toISOString(),
+    };
+    const resumePayload = WorkflowRunner.buildHumanResumePayload(humanTask, action, prompt);
+    const originalInput: any = humanTask.inputPayload || {};
+
+    const createdTask = await (prisma as any).workflowTask.create({
+      data: {
+        sessionId: humanTask.sessionId,
+        workflowId: humanTask.workflowId ?? null,
+        agentId: humanTask.targetAgentId,
+        lineId: humanTask.workflowLineId ?? null,
+        parentTaskId: humanTask.parentWorkflowTaskId ?? null,
+        branchKey: originalInput.branchKey || (humanTask.workflowLineId ? humanTask.workflowLineId + ":human" : "human:" + humanTask.id),
+        status: "PENDING",
+        inputPayload: resumePayload as any,
+      },
+    });
+
+    const updatedTask = await prisma.humanTask.update({
+      where: { id: humanTask.id },
+      data: {
+        status: "DONE",
+        completedAt: new Date(),
+        responsePayload,
+      },
+      include: { assigneeHumanAgent: true, sourceRecord: true },
+    });
+
+    await writeReadableTrail({
+      trailType: "HUMAN_WORKFLOW_RESPONSE",
+      title: `Human workflow response: ${updatedTask.title}`,
+      summary: action === "APPROVE" ? "Approved. Workflow resumed." : prompt,
+      humanAgentId: updatedTask.assigneeHumanAgentId,
+      sessionId: updatedTask.sessionId,
+      payload: { humanTaskId: updatedTask.id, workflowTaskId: createdTask.id, action },
+    });
+
+    const resumed = launchResumeRun({
+      sessionId: humanTask.sessionId,
+      workflowId: humanTask.workflowId ?? null,
+      reason: "human_task_" + action.toLowerCase(),
+    });
+
+    res.json({ humanTask: updatedTask, workflowTask: createdTask, resumed });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to respond to human workflow task." });
   }
 });
 
@@ -1862,5 +2188,301 @@ dataHubRouter.post("/connector-profiles", async (req, res) => {
     res.status(201).json({ connectorProfile: connector });
   } catch (error: any) {
     res.status(400).json({ error: error.message ?? "Unable to create connector profile." });
+  }
+});
+
+dataHubRouter.get("/connector-permission-scopes", async (req, res) => {
+  const where: any = {};
+  if (req.query.connectorProfileId) where.connectorProfileId = String(req.query.connectorProfileId);
+  if (req.query.category) where.category = String(req.query.category);
+  const scopes = await prisma.connectorPermissionScope.findMany({
+    where,
+    include: { connectorProfile: true },
+    orderBy: [{ category: "asc" }, { scopeKey: "asc" }],
+  });
+  res.json({ connectorPermissionScopes: scopes });
+});
+
+dataHubRouter.post("/connector-permission-scopes", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const connectorProfileId = String(body.connectorProfileId || "").trim();
+    const scopeKey = String(body.scopeKey || "").trim();
+    if (!connectorProfileId) return res.status(400).json({ error: "connectorProfileId is required." });
+    if (!scopeKey) return res.status(400).json({ error: "scopeKey is required." });
+    const scope = await prisma.connectorPermissionScope.upsert({
+      where: { connectorProfileId_scopeKey: { connectorProfileId, scopeKey } },
+      update: {
+        label: String(body.label || scopeKey),
+        category: String(body.category || "READ"),
+        description: body.description ? String(body.description) : "",
+        nativeScope: body.nativeScope ? String(body.nativeScope) : null,
+        isGranted: Boolean(body.isGranted),
+        grantedAt: body.isGranted ? new Date() : null,
+        metadata: body.metadata || null,
+      },
+      create: {
+        connectorProfileId,
+        scopeKey,
+        label: String(body.label || scopeKey),
+        category: String(body.category || "READ"),
+        description: body.description ? String(body.description) : "",
+        nativeScope: body.nativeScope ? String(body.nativeScope) : null,
+        isGranted: Boolean(body.isGranted),
+        grantedAt: body.isGranted ? new Date() : null,
+        metadata: body.metadata || null,
+      },
+    });
+    res.status(201).json({ connectorPermissionScope: scope });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to save connector permission scope." });
+  }
+});
+
+dataHubRouter.get("/external-principal-maps", async (req, res) => {
+  const where: any = {};
+  if (req.query.connectorProfileId) where.connectorProfileId = String(req.query.connectorProfileId);
+  if (req.query.principalType) where.principalType = String(req.query.principalType);
+  if (req.query.status) where.status = String(req.query.status);
+  const maps = await prisma.externalPrincipalMap.findMany({
+    where,
+    include: { connectorProfile: true, humanAgent: true, agent: true, organizationUnit: true },
+    orderBy: { updatedAt: "desc" },
+  });
+  res.json({ externalPrincipalMaps: maps });
+});
+
+dataHubRouter.post("/external-principal-maps", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const connectorProfileId = String(body.connectorProfileId || "").trim();
+    const externalId = String(body.externalId || "").trim();
+    if (!connectorProfileId) return res.status(400).json({ error: "connectorProfileId is required." });
+    if (!externalId) return res.status(400).json({ error: "externalId is required." });
+    const map = await prisma.externalPrincipalMap.create({
+      data: {
+        connectorProfileId,
+        principalType: String(body.principalType || "HUMAN_AGENT"),
+        humanAgentId: body.humanAgentId ? String(body.humanAgentId) : null,
+        agentId: body.agentId ? String(body.agentId) : null,
+        organizationUnitId: body.organizationUnitId ? String(body.organizationUnitId) : null,
+        externalId,
+        externalUsername: body.externalUsername ? String(body.externalUsername) : null,
+        externalEmail: body.externalEmail ? String(body.externalEmail) : null,
+        displayName: body.displayName ? String(body.displayName) : null,
+        status: String(body.status || "ACTIVE"),
+        metadata: body.metadata || null,
+      },
+    });
+    await writeReadableTrail({ trailType: "EXTERNAL_PRINCIPAL_MAP", title: `External principal mapped: ${map.displayName || map.externalId}`, payload: { mapId: map.id, connectorProfileId } });
+    res.status(201).json({ externalPrincipalMap: map });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to create external principal map." });
+  }
+});
+
+dataHubRouter.get("/external-resource-maps", async (req, res) => {
+  const where: any = {};
+  if (req.query.connectorProfileId) where.connectorProfileId = String(req.query.connectorProfileId);
+  if (req.query.resourceType) where.resourceType = String(req.query.resourceType);
+  if (req.query.projectKey) where.projectKey = String(req.query.projectKey);
+  if (req.query.status) where.status = String(req.query.status);
+  const maps = await prisma.externalResourceMap.findMany({
+    where,
+    include: { connectorProfile: true, organizationUnit: true, fileSource: true, fileInventoryItem: true, businessArtifact: true },
+    orderBy: { updatedAt: "desc" },
+  });
+  res.json({ externalResourceMaps: maps });
+});
+
+dataHubRouter.post("/external-resource-maps", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const connectorProfileId = String(body.connectorProfileId || "").trim();
+    const externalId = String(body.externalId || "").trim();
+    const displayName = String(body.displayName || "").trim();
+    if (!connectorProfileId) return res.status(400).json({ error: "connectorProfileId is required." });
+    if (!externalId) return res.status(400).json({ error: "externalId is required." });
+    if (!displayName) return res.status(400).json({ error: "displayName is required." });
+    const map = await prisma.externalResourceMap.create({
+      data: {
+        connectorProfileId,
+        resourceType: String(body.resourceType || "FILE"),
+        resourceId: body.resourceId ? String(body.resourceId) : null,
+        externalId,
+        externalPath: body.externalPath ? String(body.externalPath) : null,
+        externalUrl: body.externalUrl ? String(body.externalUrl) : null,
+        displayName,
+        projectKey: body.projectKey ? String(body.projectKey) : null,
+        organizationUnitId: body.organizationUnitId ? String(body.organizationUnitId) : null,
+        fileSourceId: body.fileSourceId ? String(body.fileSourceId) : null,
+        fileInventoryItemId: body.fileInventoryItemId ? String(body.fileInventoryItemId) : null,
+        businessArtifactId: body.businessArtifactId ? String(body.businessArtifactId) : null,
+        status: String(body.status || "ACTIVE"),
+        metadata: body.metadata || null,
+      },
+    });
+    res.status(201).json({ externalResourceMap: map });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to create external resource map." });
+  }
+});
+
+dataHubRouter.get("/external-action-catalog", async (req, res) => {
+  const where: any = {};
+  if (req.query.connectorProfileId) where.connectorProfileId = String(req.query.connectorProfileId);
+  if (req.query.systemKey) where.systemKey = String(req.query.systemKey);
+  if (req.query.actionKind) where.actionKind = String(req.query.actionKind);
+  const actions = await prisma.externalActionCatalog.findMany({
+    where,
+    include: { connectorProfile: true },
+    orderBy: [{ systemKey: "asc" }, { actionKind: "asc" }, { actionKey: "asc" }],
+  });
+  res.json({ externalActionCatalog: actions });
+});
+
+dataHubRouter.post("/external-action-catalog", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const systemKey = String(body.systemKey || "").trim();
+    const actionKey = String(body.actionKey || "").trim();
+    if (!systemKey) return res.status(400).json({ error: "systemKey is required." });
+    if (!actionKey) return res.status(400).json({ error: "actionKey is required." });
+    const action = await prisma.externalActionCatalog.upsert({
+      where: { systemKey_actionKey: { systemKey, actionKey } },
+      update: {
+        connectorProfileId: body.connectorProfileId ? String(body.connectorProfileId) : null,
+        label: String(body.label || actionKey),
+        actionKind: String(body.actionKind || "WORK_OUTPUT"),
+        category: String(body.category || "GENERAL"),
+        description: body.description ? String(body.description) : "",
+        requiredScopes: Array.isArray(body.requiredScopes) ? body.requiredScopes.map(String) : [],
+        inputSchema: body.inputSchema || null,
+        outputSchema: body.outputSchema || null,
+        isEnabled: body.isEnabled === undefined ? true : Boolean(body.isEnabled),
+        metadata: body.metadata || null,
+      },
+      create: {
+        connectorProfileId: body.connectorProfileId ? String(body.connectorProfileId) : null,
+        systemKey,
+        actionKey,
+        label: String(body.label || actionKey),
+        actionKind: String(body.actionKind || "WORK_OUTPUT"),
+        category: String(body.category || "GENERAL"),
+        description: body.description ? String(body.description) : "",
+        requiredScopes: Array.isArray(body.requiredScopes) ? body.requiredScopes.map(String) : [],
+        inputSchema: body.inputSchema || null,
+        outputSchema: body.outputSchema || null,
+        isEnabled: body.isEnabled === undefined ? true : Boolean(body.isEnabled),
+        metadata: body.metadata || null,
+      },
+    });
+    res.status(201).json({ externalActionCatalog: action });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to save external action catalog item." });
+  }
+});
+
+dataHubRouter.post("/external-action-catalog/seed-defaults", async (_req, res) => {
+  const defaults = [
+    ["m365", "sharepoint.create_folder", "Create SharePoint folder", "WORK_OUTPUT", "FILE"],
+    ["m365", "sharepoint.upload_file", "Upload file to SharePoint", "WORK_OUTPUT", "FILE"],
+    ["m365", "sharepoint.move_file", "Move SharePoint file", "WORK_OUTPUT", "FILE"],
+    ["m365", "sharepoint.rename_file", "Rename SharePoint file", "WORK_OUTPUT", "FILE"],
+    ["m365", "sharepoint.grant_access", "Grant SharePoint access", "ADMIN", "PERMISSION"],
+    ["m365", "sharepoint.revoke_access", "Revoke SharePoint access", "ADMIN", "PERMISSION"],
+    ["m365", "word.create_document", "Create Word document", "WORK_OUTPUT", "DOCUMENT"],
+    ["m365", "word.update_document", "Update Word document", "WORK_OUTPUT", "DOCUMENT"],
+    ["m365", "excel.create_workbook", "Create Excel workbook", "WORK_OUTPUT", "SPREADSHEET"],
+    ["m365", "excel.update_table", "Update Excel table", "WORK_OUTPUT", "SPREADSHEET"],
+    ["m365", "powerpoint.create_deck", "Create PowerPoint deck", "WORK_OUTPUT", "PRESENTATION"],
+    ["m365", "outlook.send_email", "Send Outlook email", "WORK_OUTPUT", "MESSAGE"],
+    ["m365", "user.create", "Create Microsoft 365 user", "ADMIN", "USER"],
+    ["m365", "group.add_member", "Add Microsoft 365 group member", "ADMIN", "USER"],
+    ["salesforce", "lead.create", "Create Salesforce lead", "WORK_OUTPUT", "CRM"],
+    ["salesforce", "account.create", "Create Salesforce account", "WORK_OUTPUT", "CRM"],
+    ["salesforce", "opportunity.update_stage", "Update opportunity stage", "WORK_OUTPUT", "CRM"],
+    ["salesforce", "note.create", "Create Salesforce note", "WORK_OUTPUT", "CRM"],
+    ["salesforce", "user.assign_permission_set", "Assign Salesforce permission set", "ADMIN", "PERMISSION"],
+    ["powerbi", "dataset.push_rows", "Push Power BI dataset rows", "WORK_OUTPUT", "BI"],
+    ["powerbi", "dataset.refresh", "Refresh Power BI dataset", "WORK_OUTPUT", "BI"],
+    ["powerbi", "workspace.add_user", "Add Power BI workspace user", "ADMIN", "PERMISSION"],
+  ];
+  const saved = [];
+  for (const [systemKey, actionKey, label, actionKind, category] of defaults) {
+    saved.push(await prisma.externalActionCatalog.upsert({
+      where: { systemKey_actionKey: { systemKey, actionKey } },
+      update: { label, actionKind, category, isEnabled: true },
+      create: { systemKey, actionKey, label, actionKind, category, description: "" },
+    }));
+  }
+  res.json({ seeded: saved.length, externalActionCatalog: saved });
+});
+
+dataHubRouter.get("/external-action-executions", async (req, res) => {
+  const where: any = {};
+  if (req.query.connectorProfileId) where.connectorProfileId = String(req.query.connectorProfileId);
+  if (req.query.actionKind) where.actionKind = String(req.query.actionKind);
+  if (req.query.status) where.status = String(req.query.status);
+  if (req.query.sessionId) where.sessionId = String(req.query.sessionId);
+  const executions = await prisma.externalActionExecution.findMany({
+    where,
+    include: { actionCatalog: true, connectorProfile: true, requestedByAgent: true, requestedByHumanAgent: true, targetResourceMap: true },
+    orderBy: { requestedAt: "desc" },
+  });
+  res.json({ externalActionExecutions: executions });
+});
+
+dataHubRouter.post("/external-action-executions", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const connectorProfileId = String(body.connectorProfileId || "").trim();
+    const actionKey = String(body.actionKey || "").trim();
+    if (!connectorProfileId) return res.status(400).json({ error: "connectorProfileId is required." });
+    if (!actionKey) return res.status(400).json({ error: "actionKey is required." });
+    const execution = await prisma.externalActionExecution.create({
+      data: {
+        actionCatalogId: body.actionCatalogId ? String(body.actionCatalogId) : null,
+        connectorProfileId,
+        requestedByAgentId: body.requestedByAgentId ? String(body.requestedByAgentId) : null,
+        requestedByHumanAgentId: body.requestedByHumanAgentId ? String(body.requestedByHumanAgentId) : null,
+        workflowId: body.workflowId ? String(body.workflowId) : null,
+        workflowStageId: body.workflowStageId ? String(body.workflowStageId) : null,
+        sessionId: body.sessionId ? String(body.sessionId) : null,
+        source: String(body.source || "BOARDROOM"),
+        actionKey,
+        actionKind: String(body.actionKind || "WORK_OUTPUT"),
+        targetResourceMapId: body.targetResourceMapId ? String(body.targetResourceMapId) : null,
+        targetResourceType: body.targetResourceType ? String(body.targetResourceType) : null,
+        targetResourceId: body.targetResourceId ? String(body.targetResourceId) : null,
+        targetExternalId: body.targetExternalId ? String(body.targetExternalId) : null,
+        status: String(body.status || "PLANNED"),
+        input: body.input || null,
+      },
+    });
+    await writeReadableTrail({ trailType: "EXTERNAL_ACTION", title: `External action queued: ${execution.actionKey}`, payload: { executionId: execution.id, actionKind: execution.actionKind, connectorProfileId } });
+    res.status(201).json({ externalActionExecution: execution });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to create external action execution." });
+  }
+});
+
+dataHubRouter.post("/external-action-executions/:id/mark", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const status = String(body.status || "COMPLETED");
+    const execution = await prisma.externalActionExecution.update({
+      where: { id: req.params.id },
+      data: {
+        status,
+        output: body.output || null,
+        errorMessage: body.errorMessage ? String(body.errorMessage) : null,
+        startedAt: body.startedAt ? new Date(body.startedAt) : undefined,
+        completedAt: status === "COMPLETED" || status === "FAILED" || status === "CANCELLED" ? new Date() : null,
+      },
+    });
+    res.json({ externalActionExecution: execution });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to update external action execution." });
   }
 });

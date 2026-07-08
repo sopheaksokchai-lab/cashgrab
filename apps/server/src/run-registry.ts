@@ -23,6 +23,12 @@ export interface LaunchRunOptions {
   runMode?: string;
 }
 
+export interface ResumeRunOptions {
+  sessionId: string;
+  workflowId?: string | null;
+  reason?: string;
+}
+
 export function isSessionRunning(sessionId: string) {
   return activeRuns.has(sessionId);
 }
@@ -106,4 +112,62 @@ export function launchRun(options: LaunchRunOptions) {
     startedAt: new Date().toISOString(),
   });
   return { sessionId, status: "running", mode, workflowId: options.workflowId ?? null, triggerId: options.triggerId ?? null };
+}
+
+export function launchResumeRun(options: ResumeRunOptions) {
+  const sessionId = options.sessionId;
+  if (!sessionId) throw new Error("sessionId is required.");
+  if (activeRuns.has(sessionId)) throw new Error("Session is already running.");
+
+  const runner = new WorkflowRunner(sessionId);
+  clearSessionCancellation(sessionId);
+
+  logSessionEvent(sessionId, "SESSION_RESUME_ACCEPTED", {
+    workflowId: options.workflowId ?? null,
+    reason: options.reason ?? "human_response",
+  });
+
+  const run = runner.resumeWorkflow(options.workflowId ?? undefined);
+  const tracked = run
+    .catch(async (error: any) => {
+      console.error(`[Boardroom] Session ${sessionId} resume failed:`, error?.message ?? error);
+      await logSessionEvent(sessionId, "SESSION_RESUME_FAILED", {
+        error: error?.message ?? "Unknown runner failure",
+        reason: options.reason ?? "human_response",
+      });
+      await writeSessionSummary(sessionId, {
+        status: "failed",
+        mode: "workflow-resume",
+        workflowId: options.workflowId ?? null,
+        error: error?.message ?? "Unknown runner failure",
+      });
+      await prisma.centralDataLedger
+        .create({
+          data: {
+            sessionId,
+            workflowId: options.workflowId ?? null,
+            agentId: "workflow-runner",
+            eventType: ExecutionEventType.TOOL_EXECUTION,
+            inputPayload: { invokedTool: "workflow_resume", reason: options.reason ?? "human_response" } as any,
+            outputPayload: { error: error?.message ?? "Unknown runner failure", success: false } as any,
+          },
+        })
+        .catch(() => undefined);
+    })
+    .finally(() => {
+      activeRuns.delete(sessionId);
+      activeRunMeta.delete(sessionId);
+      clearSessionCancellation(sessionId);
+    });
+
+  activeRuns.set(sessionId, tracked);
+  activeRunMeta.set(sessionId, {
+    sessionId,
+    mode: "workflow",
+    workflowId: options.workflowId ?? null,
+    runMode: "workflow-resume",
+    startedAt: new Date().toISOString(),
+  });
+
+  return { sessionId, status: "running", mode: "workflow", workflowId: options.workflowId ?? null, resumed: true };
 }

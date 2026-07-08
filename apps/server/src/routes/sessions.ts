@@ -147,41 +147,46 @@ sessionsRouter.get("/:sessionId/history", async (req, res) => {
 });
 
 sessionsRouter.get("/:sessionId/outputs", async (req, res) => {
-  const { sessionId } = req.params;
-  const sessionFolder = await findSessionFolder(sessionId);
-  const outputFolder = join(sessionFolder, "outputs");
-  const exchangeFolder = join(sessionFolder, "llm-exchanges");
-  const [tasks, outputFiles, exchangeFiles] = await Promise.all([
-    prisma.workflowTask.findMany({
-      where: { sessionId },
-      include: { agent: { select: { name: true } } },
-      orderBy: { createdAt: "asc" },
-    }),
-    listFiles(outputFolder, "outputs", sessionFolder),
-    listFiles(exchangeFolder, "llm-exchanges", sessionFolder),
-  ]);
+  try {
+    const { sessionId } = req.params;
+    const sessionFolder = await findSessionFolder(sessionId);
+    const outputFolder = join(sessionFolder, "outputs");
+    const exchangeFolder = join(sessionFolder, "llm-exchanges");
+    const [tasks, outputFiles, exchangeFiles] = await Promise.all([
+      prisma.workflowTask.findMany({
+        where: { sessionId },
+        include: { agent: { select: { name: true } } },
+        orderBy: { createdAt: "asc" },
+      }),
+      listFiles(outputFolder, "outputs", sessionFolder),
+      listFiles(exchangeFolder, "llm-exchanges", sessionFolder),
+    ]);
 
-  const taskOutputs = tasks.map((task, index) => ({
-    index: index + 1,
-    taskId: task.id,
-    agentName: task.agent.name,
-    status: task.status,
-    branchKey: task.branchKey,
-    outputFile: (task.outputPayload as any)?.outputFile ?? null,
-    artifact: (task.inputPayload as any)?.artifact ?? (task.outputPayload as any)?.artifact ?? null,
-    raw: typeof (task.outputPayload as any)?.raw === "string" ? (task.outputPayload as any).raw : "",
-    createdAt: task.createdAt,
-    completedAt: task.completedAt,
-  }));
+    const taskOutputs = tasks.map((task, index) => ({
+      index: index + 1,
+      taskId: task.id,
+      agentName: task.agent.name,
+      status: task.status,
+      branchKey: task.branchKey,
+      outputFile: (task.outputPayload as any)?.outputFile ?? null,
+      artifact: (task.inputPayload as any)?.artifact ?? (task.outputPayload as any)?.artifact ?? null,
+      raw: typeof (task.outputPayload as any)?.raw === "string" ? (task.outputPayload as any).raw : "",
+      createdAt: task.createdAt,
+      completedAt: task.completedAt,
+    }));
 
-  res.json({
-    sessionId,
-    sessionFolder,
-    outputFolder,
-    outputs: outputFiles,
-    exchanges: exchangeFiles,
-    tasks: taskOutputs,
-  });
+    res.json({
+      sessionId,
+      sessionFolder,
+      outputFolder,
+      outputs: outputFiles,
+      exchanges: exchangeFiles,
+      tasks: taskOutputs,
+    });
+  } catch (error: any) {
+    console.error("Failed to load session outputs", error?.message ?? error);
+    res.status(503).json({ error: "CashGrab database is not reachable.", outputs: [], exchanges: [], tasks: [] });
+  }
 });
 
 sessionsRouter.get("/:sessionId/file", async (req, res) => {

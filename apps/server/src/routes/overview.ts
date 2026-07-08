@@ -8,52 +8,57 @@ export const overviewRouter = Router();
  * event in the last 20 seconds shows BUSY, otherwise IDLE.
  */
 overviewRouter.get("/agents", async (_req, res) => {
-  const agents = await prisma.agentConfig.findMany({ orderBy: { name: "asc" } });
+  try {
+    const agents = await prisma.agentConfig.findMany({ orderBy: { name: "asc" } });
 
-  const recent = await prisma.centralDataLedger.groupBy({
-    by: ["agentId"],
-    _max: { timestamp: true },
-  });
-  const lastSeen = new Map(recent.map((r) => [r.agentId, r._max.timestamp]));
-  const now = Date.now();
+    const recent = await prisma.centralDataLedger.groupBy({
+      by: ["agentId"],
+      _max: { timestamp: true },
+    });
+    const lastSeen = new Map(recent.map((r) => [r.agentId, r._max.timestamp]));
+    const now = Date.now();
 
-  res.json(
-    agents.map((a) => {
-      const seen = lastSeen.get(a.id);
-      return {
-        id: a.id,
-        name: a.name,
-        provider: a.provider,
-        model: a.model,
-        temperature: a.temperature,
-        topP: (a as any).topP ?? null,
-        frequencyPenalty: (a as any).frequencyPenalty ?? null,
-        presencePenalty: (a as any).presencePenalty ?? null,
-        logitBias: (a as any).logitBias ?? null,
-        seed: (a as any).seed ?? null,
-        maxTokens: a.maxTokens,
-        maxCompletionTokens: (a as any).maxCompletionTokens ?? null,
-        stopSequences: (a as any).stopSequences ?? [],
-        choiceCount: (a as any).choiceCount ?? null,
-        responseFormat: (a as any).responseFormat ?? null,
-        modalities: (a as any).modalities ?? [],
-        audio: (a as any).audio ?? null,
-        stream: (a as any).stream ?? null,
-        streamOptions: (a as any).streamOptions ?? null,
-        logprobs: (a as any).logprobs ?? null,
-        topLogprobs: (a as any).topLogprobs ?? null,
-        toolChoice: (a as any).toolChoice ?? null,
-        parallelToolCalls: (a as any).parallelToolCalls ?? null,
-        reasoningEffort: (a as any).reasoningEffort ?? null,
-        store: (a as any).store ?? null,
-        metadata: (a as any).metadata ?? null,
-        user: (a as any).user ?? null,
-        serviceTier: (a as any).serviceTier ?? null,
-        allowedTools: a.allowedTools,
-        status: seen && now - seen.getTime() < 20_000 ? "BUSY" : "IDLE",
-      };
-    })
-  );
+    res.json(
+      agents.map((a) => {
+        const seen = lastSeen.get(a.id);
+        return {
+          id: a.id,
+          name: a.name,
+          provider: a.provider,
+          model: a.model,
+          temperature: a.temperature,
+          topP: (a as any).topP ?? null,
+          frequencyPenalty: (a as any).frequencyPenalty ?? null,
+          presencePenalty: (a as any).presencePenalty ?? null,
+          logitBias: (a as any).logitBias ?? null,
+          seed: (a as any).seed ?? null,
+          maxTokens: a.maxTokens,
+          maxCompletionTokens: (a as any).maxCompletionTokens ?? null,
+          stopSequences: (a as any).stopSequences ?? [],
+          choiceCount: (a as any).choiceCount ?? null,
+          responseFormat: (a as any).responseFormat ?? null,
+          modalities: (a as any).modalities ?? [],
+          audio: (a as any).audio ?? null,
+          stream: (a as any).stream ?? null,
+          streamOptions: (a as any).streamOptions ?? null,
+          logprobs: (a as any).logprobs ?? null,
+          topLogprobs: (a as any).topLogprobs ?? null,
+          toolChoice: (a as any).toolChoice ?? null,
+          parallelToolCalls: (a as any).parallelToolCalls ?? null,
+          reasoningEffort: (a as any).reasoningEffort ?? null,
+          store: (a as any).store ?? null,
+          metadata: (a as any).metadata ?? null,
+          user: (a as any).user ?? null,
+          serviceTier: (a as any).serviceTier ?? null,
+          allowedTools: a.allowedTools,
+          status: seen && now - seen.getTime() < 20_000 ? "BUSY" : "IDLE",
+        };
+      })
+    );
+  } catch (error: any) {
+    console.error("Failed to load agents", error?.message ?? error);
+    res.status(503).json({ error: "CashGrab database is not reachable.", agents: [] });
+  }
 });
 
 /**
@@ -114,6 +119,8 @@ overviewRouter.get("/workflow", async (req, res) => {
         retryLimit: (l as any).retryLimit ?? null,
         retryPrompt: (l as any).retryPrompt ?? null,
         fallbackOrder: (l as any).fallbackOrder ?? null,
+        humanAssigneeId: (l as any).humanAssigneeId ?? null,
+        humanInstructions: (l as any).humanInstructions ?? null,
         artifactOperation: (l as any).artifactOperation ?? null,
         artifactInputType: (l as any).artifactInputType ?? null,
         artifactSchema: (l as any).artifactSchema ?? null,
@@ -135,39 +142,44 @@ overviewRouter.get("/workflow", async (req, res) => {
  * RUNS — latest ledger events flattened for the Recent Runs table.
  */
 overviewRouter.get("/runs", async (_req, res) => {
-  const events = await prisma.centralDataLedger.findMany({
-    orderBy: { timestamp: "desc" },
-    take: 25,
-  });
+  try {
+    const events = await prisma.centralDataLedger.findMany({
+      orderBy: { timestamp: "desc" },
+      take: 25,
+    });
 
-  const agents = await prisma.agentConfig.findMany({ select: { id: true, name: true } });
-  const nameById = new Map(agents.map((a) => [a.id, a.name]));
+    const agents = await prisma.agentConfig.findMany({ select: { id: true, name: true } });
+    const nameById = new Map(agents.map((a) => [a.id, a.name]));
 
-  res.json(
-    events.map((e) => {
-      const out: any = e.outputPayload ?? {};
-      const inp: any = e.inputPayload ?? {};
-      const snippet =
-        typeof out?.content === "string" && out.content
-          ? out.content.slice(0, 90)
-          : out?.error
-            ? `Error: ${out.error}`.slice(0, 90)
-            : typeof inp?.userMessage === "string" && inp.userMessage
-              ? `User: ${inp.userMessage}`.slice(0, 90)
-              : String(out?.message ?? out?.status ?? "").slice(0, 90);
+    res.json(
+      events.map((e) => {
+        const out: any = e.outputPayload ?? {};
+        const inp: any = e.inputPayload ?? {};
+        const snippet =
+          typeof out?.content === "string" && out.content
+            ? out.content.slice(0, 90)
+            : out?.error
+              ? `Error: ${out.error}`.slice(0, 90)
+              : typeof inp?.userMessage === "string" && inp.userMessage
+                ? `User: ${inp.userMessage}`.slice(0, 90)
+                : String(out?.message ?? out?.status ?? "").slice(0, 90);
 
-      return {
-        time: e.timestamp,
-        sessionId: e.sessionId,
-        workflowId: (e as any).workflowId ?? null,
-        lineId: (e as any).lineId ?? null,
-        taskId: (e as any).taskId ?? null,
-        branchKey: (e as any).branchKey ?? null,
-        agent: nameById.get(e.agentId) ?? e.agentId,
-        eventType: e.eventType,
-        isOverride: e.isOverride,
-        snippet,
-      };
-    })
-  );
+        return {
+          time: e.timestamp,
+          sessionId: e.sessionId,
+          workflowId: (e as any).workflowId ?? null,
+          lineId: (e as any).lineId ?? null,
+          taskId: (e as any).taskId ?? null,
+          branchKey: (e as any).branchKey ?? null,
+          agent: nameById.get(e.agentId) ?? e.agentId,
+          eventType: e.eventType,
+          isOverride: e.isOverride,
+          snippet,
+        };
+      })
+    );
+  } catch (error: any) {
+    console.error("Failed to load runs", error?.message ?? error);
+    res.status(503).json({ error: "CashGrab database is not reachable.", runs: [] });
+  }
 });

@@ -10,7 +10,7 @@ import { updateReports } from './views/reports.js';
 import { loadSessionDetail, refreshRuns } from './views/runs.js';
 import { handleScriptImportFile, importScriptBlueprint, renderScriptImport } from './views/script-import.js';
 import { createProviderAccount, deleteProviderAccount, refreshProviderAccounts, renderHotkeys, resetHotkeys, saveAppSettings } from './views/settings.js';
-import { addHumanMobileDevice, bootstrapDataHub, createFileSource, createMappingRule, extractFileSource, registerLocalHumanDevice, renderDataHub, scanFileSource } from './views/data-hub.js';
+import { addHumanMobileDevice, approveHumanTask, bootstrapDataHub, createFileSource, createMappingRule, extractFileSource, registerLocalHumanDevice, renderDataHub, respondHumanTask, scanFileSource } from './views/data-hub.js';
 import { renderIntegrations, saveConnector, syncConnector, testConnector } from './views/integrations.js';
 import { createLineConfig, createWorkflowConfig, createWorkflowTrigger, deleteLineConfig, deleteWorkflowConfig, deleteWorkflowTrigger, drawWorkflowLines, fillLineEditor, fireWorkflowTrigger, newLineDraft, renderFactoryStatus, renderWorkflowCanvases, renderWorkflowTable, renderWorkflowTriggers, saveLineConfig, setSelectedWorkflow, showWorkflowError, syncLineRuleControls, validateWorkflow } from './views/workflows.js';
 import { addPromptFiles, addPromptFolder, closeAgentPicker, handlePromptAttachmentInput, openAgentPicker, openOutputFolder, sendOutputToAgent, sendWorkflowPrompt } from './components/prompt-console.js';
@@ -51,6 +51,7 @@ async function refreshAgents(options = {}) {
 async function refreshWorkflow(options = {}) {
   return isolate('workflow refresh', async () => {
     state.workflows = await api.workflows();
+    state.humanAgents = (await api.humanAgents()).humanAgents || [];
     if (!state.selectedWorkflowId && state.workflows[0]) state.selectedWorkflowId = state.workflows[0].id;
     state.workflowLines = await api.workflow(state.selectedWorkflowId);
     state.workflowTriggers = state.selectedWorkflowId ? (await api.triggers(state.selectedWorkflowId)).triggers || [] : [];
@@ -142,6 +143,8 @@ function registerDashboardActions() {
     scanFileSource: { label: 'Scan Folder Source', group: 'Data Hub', key: '', hotkey: false, run: scanFileSource },
     extractFileSource: { label: 'Extract Clean Records', group: 'Data Hub', key: '', hotkey: false, run: extractFileSource },
     createMappingRule: { label: 'Add Mapping Rule', group: 'Data Hub', key: '', hotkey: false, run: createMappingRule },
+    approveHumanTask: { label: 'Approve Human Workflow Task', group: 'Data Hub', key: '', hotkey: false, run: approveHumanTask },
+    respondHumanTask: { label: 'Respond To Human Workflow Task', group: 'Data Hub', key: '', hotkey: false, run: respondHumanTask },
     saveConnector: { label: 'Save Connector', group: 'Integrations', key: '', hotkey: false, run: saveConnector },
     testConnector: { label: 'Test Connector', group: 'Integrations', key: '', hotkey: false, run: testConnector },
     syncConnector: { label: 'Run Connector Sync', group: 'Integrations', key: '', hotkey: false, run: syncConnector },

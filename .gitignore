@@ -5,3 +5,9 @@ out/
 *.log
 .git-token
 logs/
+integrationsapi.txt
+boardroom-data/audit/
+
+# Electron build outputs
+apps/product-shell/release/
+apps/main-shell/release/

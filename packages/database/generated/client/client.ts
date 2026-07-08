@@ -112,6 +112,31 @@ export type ConnectorProfile = Prisma.ConnectorProfileModel
  */
 export type ConnectorSyncJob = Prisma.ConnectorSyncJobModel
 /**
+ * Model ConnectorPermissionScope
+ * 
+ */
+export type ConnectorPermissionScope = Prisma.ConnectorPermissionScopeModel
+/**
+ * Model ExternalPrincipalMap
+ * 
+ */
+export type ExternalPrincipalMap = Prisma.ExternalPrincipalMapModel
+/**
+ * Model ExternalResourceMap
+ * 
+ */
+export type ExternalResourceMap = Prisma.ExternalResourceMapModel
+/**
+ * Model ExternalActionCatalog
+ * 
+ */
+export type ExternalActionCatalog = Prisma.ExternalActionCatalogModel
+/**
+ * Model ExternalActionExecution
+ * 
+ */
+export type ExternalActionExecution = Prisma.ExternalActionExecutionModel
+/**
  * Model ExtractionJob
  * 
  */

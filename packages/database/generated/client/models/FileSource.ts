@@ -300,6 +300,7 @@ export type FileSourceWhereInput = {
   humanAgent?: Prisma.XOR<Prisma.HumanAgentNullableScalarRelationFilter, Prisma.HumanAgentWhereInput> | null
   inventoryItems?: Prisma.FileInventoryItemListRelationFilter
   extractionJobs?: Prisma.ExtractionJobListRelationFilter
+  externalResourceMaps?: Prisma.ExternalResourceMapListRelationFilter
 }
 
 export type FileSourceOrderByWithRelationInput = {
@@ -322,6 +323,7 @@ export type FileSourceOrderByWithRelationInput = {
   humanAgent?: Prisma.HumanAgentOrderByWithRelationInput
   inventoryItems?: Prisma.FileInventoryItemOrderByRelationAggregateInput
   extractionJobs?: Prisma.ExtractionJobOrderByRelationAggregateInput
+  externalResourceMaps?: Prisma.ExternalResourceMapOrderByRelationAggregateInput
 }
 
 export type FileSourceWhereUniqueInput = Prisma.AtLeast<{
@@ -347,6 +349,7 @@ export type FileSourceWhereUniqueInput = Prisma.AtLeast<{
   humanAgent?: Prisma.XOR<Prisma.HumanAgentNullableScalarRelationFilter, Prisma.HumanAgentWhereInput> | null
   inventoryItems?: Prisma.FileInventoryItemListRelationFilter
   extractionJobs?: Prisma.ExtractionJobListRelationFilter
+  externalResourceMaps?: Prisma.ExternalResourceMapListRelationFilter
 }, "id">
 
 export type FileSourceOrderByWithAggregationInput = {
@@ -411,6 +414,7 @@ export type FileSourceCreateInput = {
   humanAgent?: Prisma.HumanAgentCreateNestedOneWithoutFileSourcesInput
   inventoryItems?: Prisma.FileInventoryItemCreateNestedManyWithoutFileSourceInput
   extractionJobs?: Prisma.ExtractionJobCreateNestedManyWithoutFileSourceInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutFileSourceInput
 }
 
 export type FileSourceUncheckedCreateInput = {
@@ -431,6 +435,7 @@ export type FileSourceUncheckedCreateInput = {
   updatedAt?: Date | string
   inventoryItems?: Prisma.FileInventoryItemUncheckedCreateNestedManyWithoutFileSourceInput
   extractionJobs?: Prisma.ExtractionJobUncheckedCreateNestedManyWithoutFileSourceInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutFileSourceInput
 }
 
 export type FileSourceUpdateInput = {
@@ -451,6 +456,7 @@ export type FileSourceUpdateInput = {
   humanAgent?: Prisma.HumanAgentUpdateOneWithoutFileSourcesNestedInput
   inventoryItems?: Prisma.FileInventoryItemUpdateManyWithoutFileSourceNestedInput
   extractionJobs?: Prisma.ExtractionJobUpdateManyWithoutFileSourceNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutFileSourceNestedInput
 }
 
 export type FileSourceUncheckedUpdateInput = {
@@ -471,6 +477,7 @@ export type FileSourceUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   inventoryItems?: Prisma.FileInventoryItemUncheckedUpdateManyWithoutFileSourceNestedInput
   extractionJobs?: Prisma.ExtractionJobUncheckedUpdateManyWithoutFileSourceNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutFileSourceNestedInput
 }
 
 export type FileSourceCreateManyInput = {
@@ -705,6 +712,22 @@ export type FileSourceUpdateOneRequiredWithoutInventoryItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.FileSourceUpdateToOneWithWhereWithoutInventoryItemsInput, Prisma.FileSourceUpdateWithoutInventoryItemsInput>, Prisma.FileSourceUncheckedUpdateWithoutInventoryItemsInput>
 }
 
+export type FileSourceCreateNestedOneWithoutExternalResourceMapsInput = {
+  create?: Prisma.XOR<Prisma.FileSourceCreateWithoutExternalResourceMapsInput, Prisma.FileSourceUncheckedCreateWithoutExternalResourceMapsInput>
+  connectOrCreate?: Prisma.FileSourceCreateOrConnectWithoutExternalResourceMapsInput
+  connect?: Prisma.FileSourceWhereUniqueInput
+}
+
+export type FileSourceUpdateOneWithoutExternalResourceMapsNestedInput = {
+  create?: Prisma.XOR<Prisma.FileSourceCreateWithoutExternalResourceMapsInput, Prisma.FileSourceUncheckedCreateWithoutExternalResourceMapsInput>
+  connectOrCreate?: Prisma.FileSourceCreateOrConnectWithoutExternalResourceMapsInput
+  upsert?: Prisma.FileSourceUpsertWithoutExternalResourceMapsInput
+  disconnect?: Prisma.FileSourceWhereInput | boolean
+  delete?: Prisma.FileSourceWhereInput | boolean
+  connect?: Prisma.FileSourceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FileSourceUpdateToOneWithWhereWithoutExternalResourceMapsInput, Prisma.FileSourceUpdateWithoutExternalResourceMapsInput>, Prisma.FileSourceUncheckedUpdateWithoutExternalResourceMapsInput>
+}
+
 export type FileSourceCreateNestedOneWithoutExtractionJobsInput = {
   create?: Prisma.XOR<Prisma.FileSourceCreateWithoutExtractionJobsInput, Prisma.FileSourceUncheckedCreateWithoutExtractionJobsInput>
   connectOrCreate?: Prisma.FileSourceCreateOrConnectWithoutExtractionJobsInput
@@ -738,6 +761,7 @@ export type FileSourceCreateWithoutOrganizationUnitInput = {
   humanAgent?: Prisma.HumanAgentCreateNestedOneWithoutFileSourcesInput
   inventoryItems?: Prisma.FileInventoryItemCreateNestedManyWithoutFileSourceInput
   extractionJobs?: Prisma.ExtractionJobCreateNestedManyWithoutFileSourceInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutFileSourceInput
 }
 
 export type FileSourceUncheckedCreateWithoutOrganizationUnitInput = {
@@ -757,6 +781,7 @@ export type FileSourceUncheckedCreateWithoutOrganizationUnitInput = {
   updatedAt?: Date | string
   inventoryItems?: Prisma.FileInventoryItemUncheckedCreateNestedManyWithoutFileSourceInput
   extractionJobs?: Prisma.ExtractionJobUncheckedCreateNestedManyWithoutFileSourceInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutFileSourceInput
 }
 
 export type FileSourceCreateOrConnectWithoutOrganizationUnitInput = {
@@ -823,6 +848,7 @@ export type FileSourceCreateWithoutHumanAgentInput = {
   organizationUnit?: Prisma.OrganizationUnitCreateNestedOneWithoutFileSourcesInput
   inventoryItems?: Prisma.FileInventoryItemCreateNestedManyWithoutFileSourceInput
   extractionJobs?: Prisma.ExtractionJobCreateNestedManyWithoutFileSourceInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutFileSourceInput
 }
 
 export type FileSourceUncheckedCreateWithoutHumanAgentInput = {
@@ -842,6 +868,7 @@ export type FileSourceUncheckedCreateWithoutHumanAgentInput = {
   updatedAt?: Date | string
   inventoryItems?: Prisma.FileInventoryItemUncheckedCreateNestedManyWithoutFileSourceInput
   extractionJobs?: Prisma.ExtractionJobUncheckedCreateNestedManyWithoutFileSourceInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutFileSourceInput
 }
 
 export type FileSourceCreateOrConnectWithoutHumanAgentInput = {
@@ -887,6 +914,7 @@ export type FileSourceCreateWithoutInventoryItemsInput = {
   organizationUnit?: Prisma.OrganizationUnitCreateNestedOneWithoutFileSourcesInput
   humanAgent?: Prisma.HumanAgentCreateNestedOneWithoutFileSourcesInput
   extractionJobs?: Prisma.ExtractionJobCreateNestedManyWithoutFileSourceInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutFileSourceInput
 }
 
 export type FileSourceUncheckedCreateWithoutInventoryItemsInput = {
@@ -906,6 +934,7 @@ export type FileSourceUncheckedCreateWithoutInventoryItemsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   extractionJobs?: Prisma.ExtractionJobUncheckedCreateNestedManyWithoutFileSourceInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutFileSourceInput
 }
 
 export type FileSourceCreateOrConnectWithoutInventoryItemsInput = {
@@ -941,6 +970,7 @@ export type FileSourceUpdateWithoutInventoryItemsInput = {
   organizationUnit?: Prisma.OrganizationUnitUpdateOneWithoutFileSourcesNestedInput
   humanAgent?: Prisma.HumanAgentUpdateOneWithoutFileSourcesNestedInput
   extractionJobs?: Prisma.ExtractionJobUpdateManyWithoutFileSourceNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutFileSourceNestedInput
 }
 
 export type FileSourceUncheckedUpdateWithoutInventoryItemsInput = {
@@ -959,6 +989,103 @@ export type FileSourceUncheckedUpdateWithoutInventoryItemsInput = {
   lastScanSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extractionJobs?: Prisma.ExtractionJobUncheckedUpdateManyWithoutFileSourceNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutFileSourceNestedInput
+}
+
+export type FileSourceCreateWithoutExternalResourceMapsInput = {
+  id?: string
+  label: string
+  rootPath: string
+  sourceType?: string
+  projectKey?: string | null
+  scanMode?: string
+  maxDepth?: number
+  maxFiles?: number
+  status?: string
+  lastScanAt?: Date | string | null
+  lastScanSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizationUnit?: Prisma.OrganizationUnitCreateNestedOneWithoutFileSourcesInput
+  humanAgent?: Prisma.HumanAgentCreateNestedOneWithoutFileSourcesInput
+  inventoryItems?: Prisma.FileInventoryItemCreateNestedManyWithoutFileSourceInput
+  extractionJobs?: Prisma.ExtractionJobCreateNestedManyWithoutFileSourceInput
+}
+
+export type FileSourceUncheckedCreateWithoutExternalResourceMapsInput = {
+  id?: string
+  label: string
+  rootPath: string
+  sourceType?: string
+  organizationUnitId?: string | null
+  humanAgentId?: string | null
+  projectKey?: string | null
+  scanMode?: string
+  maxDepth?: number
+  maxFiles?: number
+  status?: string
+  lastScanAt?: Date | string | null
+  lastScanSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  inventoryItems?: Prisma.FileInventoryItemUncheckedCreateNestedManyWithoutFileSourceInput
+  extractionJobs?: Prisma.ExtractionJobUncheckedCreateNestedManyWithoutFileSourceInput
+}
+
+export type FileSourceCreateOrConnectWithoutExternalResourceMapsInput = {
+  where: Prisma.FileSourceWhereUniqueInput
+  create: Prisma.XOR<Prisma.FileSourceCreateWithoutExternalResourceMapsInput, Prisma.FileSourceUncheckedCreateWithoutExternalResourceMapsInput>
+}
+
+export type FileSourceUpsertWithoutExternalResourceMapsInput = {
+  update: Prisma.XOR<Prisma.FileSourceUpdateWithoutExternalResourceMapsInput, Prisma.FileSourceUncheckedUpdateWithoutExternalResourceMapsInput>
+  create: Prisma.XOR<Prisma.FileSourceCreateWithoutExternalResourceMapsInput, Prisma.FileSourceUncheckedCreateWithoutExternalResourceMapsInput>
+  where?: Prisma.FileSourceWhereInput
+}
+
+export type FileSourceUpdateToOneWithWhereWithoutExternalResourceMapsInput = {
+  where?: Prisma.FileSourceWhereInput
+  data: Prisma.XOR<Prisma.FileSourceUpdateWithoutExternalResourceMapsInput, Prisma.FileSourceUncheckedUpdateWithoutExternalResourceMapsInput>
+}
+
+export type FileSourceUpdateWithoutExternalResourceMapsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  rootPath?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  projectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scanMode?: Prisma.StringFieldUpdateOperationsInput | string
+  maxDepth?: Prisma.IntFieldUpdateOperationsInput | number
+  maxFiles?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  lastScanAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastScanSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationUnit?: Prisma.OrganizationUnitUpdateOneWithoutFileSourcesNestedInput
+  humanAgent?: Prisma.HumanAgentUpdateOneWithoutFileSourcesNestedInput
+  inventoryItems?: Prisma.FileInventoryItemUpdateManyWithoutFileSourceNestedInput
+  extractionJobs?: Prisma.ExtractionJobUpdateManyWithoutFileSourceNestedInput
+}
+
+export type FileSourceUncheckedUpdateWithoutExternalResourceMapsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  rootPath?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  humanAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scanMode?: Prisma.StringFieldUpdateOperationsInput | string
+  maxDepth?: Prisma.IntFieldUpdateOperationsInput | number
+  maxFiles?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  lastScanAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastScanSummary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inventoryItems?: Prisma.FileInventoryItemUncheckedUpdateManyWithoutFileSourceNestedInput
   extractionJobs?: Prisma.ExtractionJobUncheckedUpdateManyWithoutFileSourceNestedInput
 }
 
@@ -979,6 +1106,7 @@ export type FileSourceCreateWithoutExtractionJobsInput = {
   organizationUnit?: Prisma.OrganizationUnitCreateNestedOneWithoutFileSourcesInput
   humanAgent?: Prisma.HumanAgentCreateNestedOneWithoutFileSourcesInput
   inventoryItems?: Prisma.FileInventoryItemCreateNestedManyWithoutFileSourceInput
+  externalResourceMaps?: Prisma.ExternalResourceMapCreateNestedManyWithoutFileSourceInput
 }
 
 export type FileSourceUncheckedCreateWithoutExtractionJobsInput = {
@@ -998,6 +1126,7 @@ export type FileSourceUncheckedCreateWithoutExtractionJobsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   inventoryItems?: Prisma.FileInventoryItemUncheckedCreateNestedManyWithoutFileSourceInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedCreateNestedManyWithoutFileSourceInput
 }
 
 export type FileSourceCreateOrConnectWithoutExtractionJobsInput = {
@@ -1033,6 +1162,7 @@ export type FileSourceUpdateWithoutExtractionJobsInput = {
   organizationUnit?: Prisma.OrganizationUnitUpdateOneWithoutFileSourcesNestedInput
   humanAgent?: Prisma.HumanAgentUpdateOneWithoutFileSourcesNestedInput
   inventoryItems?: Prisma.FileInventoryItemUpdateManyWithoutFileSourceNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutFileSourceNestedInput
 }
 
 export type FileSourceUncheckedUpdateWithoutExtractionJobsInput = {
@@ -1052,6 +1182,7 @@ export type FileSourceUncheckedUpdateWithoutExtractionJobsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   inventoryItems?: Prisma.FileInventoryItemUncheckedUpdateManyWithoutFileSourceNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutFileSourceNestedInput
 }
 
 export type FileSourceCreateManyOrganizationUnitInput = {
@@ -1088,6 +1219,7 @@ export type FileSourceUpdateWithoutOrganizationUnitInput = {
   humanAgent?: Prisma.HumanAgentUpdateOneWithoutFileSourcesNestedInput
   inventoryItems?: Prisma.FileInventoryItemUpdateManyWithoutFileSourceNestedInput
   extractionJobs?: Prisma.ExtractionJobUpdateManyWithoutFileSourceNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutFileSourceNestedInput
 }
 
 export type FileSourceUncheckedUpdateWithoutOrganizationUnitInput = {
@@ -1107,6 +1239,7 @@ export type FileSourceUncheckedUpdateWithoutOrganizationUnitInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   inventoryItems?: Prisma.FileInventoryItemUncheckedUpdateManyWithoutFileSourceNestedInput
   extractionJobs?: Prisma.ExtractionJobUncheckedUpdateManyWithoutFileSourceNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutFileSourceNestedInput
 }
 
 export type FileSourceUncheckedUpdateManyWithoutOrganizationUnitInput = {
@@ -1160,6 +1293,7 @@ export type FileSourceUpdateWithoutHumanAgentInput = {
   organizationUnit?: Prisma.OrganizationUnitUpdateOneWithoutFileSourcesNestedInput
   inventoryItems?: Prisma.FileInventoryItemUpdateManyWithoutFileSourceNestedInput
   extractionJobs?: Prisma.ExtractionJobUpdateManyWithoutFileSourceNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUpdateManyWithoutFileSourceNestedInput
 }
 
 export type FileSourceUncheckedUpdateWithoutHumanAgentInput = {
@@ -1179,6 +1313,7 @@ export type FileSourceUncheckedUpdateWithoutHumanAgentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   inventoryItems?: Prisma.FileInventoryItemUncheckedUpdateManyWithoutFileSourceNestedInput
   extractionJobs?: Prisma.ExtractionJobUncheckedUpdateManyWithoutFileSourceNestedInput
+  externalResourceMaps?: Prisma.ExternalResourceMapUncheckedUpdateManyWithoutFileSourceNestedInput
 }
 
 export type FileSourceUncheckedUpdateManyWithoutHumanAgentInput = {
@@ -1206,11 +1341,13 @@ export type FileSourceUncheckedUpdateManyWithoutHumanAgentInput = {
 export type FileSourceCountOutputType = {
   inventoryItems: number
   extractionJobs: number
+  externalResourceMaps: number
 }
 
 export type FileSourceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   inventoryItems?: boolean | FileSourceCountOutputTypeCountInventoryItemsArgs
   extractionJobs?: boolean | FileSourceCountOutputTypeCountExtractionJobsArgs
+  externalResourceMaps?: boolean | FileSourceCountOutputTypeCountExternalResourceMapsArgs
 }
 
 /**
@@ -1237,6 +1374,13 @@ export type FileSourceCountOutputTypeCountExtractionJobsArgs<ExtArgs extends run
   where?: Prisma.ExtractionJobWhereInput
 }
 
+/**
+ * FileSourceCountOutputType without action
+ */
+export type FileSourceCountOutputTypeCountExternalResourceMapsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExternalResourceMapWhereInput
+}
+
 
 export type FileSourceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1258,6 +1402,7 @@ export type FileSourceSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   humanAgent?: boolean | Prisma.FileSource$humanAgentArgs<ExtArgs>
   inventoryItems?: boolean | Prisma.FileSource$inventoryItemsArgs<ExtArgs>
   extractionJobs?: boolean | Prisma.FileSource$extractionJobsArgs<ExtArgs>
+  externalResourceMaps?: boolean | Prisma.FileSource$externalResourceMapsArgs<ExtArgs>
   _count?: boolean | Prisma.FileSourceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["fileSource"]>
 
@@ -1325,6 +1470,7 @@ export type FileSourceInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   humanAgent?: boolean | Prisma.FileSource$humanAgentArgs<ExtArgs>
   inventoryItems?: boolean | Prisma.FileSource$inventoryItemsArgs<ExtArgs>
   extractionJobs?: boolean | Prisma.FileSource$extractionJobsArgs<ExtArgs>
+  externalResourceMaps?: boolean | Prisma.FileSource$externalResourceMapsArgs<ExtArgs>
   _count?: boolean | Prisma.FileSourceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type FileSourceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1343,6 +1489,7 @@ export type $FileSourcePayload<ExtArgs extends runtime.Types.Extensions.Internal
     humanAgent: Prisma.$HumanAgentPayload<ExtArgs> | null
     inventoryItems: Prisma.$FileInventoryItemPayload<ExtArgs>[]
     extractionJobs: Prisma.$ExtractionJobPayload<ExtArgs>[]
+    externalResourceMaps: Prisma.$ExternalResourceMapPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1758,6 +1905,7 @@ export interface Prisma__FileSourceClient<T, Null = never, ExtArgs extends runti
   humanAgent<T extends Prisma.FileSource$humanAgentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FileSource$humanAgentArgs<ExtArgs>>): Prisma.Prisma__HumanAgentClient<runtime.Types.Result.GetResult<Prisma.$HumanAgentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   inventoryItems<T extends Prisma.FileSource$inventoryItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FileSource$inventoryItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FileInventoryItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   extractionJobs<T extends Prisma.FileSource$extractionJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FileSource$extractionJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExtractionJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  externalResourceMaps<T extends Prisma.FileSource$externalResourceMapsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FileSource$externalResourceMapsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExternalResourceMapPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2286,6 +2434,30 @@ export type FileSource$extractionJobsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.ExtractionJobScalarFieldEnum | Prisma.ExtractionJobScalarFieldEnum[]
+}
+
+/**
+ * FileSource.externalResourceMaps
+ */
+export type FileSource$externalResourceMapsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExternalResourceMap
+   */
+  select?: Prisma.ExternalResourceMapSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExternalResourceMap
+   */
+  omit?: Prisma.ExternalResourceMapOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExternalResourceMapInclude<ExtArgs> | null
+  where?: Prisma.ExternalResourceMapWhereInput
+  orderBy?: Prisma.ExternalResourceMapOrderByWithRelationInput | Prisma.ExternalResourceMapOrderByWithRelationInput[]
+  cursor?: Prisma.ExternalResourceMapWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExternalResourceMapScalarFieldEnum | Prisma.ExternalResourceMapScalarFieldEnum[]
 }
 
 /**
