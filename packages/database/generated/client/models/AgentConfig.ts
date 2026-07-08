@@ -448,6 +448,7 @@ export type AgentConfigWhereInput = {
   organizationUnit?: Prisma.XOR<Prisma.OrganizationUnitNullableScalarRelationFilter, Prisma.OrganizationUnitWhereInput> | null
   sourceLines?: Prisma.OrchestrationLineListRelationFilter
   targetLines?: Prisma.OrchestrationLineListRelationFilter
+  workflowNodes?: Prisma.WorkflowNodeListRelationFilter
   tasks?: Prisma.WorkflowTaskListRelationFilter
   mergeTargets?: Prisma.WorkflowMergeGateListRelationFilter
   runtimeLeases?: Prisma.AgentRuntimeLeaseListRelationFilter
@@ -495,6 +496,7 @@ export type AgentConfigOrderByWithRelationInput = {
   organizationUnit?: Prisma.OrganizationUnitOrderByWithRelationInput
   sourceLines?: Prisma.OrchestrationLineOrderByRelationAggregateInput
   targetLines?: Prisma.OrchestrationLineOrderByRelationAggregateInput
+  workflowNodes?: Prisma.WorkflowNodeOrderByRelationAggregateInput
   tasks?: Prisma.WorkflowTaskOrderByRelationAggregateInput
   mergeTargets?: Prisma.WorkflowMergeGateOrderByRelationAggregateInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseOrderByRelationAggregateInput
@@ -545,6 +547,7 @@ export type AgentConfigWhereUniqueInput = Prisma.AtLeast<{
   organizationUnit?: Prisma.XOR<Prisma.OrganizationUnitNullableScalarRelationFilter, Prisma.OrganizationUnitWhereInput> | null
   sourceLines?: Prisma.OrchestrationLineListRelationFilter
   targetLines?: Prisma.OrchestrationLineListRelationFilter
+  workflowNodes?: Prisma.WorkflowNodeListRelationFilter
   tasks?: Prisma.WorkflowTaskListRelationFilter
   mergeTargets?: Prisma.WorkflowMergeGateListRelationFilter
   runtimeLeases?: Prisma.AgentRuntimeLeaseListRelationFilter
@@ -672,6 +675,7 @@ export type AgentConfigCreateInput = {
   organizationUnit?: Prisma.OrganizationUnitCreateNestedOneWithoutAgentsInput
   sourceLines?: Prisma.OrchestrationLineCreateNestedManyWithoutSourceAgentInput
   targetLines?: Prisma.OrchestrationLineCreateNestedManyWithoutTargetAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutAgentInput
   tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutAgentInput
   mergeTargets?: Prisma.WorkflowMergeGateCreateNestedManyWithoutTargetAgentInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseCreateNestedManyWithoutAgentInput
@@ -717,6 +721,7 @@ export type AgentConfigUncheckedCreateInput = {
   updatedAt?: Date | string
   sourceLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutSourceAgentInput
   targetLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutTargetAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutAgentInput
   tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutAgentInput
   mergeTargets?: Prisma.WorkflowMergeGateUncheckedCreateNestedManyWithoutTargetAgentInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedCreateNestedManyWithoutAgentInput
@@ -762,6 +767,7 @@ export type AgentConfigUpdateInput = {
   organizationUnit?: Prisma.OrganizationUnitUpdateOneWithoutAgentsNestedInput
   sourceLines?: Prisma.OrchestrationLineUpdateManyWithoutSourceAgentNestedInput
   targetLines?: Prisma.OrchestrationLineUpdateManyWithoutTargetAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutAgentNestedInput
   tasks?: Prisma.WorkflowTaskUpdateManyWithoutAgentNestedInput
   mergeTargets?: Prisma.WorkflowMergeGateUpdateManyWithoutTargetAgentNestedInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUpdateManyWithoutAgentNestedInput
@@ -807,6 +813,7 @@ export type AgentConfigUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutSourceAgentNestedInput
   targetLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutTargetAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutAgentNestedInput
   tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutAgentNestedInput
   mergeTargets?: Prisma.WorkflowMergeGateUncheckedUpdateManyWithoutTargetAgentNestedInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedUpdateManyWithoutAgentNestedInput
@@ -1284,6 +1291,22 @@ export type AgentConfigUpdateOneRequiredWithoutTargetLinesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AgentConfigUpdateToOneWithWhereWithoutTargetLinesInput, Prisma.AgentConfigUpdateWithoutTargetLinesInput>, Prisma.AgentConfigUncheckedUpdateWithoutTargetLinesInput>
 }
 
+export type AgentConfigCreateNestedOneWithoutWorkflowNodesInput = {
+  create?: Prisma.XOR<Prisma.AgentConfigCreateWithoutWorkflowNodesInput, Prisma.AgentConfigUncheckedCreateWithoutWorkflowNodesInput>
+  connectOrCreate?: Prisma.AgentConfigCreateOrConnectWithoutWorkflowNodesInput
+  connect?: Prisma.AgentConfigWhereUniqueInput
+}
+
+export type AgentConfigUpdateOneWithoutWorkflowNodesNestedInput = {
+  create?: Prisma.XOR<Prisma.AgentConfigCreateWithoutWorkflowNodesInput, Prisma.AgentConfigUncheckedCreateWithoutWorkflowNodesInput>
+  connectOrCreate?: Prisma.AgentConfigCreateOrConnectWithoutWorkflowNodesInput
+  upsert?: Prisma.AgentConfigUpsertWithoutWorkflowNodesInput
+  disconnect?: Prisma.AgentConfigWhereInput | boolean
+  delete?: Prisma.AgentConfigWhereInput | boolean
+  connect?: Prisma.AgentConfigWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AgentConfigUpdateToOneWithWhereWithoutWorkflowNodesInput, Prisma.AgentConfigUpdateWithoutWorkflowNodesInput>, Prisma.AgentConfigUncheckedUpdateWithoutWorkflowNodesInput>
+}
+
 export type AgentConfigCreateNestedOneWithoutTasksInput = {
   create?: Prisma.XOR<Prisma.AgentConfigCreateWithoutTasksInput, Prisma.AgentConfigUncheckedCreateWithoutTasksInput>
   connectOrCreate?: Prisma.AgentConfigCreateOrConnectWithoutTasksInput
@@ -1376,6 +1399,7 @@ export type AgentConfigCreateWithoutOrganizationUnitInput = {
   providerAccount?: Prisma.ProviderAccountCreateNestedOneWithoutAgentsInput
   sourceLines?: Prisma.OrchestrationLineCreateNestedManyWithoutSourceAgentInput
   targetLines?: Prisma.OrchestrationLineCreateNestedManyWithoutTargetAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutAgentInput
   tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutAgentInput
   mergeTargets?: Prisma.WorkflowMergeGateCreateNestedManyWithoutTargetAgentInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseCreateNestedManyWithoutAgentInput
@@ -1420,6 +1444,7 @@ export type AgentConfigUncheckedCreateWithoutOrganizationUnitInput = {
   updatedAt?: Date | string
   sourceLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutSourceAgentInput
   targetLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutTargetAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutAgentInput
   tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutAgentInput
   mergeTargets?: Prisma.WorkflowMergeGateUncheckedCreateNestedManyWithoutTargetAgentInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedCreateNestedManyWithoutAgentInput
@@ -1531,6 +1556,7 @@ export type AgentConfigCreateWithoutExternalPrincipalMapsInput = {
   organizationUnit?: Prisma.OrganizationUnitCreateNestedOneWithoutAgentsInput
   sourceLines?: Prisma.OrchestrationLineCreateNestedManyWithoutSourceAgentInput
   targetLines?: Prisma.OrchestrationLineCreateNestedManyWithoutTargetAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutAgentInput
   tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutAgentInput
   mergeTargets?: Prisma.WorkflowMergeGateCreateNestedManyWithoutTargetAgentInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseCreateNestedManyWithoutAgentInput
@@ -1575,6 +1601,7 @@ export type AgentConfigUncheckedCreateWithoutExternalPrincipalMapsInput = {
   updatedAt?: Date | string
   sourceLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutSourceAgentInput
   targetLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutTargetAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutAgentInput
   tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutAgentInput
   mergeTargets?: Prisma.WorkflowMergeGateUncheckedCreateNestedManyWithoutTargetAgentInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedCreateNestedManyWithoutAgentInput
@@ -1635,6 +1662,7 @@ export type AgentConfigUpdateWithoutExternalPrincipalMapsInput = {
   organizationUnit?: Prisma.OrganizationUnitUpdateOneWithoutAgentsNestedInput
   sourceLines?: Prisma.OrchestrationLineUpdateManyWithoutSourceAgentNestedInput
   targetLines?: Prisma.OrchestrationLineUpdateManyWithoutTargetAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutAgentNestedInput
   tasks?: Prisma.WorkflowTaskUpdateManyWithoutAgentNestedInput
   mergeTargets?: Prisma.WorkflowMergeGateUpdateManyWithoutTargetAgentNestedInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUpdateManyWithoutAgentNestedInput
@@ -1679,6 +1707,7 @@ export type AgentConfigUncheckedUpdateWithoutExternalPrincipalMapsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutSourceAgentNestedInput
   targetLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutTargetAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutAgentNestedInput
   tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutAgentNestedInput
   mergeTargets?: Prisma.WorkflowMergeGateUncheckedUpdateManyWithoutTargetAgentNestedInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedUpdateManyWithoutAgentNestedInput
@@ -1723,6 +1752,7 @@ export type AgentConfigCreateWithoutRequestedExternalActionsInput = {
   organizationUnit?: Prisma.OrganizationUnitCreateNestedOneWithoutAgentsInput
   sourceLines?: Prisma.OrchestrationLineCreateNestedManyWithoutSourceAgentInput
   targetLines?: Prisma.OrchestrationLineCreateNestedManyWithoutTargetAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutAgentInput
   tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutAgentInput
   mergeTargets?: Prisma.WorkflowMergeGateCreateNestedManyWithoutTargetAgentInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseCreateNestedManyWithoutAgentInput
@@ -1767,6 +1797,7 @@ export type AgentConfigUncheckedCreateWithoutRequestedExternalActionsInput = {
   updatedAt?: Date | string
   sourceLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutSourceAgentInput
   targetLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutTargetAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutAgentInput
   tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutAgentInput
   mergeTargets?: Prisma.WorkflowMergeGateUncheckedCreateNestedManyWithoutTargetAgentInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedCreateNestedManyWithoutAgentInput
@@ -1827,6 +1858,7 @@ export type AgentConfigUpdateWithoutRequestedExternalActionsInput = {
   organizationUnit?: Prisma.OrganizationUnitUpdateOneWithoutAgentsNestedInput
   sourceLines?: Prisma.OrchestrationLineUpdateManyWithoutSourceAgentNestedInput
   targetLines?: Prisma.OrchestrationLineUpdateManyWithoutTargetAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutAgentNestedInput
   tasks?: Prisma.WorkflowTaskUpdateManyWithoutAgentNestedInput
   mergeTargets?: Prisma.WorkflowMergeGateUpdateManyWithoutTargetAgentNestedInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUpdateManyWithoutAgentNestedInput
@@ -1871,6 +1903,7 @@ export type AgentConfigUncheckedUpdateWithoutRequestedExternalActionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutSourceAgentNestedInput
   targetLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutTargetAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutAgentNestedInput
   tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutAgentNestedInput
   mergeTargets?: Prisma.WorkflowMergeGateUncheckedUpdateManyWithoutTargetAgentNestedInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedUpdateManyWithoutAgentNestedInput
@@ -1914,6 +1947,7 @@ export type AgentConfigCreateWithoutProviderAccountInput = {
   organizationUnit?: Prisma.OrganizationUnitCreateNestedOneWithoutAgentsInput
   sourceLines?: Prisma.OrchestrationLineCreateNestedManyWithoutSourceAgentInput
   targetLines?: Prisma.OrchestrationLineCreateNestedManyWithoutTargetAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutAgentInput
   tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutAgentInput
   mergeTargets?: Prisma.WorkflowMergeGateCreateNestedManyWithoutTargetAgentInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseCreateNestedManyWithoutAgentInput
@@ -1958,6 +1992,7 @@ export type AgentConfigUncheckedCreateWithoutProviderAccountInput = {
   updatedAt?: Date | string
   sourceLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutSourceAgentInput
   targetLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutTargetAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutAgentInput
   tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutAgentInput
   mergeTargets?: Prisma.WorkflowMergeGateUncheckedCreateNestedManyWithoutTargetAgentInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedCreateNestedManyWithoutAgentInput
@@ -2028,6 +2063,7 @@ export type AgentConfigCreateWithoutSourceLinesInput = {
   providerAccount?: Prisma.ProviderAccountCreateNestedOneWithoutAgentsInput
   organizationUnit?: Prisma.OrganizationUnitCreateNestedOneWithoutAgentsInput
   targetLines?: Prisma.OrchestrationLineCreateNestedManyWithoutTargetAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutAgentInput
   tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutAgentInput
   mergeTargets?: Prisma.WorkflowMergeGateCreateNestedManyWithoutTargetAgentInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseCreateNestedManyWithoutAgentInput
@@ -2072,6 +2108,7 @@ export type AgentConfigUncheckedCreateWithoutSourceLinesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   targetLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutTargetAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutAgentInput
   tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutAgentInput
   mergeTargets?: Prisma.WorkflowMergeGateUncheckedCreateNestedManyWithoutTargetAgentInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedCreateNestedManyWithoutAgentInput
@@ -2121,6 +2158,7 @@ export type AgentConfigCreateWithoutTargetLinesInput = {
   providerAccount?: Prisma.ProviderAccountCreateNestedOneWithoutAgentsInput
   organizationUnit?: Prisma.OrganizationUnitCreateNestedOneWithoutAgentsInput
   sourceLines?: Prisma.OrchestrationLineCreateNestedManyWithoutSourceAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutAgentInput
   tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutAgentInput
   mergeTargets?: Prisma.WorkflowMergeGateCreateNestedManyWithoutTargetAgentInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseCreateNestedManyWithoutAgentInput
@@ -2165,6 +2203,7 @@ export type AgentConfigUncheckedCreateWithoutTargetLinesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   sourceLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutSourceAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutAgentInput
   tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutAgentInput
   mergeTargets?: Prisma.WorkflowMergeGateUncheckedCreateNestedManyWithoutTargetAgentInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedCreateNestedManyWithoutAgentInput
@@ -2225,6 +2264,7 @@ export type AgentConfigUpdateWithoutSourceLinesInput = {
   providerAccount?: Prisma.ProviderAccountUpdateOneWithoutAgentsNestedInput
   organizationUnit?: Prisma.OrganizationUnitUpdateOneWithoutAgentsNestedInput
   targetLines?: Prisma.OrchestrationLineUpdateManyWithoutTargetAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutAgentNestedInput
   tasks?: Prisma.WorkflowTaskUpdateManyWithoutAgentNestedInput
   mergeTargets?: Prisma.WorkflowMergeGateUpdateManyWithoutTargetAgentNestedInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUpdateManyWithoutAgentNestedInput
@@ -2269,6 +2309,7 @@ export type AgentConfigUncheckedUpdateWithoutSourceLinesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   targetLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutTargetAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutAgentNestedInput
   tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutAgentNestedInput
   mergeTargets?: Prisma.WorkflowMergeGateUncheckedUpdateManyWithoutTargetAgentNestedInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedUpdateManyWithoutAgentNestedInput
@@ -2324,6 +2365,7 @@ export type AgentConfigUpdateWithoutTargetLinesInput = {
   providerAccount?: Prisma.ProviderAccountUpdateOneWithoutAgentsNestedInput
   organizationUnit?: Prisma.OrganizationUnitUpdateOneWithoutAgentsNestedInput
   sourceLines?: Prisma.OrchestrationLineUpdateManyWithoutSourceAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutAgentNestedInput
   tasks?: Prisma.WorkflowTaskUpdateManyWithoutAgentNestedInput
   mergeTargets?: Prisma.WorkflowMergeGateUpdateManyWithoutTargetAgentNestedInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUpdateManyWithoutAgentNestedInput
@@ -2368,6 +2410,203 @@ export type AgentConfigUncheckedUpdateWithoutTargetLinesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutSourceAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutAgentNestedInput
+  tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutAgentNestedInput
+  mergeTargets?: Prisma.WorkflowMergeGateUncheckedUpdateManyWithoutTargetAgentNestedInput
+  runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedUpdateManyWithoutAgentNestedInput
+  llmCalls?: Prisma.LlmCallQueueUncheckedUpdateManyWithoutAgentNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutAgentNestedInput
+  requestedExternalActions?: Prisma.ExternalActionExecutionUncheckedUpdateManyWithoutRequestedByAgentNestedInput
+}
+
+export type AgentConfigCreateWithoutWorkflowNodesInput = {
+  id?: string
+  name: string
+  provider?: $Enums.ModelProvider
+  model: string
+  temperature?: number
+  topP?: number | null
+  frequencyPenalty?: number | null
+  presencePenalty?: number | null
+  logitBias?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  seed?: number | null
+  maxTokens?: number | null
+  maxCompletionTokens?: number | null
+  stopSequences?: Prisma.AgentConfigCreatestopSequencesInput | string[]
+  choiceCount?: number | null
+  responseFormat?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  modalities?: Prisma.AgentConfigCreatemodalitiesInput | string[]
+  audio?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  stream?: boolean | null
+  streamOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  logprobs?: boolean | null
+  topLogprobs?: number | null
+  toolChoice?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  parallelToolCalls?: boolean | null
+  reasoningEffort?: string | null
+  store?: boolean | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  user?: string | null
+  serviceTier?: string | null
+  systemPrompt?: string
+  allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  providerAccount?: Prisma.ProviderAccountCreateNestedOneWithoutAgentsInput
+  organizationUnit?: Prisma.OrganizationUnitCreateNestedOneWithoutAgentsInput
+  sourceLines?: Prisma.OrchestrationLineCreateNestedManyWithoutSourceAgentInput
+  targetLines?: Prisma.OrchestrationLineCreateNestedManyWithoutTargetAgentInput
+  tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutAgentInput
+  mergeTargets?: Prisma.WorkflowMergeGateCreateNestedManyWithoutTargetAgentInput
+  runtimeLeases?: Prisma.AgentRuntimeLeaseCreateNestedManyWithoutAgentInput
+  llmCalls?: Prisma.LlmCallQueueCreateNestedManyWithoutAgentInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutAgentInput
+  requestedExternalActions?: Prisma.ExternalActionExecutionCreateNestedManyWithoutRequestedByAgentInput
+}
+
+export type AgentConfigUncheckedCreateWithoutWorkflowNodesInput = {
+  id?: string
+  name: string
+  provider?: $Enums.ModelProvider
+  providerAccountId?: string | null
+  organizationUnitId?: string | null
+  model: string
+  temperature?: number
+  topP?: number | null
+  frequencyPenalty?: number | null
+  presencePenalty?: number | null
+  logitBias?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  seed?: number | null
+  maxTokens?: number | null
+  maxCompletionTokens?: number | null
+  stopSequences?: Prisma.AgentConfigCreatestopSequencesInput | string[]
+  choiceCount?: number | null
+  responseFormat?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  modalities?: Prisma.AgentConfigCreatemodalitiesInput | string[]
+  audio?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  stream?: boolean | null
+  streamOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  logprobs?: boolean | null
+  topLogprobs?: number | null
+  toolChoice?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  parallelToolCalls?: boolean | null
+  reasoningEffort?: string | null
+  store?: boolean | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  user?: string | null
+  serviceTier?: string | null
+  systemPrompt?: string
+  allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sourceLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutSourceAgentInput
+  targetLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutTargetAgentInput
+  tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutAgentInput
+  mergeTargets?: Prisma.WorkflowMergeGateUncheckedCreateNestedManyWithoutTargetAgentInput
+  runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedCreateNestedManyWithoutAgentInput
+  llmCalls?: Prisma.LlmCallQueueUncheckedCreateNestedManyWithoutAgentInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutAgentInput
+  requestedExternalActions?: Prisma.ExternalActionExecutionUncheckedCreateNestedManyWithoutRequestedByAgentInput
+}
+
+export type AgentConfigCreateOrConnectWithoutWorkflowNodesInput = {
+  where: Prisma.AgentConfigWhereUniqueInput
+  create: Prisma.XOR<Prisma.AgentConfigCreateWithoutWorkflowNodesInput, Prisma.AgentConfigUncheckedCreateWithoutWorkflowNodesInput>
+}
+
+export type AgentConfigUpsertWithoutWorkflowNodesInput = {
+  update: Prisma.XOR<Prisma.AgentConfigUpdateWithoutWorkflowNodesInput, Prisma.AgentConfigUncheckedUpdateWithoutWorkflowNodesInput>
+  create: Prisma.XOR<Prisma.AgentConfigCreateWithoutWorkflowNodesInput, Prisma.AgentConfigUncheckedCreateWithoutWorkflowNodesInput>
+  where?: Prisma.AgentConfigWhereInput
+}
+
+export type AgentConfigUpdateToOneWithWhereWithoutWorkflowNodesInput = {
+  where?: Prisma.AgentConfigWhereInput
+  data: Prisma.XOR<Prisma.AgentConfigUpdateWithoutWorkflowNodesInput, Prisma.AgentConfigUncheckedUpdateWithoutWorkflowNodesInput>
+}
+
+export type AgentConfigUpdateWithoutWorkflowNodesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumModelProviderFieldUpdateOperationsInput | $Enums.ModelProvider
+  model?: Prisma.StringFieldUpdateOperationsInput | string
+  temperature?: Prisma.FloatFieldUpdateOperationsInput | number
+  topP?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  frequencyPenalty?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  presencePenalty?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  logitBias?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  seed?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxCompletionTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stopSequences?: Prisma.AgentConfigUpdatestopSequencesInput | string[]
+  choiceCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  responseFormat?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  modalities?: Prisma.AgentConfigUpdatemodalitiesInput | string[]
+  audio?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  stream?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  streamOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  logprobs?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  topLogprobs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  toolChoice?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  parallelToolCalls?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  reasoningEffort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  store?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
+  allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  providerAccount?: Prisma.ProviderAccountUpdateOneWithoutAgentsNestedInput
+  organizationUnit?: Prisma.OrganizationUnitUpdateOneWithoutAgentsNestedInput
+  sourceLines?: Prisma.OrchestrationLineUpdateManyWithoutSourceAgentNestedInput
+  targetLines?: Prisma.OrchestrationLineUpdateManyWithoutTargetAgentNestedInput
+  tasks?: Prisma.WorkflowTaskUpdateManyWithoutAgentNestedInput
+  mergeTargets?: Prisma.WorkflowMergeGateUpdateManyWithoutTargetAgentNestedInput
+  runtimeLeases?: Prisma.AgentRuntimeLeaseUpdateManyWithoutAgentNestedInput
+  llmCalls?: Prisma.LlmCallQueueUpdateManyWithoutAgentNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutAgentNestedInput
+  requestedExternalActions?: Prisma.ExternalActionExecutionUpdateManyWithoutRequestedByAgentNestedInput
+}
+
+export type AgentConfigUncheckedUpdateWithoutWorkflowNodesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumModelProviderFieldUpdateOperationsInput | $Enums.ModelProvider
+  providerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.StringFieldUpdateOperationsInput | string
+  temperature?: Prisma.FloatFieldUpdateOperationsInput | number
+  topP?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  frequencyPenalty?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  presencePenalty?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  logitBias?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  seed?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxCompletionTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stopSequences?: Prisma.AgentConfigUpdatestopSequencesInput | string[]
+  choiceCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  responseFormat?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  modalities?: Prisma.AgentConfigUpdatemodalitiesInput | string[]
+  audio?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  stream?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  streamOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  logprobs?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  topLogprobs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  toolChoice?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  parallelToolCalls?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  reasoningEffort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  store?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
+  allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sourceLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutSourceAgentNestedInput
+  targetLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutTargetAgentNestedInput
   tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutAgentNestedInput
   mergeTargets?: Prisma.WorkflowMergeGateUncheckedUpdateManyWithoutTargetAgentNestedInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedUpdateManyWithoutAgentNestedInput
@@ -2413,6 +2652,7 @@ export type AgentConfigCreateWithoutTasksInput = {
   organizationUnit?: Prisma.OrganizationUnitCreateNestedOneWithoutAgentsInput
   sourceLines?: Prisma.OrchestrationLineCreateNestedManyWithoutSourceAgentInput
   targetLines?: Prisma.OrchestrationLineCreateNestedManyWithoutTargetAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutAgentInput
   mergeTargets?: Prisma.WorkflowMergeGateCreateNestedManyWithoutTargetAgentInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseCreateNestedManyWithoutAgentInput
   llmCalls?: Prisma.LlmCallQueueCreateNestedManyWithoutAgentInput
@@ -2457,6 +2697,7 @@ export type AgentConfigUncheckedCreateWithoutTasksInput = {
   updatedAt?: Date | string
   sourceLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutSourceAgentInput
   targetLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutTargetAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutAgentInput
   mergeTargets?: Prisma.WorkflowMergeGateUncheckedCreateNestedManyWithoutTargetAgentInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedCreateNestedManyWithoutAgentInput
   llmCalls?: Prisma.LlmCallQueueUncheckedCreateNestedManyWithoutAgentInput
@@ -2517,6 +2758,7 @@ export type AgentConfigUpdateWithoutTasksInput = {
   organizationUnit?: Prisma.OrganizationUnitUpdateOneWithoutAgentsNestedInput
   sourceLines?: Prisma.OrchestrationLineUpdateManyWithoutSourceAgentNestedInput
   targetLines?: Prisma.OrchestrationLineUpdateManyWithoutTargetAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutAgentNestedInput
   mergeTargets?: Prisma.WorkflowMergeGateUpdateManyWithoutTargetAgentNestedInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUpdateManyWithoutAgentNestedInput
   llmCalls?: Prisma.LlmCallQueueUpdateManyWithoutAgentNestedInput
@@ -2561,6 +2803,7 @@ export type AgentConfigUncheckedUpdateWithoutTasksInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutSourceAgentNestedInput
   targetLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutTargetAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutAgentNestedInput
   mergeTargets?: Prisma.WorkflowMergeGateUncheckedUpdateManyWithoutTargetAgentNestedInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedUpdateManyWithoutAgentNestedInput
   llmCalls?: Prisma.LlmCallQueueUncheckedUpdateManyWithoutAgentNestedInput
@@ -2605,6 +2848,7 @@ export type AgentConfigCreateWithoutRuntimeLeasesInput = {
   organizationUnit?: Prisma.OrganizationUnitCreateNestedOneWithoutAgentsInput
   sourceLines?: Prisma.OrchestrationLineCreateNestedManyWithoutSourceAgentInput
   targetLines?: Prisma.OrchestrationLineCreateNestedManyWithoutTargetAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutAgentInput
   tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutAgentInput
   mergeTargets?: Prisma.WorkflowMergeGateCreateNestedManyWithoutTargetAgentInput
   llmCalls?: Prisma.LlmCallQueueCreateNestedManyWithoutAgentInput
@@ -2649,6 +2893,7 @@ export type AgentConfigUncheckedCreateWithoutRuntimeLeasesInput = {
   updatedAt?: Date | string
   sourceLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutSourceAgentInput
   targetLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutTargetAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutAgentInput
   tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutAgentInput
   mergeTargets?: Prisma.WorkflowMergeGateUncheckedCreateNestedManyWithoutTargetAgentInput
   llmCalls?: Prisma.LlmCallQueueUncheckedCreateNestedManyWithoutAgentInput
@@ -2709,6 +2954,7 @@ export type AgentConfigUpdateWithoutRuntimeLeasesInput = {
   organizationUnit?: Prisma.OrganizationUnitUpdateOneWithoutAgentsNestedInput
   sourceLines?: Prisma.OrchestrationLineUpdateManyWithoutSourceAgentNestedInput
   targetLines?: Prisma.OrchestrationLineUpdateManyWithoutTargetAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutAgentNestedInput
   tasks?: Prisma.WorkflowTaskUpdateManyWithoutAgentNestedInput
   mergeTargets?: Prisma.WorkflowMergeGateUpdateManyWithoutTargetAgentNestedInput
   llmCalls?: Prisma.LlmCallQueueUpdateManyWithoutAgentNestedInput
@@ -2753,6 +2999,7 @@ export type AgentConfigUncheckedUpdateWithoutRuntimeLeasesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutSourceAgentNestedInput
   targetLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutTargetAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutAgentNestedInput
   tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutAgentNestedInput
   mergeTargets?: Prisma.WorkflowMergeGateUncheckedUpdateManyWithoutTargetAgentNestedInput
   llmCalls?: Prisma.LlmCallQueueUncheckedUpdateManyWithoutAgentNestedInput
@@ -2797,6 +3044,7 @@ export type AgentConfigCreateWithoutLlmCallsInput = {
   organizationUnit?: Prisma.OrganizationUnitCreateNestedOneWithoutAgentsInput
   sourceLines?: Prisma.OrchestrationLineCreateNestedManyWithoutSourceAgentInput
   targetLines?: Prisma.OrchestrationLineCreateNestedManyWithoutTargetAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutAgentInput
   tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutAgentInput
   mergeTargets?: Prisma.WorkflowMergeGateCreateNestedManyWithoutTargetAgentInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseCreateNestedManyWithoutAgentInput
@@ -2841,6 +3089,7 @@ export type AgentConfigUncheckedCreateWithoutLlmCallsInput = {
   updatedAt?: Date | string
   sourceLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutSourceAgentInput
   targetLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutTargetAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutAgentInput
   tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutAgentInput
   mergeTargets?: Prisma.WorkflowMergeGateUncheckedCreateNestedManyWithoutTargetAgentInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedCreateNestedManyWithoutAgentInput
@@ -2901,6 +3150,7 @@ export type AgentConfigUpdateWithoutLlmCallsInput = {
   organizationUnit?: Prisma.OrganizationUnitUpdateOneWithoutAgentsNestedInput
   sourceLines?: Prisma.OrchestrationLineUpdateManyWithoutSourceAgentNestedInput
   targetLines?: Prisma.OrchestrationLineUpdateManyWithoutTargetAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutAgentNestedInput
   tasks?: Prisma.WorkflowTaskUpdateManyWithoutAgentNestedInput
   mergeTargets?: Prisma.WorkflowMergeGateUpdateManyWithoutTargetAgentNestedInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUpdateManyWithoutAgentNestedInput
@@ -2945,6 +3195,7 @@ export type AgentConfigUncheckedUpdateWithoutLlmCallsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutSourceAgentNestedInput
   targetLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutTargetAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutAgentNestedInput
   tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutAgentNestedInput
   mergeTargets?: Prisma.WorkflowMergeGateUncheckedUpdateManyWithoutTargetAgentNestedInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedUpdateManyWithoutAgentNestedInput
@@ -2989,6 +3240,7 @@ export type AgentConfigCreateWithoutMergeTargetsInput = {
   organizationUnit?: Prisma.OrganizationUnitCreateNestedOneWithoutAgentsInput
   sourceLines?: Prisma.OrchestrationLineCreateNestedManyWithoutSourceAgentInput
   targetLines?: Prisma.OrchestrationLineCreateNestedManyWithoutTargetAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutAgentInput
   tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutAgentInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseCreateNestedManyWithoutAgentInput
   llmCalls?: Prisma.LlmCallQueueCreateNestedManyWithoutAgentInput
@@ -3033,6 +3285,7 @@ export type AgentConfigUncheckedCreateWithoutMergeTargetsInput = {
   updatedAt?: Date | string
   sourceLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutSourceAgentInput
   targetLines?: Prisma.OrchestrationLineUncheckedCreateNestedManyWithoutTargetAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutAgentInput
   tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutAgentInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedCreateNestedManyWithoutAgentInput
   llmCalls?: Prisma.LlmCallQueueUncheckedCreateNestedManyWithoutAgentInput
@@ -3093,6 +3346,7 @@ export type AgentConfigUpdateWithoutMergeTargetsInput = {
   organizationUnit?: Prisma.OrganizationUnitUpdateOneWithoutAgentsNestedInput
   sourceLines?: Prisma.OrchestrationLineUpdateManyWithoutSourceAgentNestedInput
   targetLines?: Prisma.OrchestrationLineUpdateManyWithoutTargetAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutAgentNestedInput
   tasks?: Prisma.WorkflowTaskUpdateManyWithoutAgentNestedInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUpdateManyWithoutAgentNestedInput
   llmCalls?: Prisma.LlmCallQueueUpdateManyWithoutAgentNestedInput
@@ -3137,6 +3391,7 @@ export type AgentConfigUncheckedUpdateWithoutMergeTargetsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutSourceAgentNestedInput
   targetLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutTargetAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutAgentNestedInput
   tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutAgentNestedInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedUpdateManyWithoutAgentNestedInput
   llmCalls?: Prisma.LlmCallQueueUncheckedUpdateManyWithoutAgentNestedInput
@@ -3216,6 +3471,7 @@ export type AgentConfigUpdateWithoutOrganizationUnitInput = {
   providerAccount?: Prisma.ProviderAccountUpdateOneWithoutAgentsNestedInput
   sourceLines?: Prisma.OrchestrationLineUpdateManyWithoutSourceAgentNestedInput
   targetLines?: Prisma.OrchestrationLineUpdateManyWithoutTargetAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutAgentNestedInput
   tasks?: Prisma.WorkflowTaskUpdateManyWithoutAgentNestedInput
   mergeTargets?: Prisma.WorkflowMergeGateUpdateManyWithoutTargetAgentNestedInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUpdateManyWithoutAgentNestedInput
@@ -3260,6 +3516,7 @@ export type AgentConfigUncheckedUpdateWithoutOrganizationUnitInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutSourceAgentNestedInput
   targetLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutTargetAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutAgentNestedInput
   tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutAgentNestedInput
   mergeTargets?: Prisma.WorkflowMergeGateUncheckedUpdateManyWithoutTargetAgentNestedInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedUpdateManyWithoutAgentNestedInput
@@ -3376,6 +3633,7 @@ export type AgentConfigUpdateWithoutProviderAccountInput = {
   organizationUnit?: Prisma.OrganizationUnitUpdateOneWithoutAgentsNestedInput
   sourceLines?: Prisma.OrchestrationLineUpdateManyWithoutSourceAgentNestedInput
   targetLines?: Prisma.OrchestrationLineUpdateManyWithoutTargetAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutAgentNestedInput
   tasks?: Prisma.WorkflowTaskUpdateManyWithoutAgentNestedInput
   mergeTargets?: Prisma.WorkflowMergeGateUpdateManyWithoutTargetAgentNestedInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUpdateManyWithoutAgentNestedInput
@@ -3420,6 +3678,7 @@ export type AgentConfigUncheckedUpdateWithoutProviderAccountInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutSourceAgentNestedInput
   targetLines?: Prisma.OrchestrationLineUncheckedUpdateManyWithoutTargetAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutAgentNestedInput
   tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutAgentNestedInput
   mergeTargets?: Prisma.WorkflowMergeGateUncheckedUpdateManyWithoutTargetAgentNestedInput
   runtimeLeases?: Prisma.AgentRuntimeLeaseUncheckedUpdateManyWithoutAgentNestedInput
@@ -3472,6 +3731,7 @@ export type AgentConfigUncheckedUpdateManyWithoutProviderAccountInput = {
 export type AgentConfigCountOutputType = {
   sourceLines: number
   targetLines: number
+  workflowNodes: number
   tasks: number
   mergeTargets: number
   runtimeLeases: number
@@ -3483,6 +3743,7 @@ export type AgentConfigCountOutputType = {
 export type AgentConfigCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sourceLines?: boolean | AgentConfigCountOutputTypeCountSourceLinesArgs
   targetLines?: boolean | AgentConfigCountOutputTypeCountTargetLinesArgs
+  workflowNodes?: boolean | AgentConfigCountOutputTypeCountWorkflowNodesArgs
   tasks?: boolean | AgentConfigCountOutputTypeCountTasksArgs
   mergeTargets?: boolean | AgentConfigCountOutputTypeCountMergeTargetsArgs
   runtimeLeases?: boolean | AgentConfigCountOutputTypeCountRuntimeLeasesArgs
@@ -3513,6 +3774,13 @@ export type AgentConfigCountOutputTypeCountSourceLinesArgs<ExtArgs extends runti
  */
 export type AgentConfigCountOutputTypeCountTargetLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.OrchestrationLineWhereInput
+}
+
+/**
+ * AgentConfigCountOutputType without action
+ */
+export type AgentConfigCountOutputTypeCountWorkflowNodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WorkflowNodeWhereInput
 }
 
 /**
@@ -3597,6 +3865,7 @@ export type AgentConfigSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   organizationUnit?: boolean | Prisma.AgentConfig$organizationUnitArgs<ExtArgs>
   sourceLines?: boolean | Prisma.AgentConfig$sourceLinesArgs<ExtArgs>
   targetLines?: boolean | Prisma.AgentConfig$targetLinesArgs<ExtArgs>
+  workflowNodes?: boolean | Prisma.AgentConfig$workflowNodesArgs<ExtArgs>
   tasks?: boolean | Prisma.AgentConfig$tasksArgs<ExtArgs>
   mergeTargets?: boolean | Prisma.AgentConfig$mergeTargetsArgs<ExtArgs>
   runtimeLeases?: boolean | Prisma.AgentConfig$runtimeLeasesArgs<ExtArgs>
@@ -3727,6 +3996,7 @@ export type AgentConfigInclude<ExtArgs extends runtime.Types.Extensions.Internal
   organizationUnit?: boolean | Prisma.AgentConfig$organizationUnitArgs<ExtArgs>
   sourceLines?: boolean | Prisma.AgentConfig$sourceLinesArgs<ExtArgs>
   targetLines?: boolean | Prisma.AgentConfig$targetLinesArgs<ExtArgs>
+  workflowNodes?: boolean | Prisma.AgentConfig$workflowNodesArgs<ExtArgs>
   tasks?: boolean | Prisma.AgentConfig$tasksArgs<ExtArgs>
   mergeTargets?: boolean | Prisma.AgentConfig$mergeTargetsArgs<ExtArgs>
   runtimeLeases?: boolean | Prisma.AgentConfig$runtimeLeasesArgs<ExtArgs>
@@ -3751,6 +4021,7 @@ export type $AgentConfigPayload<ExtArgs extends runtime.Types.Extensions.Interna
     organizationUnit: Prisma.$OrganizationUnitPayload<ExtArgs> | null
     sourceLines: Prisma.$OrchestrationLinePayload<ExtArgs>[]
     targetLines: Prisma.$OrchestrationLinePayload<ExtArgs>[]
+    workflowNodes: Prisma.$WorkflowNodePayload<ExtArgs>[]
     tasks: Prisma.$WorkflowTaskPayload<ExtArgs>[]
     mergeTargets: Prisma.$WorkflowMergeGatePayload<ExtArgs>[]
     runtimeLeases: Prisma.$AgentRuntimeLeasePayload<ExtArgs>[]
@@ -4191,6 +4462,7 @@ export interface Prisma__AgentConfigClient<T, Null = never, ExtArgs extends runt
   organizationUnit<T extends Prisma.AgentConfig$organizationUnitArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AgentConfig$organizationUnitArgs<ExtArgs>>): Prisma.Prisma__OrganizationUnitClient<runtime.Types.Result.GetResult<Prisma.$OrganizationUnitPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   sourceLines<T extends Prisma.AgentConfig$sourceLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AgentConfig$sourceLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrchestrationLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   targetLines<T extends Prisma.AgentConfig$targetLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AgentConfig$targetLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrchestrationLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  workflowNodes<T extends Prisma.AgentConfig$workflowNodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AgentConfig$workflowNodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowNodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tasks<T extends Prisma.AgentConfig$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AgentConfig$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   mergeTargets<T extends Prisma.AgentConfig$mergeTargetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AgentConfig$mergeTargetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowMergeGatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   runtimeLeases<T extends Prisma.AgentConfig$runtimeLeasesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AgentConfig$runtimeLeasesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgentRuntimeLeasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4744,6 +5016,30 @@ export type AgentConfig$targetLinesArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.OrchestrationLineScalarFieldEnum | Prisma.OrchestrationLineScalarFieldEnum[]
+}
+
+/**
+ * AgentConfig.workflowNodes
+ */
+export type AgentConfig$workflowNodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WorkflowNode
+   */
+  select?: Prisma.WorkflowNodeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WorkflowNode
+   */
+  omit?: Prisma.WorkflowNodeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WorkflowNodeInclude<ExtArgs> | null
+  where?: Prisma.WorkflowNodeWhereInput
+  orderBy?: Prisma.WorkflowNodeOrderByWithRelationInput | Prisma.WorkflowNodeOrderByWithRelationInput[]
+  cursor?: Prisma.WorkflowNodeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WorkflowNodeScalarFieldEnum | Prisma.WorkflowNodeScalarFieldEnum[]
 }
 
 /**

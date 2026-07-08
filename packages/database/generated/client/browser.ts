@@ -188,6 +188,16 @@ export type WorkflowTrigger = Prisma.WorkflowTriggerModel
  */
 export type OrchestrationLine = Prisma.OrchestrationLineModel
 /**
+ * Model WorkflowNode
+ * 
+ */
+export type WorkflowNode = Prisma.WorkflowNodeModel
+/**
+ * Model WorkflowConnection
+ * 
+ */
+export type WorkflowConnection = Prisma.WorkflowConnectionModel
+/**
  * Model CentralDataLedger
  * 
  */
@@ -197,6 +207,11 @@ export type CentralDataLedger = Prisma.CentralDataLedgerModel
  * 
  */
 export type WorkflowTask = Prisma.WorkflowTaskModel
+/**
+ * Model WorkflowNodeTask
+ * 
+ */
+export type WorkflowNodeTask = Prisma.WorkflowNodeTaskModel
 /**
  * Model AgentRuntimeLease
  * 

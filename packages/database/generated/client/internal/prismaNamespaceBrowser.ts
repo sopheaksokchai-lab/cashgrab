@@ -85,8 +85,11 @@ export const ModelName = {
   AppSetting: 'AppSetting',
   WorkflowTrigger: 'WorkflowTrigger',
   OrchestrationLine: 'OrchestrationLine',
+  WorkflowNode: 'WorkflowNode',
+  WorkflowConnection: 'WorkflowConnection',
   CentralDataLedger: 'CentralDataLedger',
   WorkflowTask: 'WorkflowTask',
+  WorkflowNodeTask: 'WorkflowNodeTask',
   AgentRuntimeLease: 'AgentRuntimeLease',
   LlmCallQueue: 'LlmCallQueue',
   ProviderLimitEvent: 'ProviderLimitEvent',
@@ -546,6 +549,8 @@ export const HumanTaskScalarFieldEnum = {
   sessionId: 'sessionId',
   workflowLineId: 'workflowLineId',
   parentWorkflowTaskId: 'parentWorkflowTaskId',
+  targetWorkflowNodeId: 'targetWorkflowNodeId',
+  parentWorkflowNodeTaskId: 'parentWorkflowNodeTaskId',
   targetAgentId: 'targetAgentId',
   actionType: 'actionType',
   inputPayload: 'inputPayload',
@@ -781,6 +786,48 @@ export const OrchestrationLineScalarFieldEnum = {
 export type OrchestrationLineScalarFieldEnum = (typeof OrchestrationLineScalarFieldEnum)[keyof typeof OrchestrationLineScalarFieldEnum]
 
 
+export const WorkflowNodeScalarFieldEnum = {
+  id: 'id',
+  workflowId: 'workflowId',
+  key: 'key',
+  name: 'name',
+  nodeType: 'nodeType',
+  agentId: 'agentId',
+  humanAssigneeId: 'humanAssigneeId',
+  connectorId: 'connectorId',
+  config: 'config',
+  positionX: 'positionX',
+  positionY: 'positionY',
+  isEntry: 'isEntry',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WorkflowNodeScalarFieldEnum = (typeof WorkflowNodeScalarFieldEnum)[keyof typeof WorkflowNodeScalarFieldEnum]
+
+
+export const WorkflowConnectionScalarFieldEnum = {
+  id: 'id',
+  workflowId: 'workflowId',
+  name: 'name',
+  sourceNodeId: 'sourceNodeId',
+  targetNodeId: 'targetNodeId',
+  conditionRule: 'conditionRule',
+  payloadMode: 'payloadMode',
+  payloadSelector: 'payloadSelector',
+  payloadTemplate: 'payloadTemplate',
+  config: 'config',
+  priority: 'priority',
+  isLoopClosing: 'isLoopClosing',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WorkflowConnectionScalarFieldEnum = (typeof WorkflowConnectionScalarFieldEnum)[keyof typeof WorkflowConnectionScalarFieldEnum]
+
+
 export const CentralDataLedgerScalarFieldEnum = {
   id: 'id',
   sessionId: 'sessionId',
@@ -823,6 +870,28 @@ export const WorkflowTaskScalarFieldEnum = {
 } as const
 
 export type WorkflowTaskScalarFieldEnum = (typeof WorkflowTaskScalarFieldEnum)[keyof typeof WorkflowTaskScalarFieldEnum]
+
+
+export const WorkflowNodeTaskScalarFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  workflowId: 'workflowId',
+  nodeId: 'nodeId',
+  connectionId: 'connectionId',
+  parentNodeTaskId: 'parentNodeTaskId',
+  branchKey: 'branchKey',
+  splitGroup: 'splitGroup',
+  mergeGroup: 'mergeGroup',
+  status: 'status',
+  inputPayload: 'inputPayload',
+  outputPayload: 'outputPayload',
+  errorMessage: 'errorMessage',
+  createdAt: 'createdAt',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt'
+} as const
+
+export type WorkflowNodeTaskScalarFieldEnum = (typeof WorkflowNodeTaskScalarFieldEnum)[keyof typeof WorkflowNodeTaskScalarFieldEnum]
 
 
 export const AgentRuntimeLeaseScalarFieldEnum = {

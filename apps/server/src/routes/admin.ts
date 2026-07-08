@@ -2,13 +2,14 @@ import { Router } from "express";
 import { spawn } from "node:child_process";
 import { access, mkdir, readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { prisma, ModelProvider, WorkflowMode } from "@repo/database";
+import { prisma, ModelProvider, WorkflowMode, WorkflowNodeType } from "@repo/database";
 import { defaultReportOutputDir, getReportOutputDir, logAppEvent, sessionLogDir, setReportOutputDir } from "@repo/core";
 
 export const adminRouter = Router();
 
 const providers = new Set(Object.values(ModelProvider));
 const workflowModes = new Set(Object.values(WorkflowMode));
+const nodeTypes = new Set(Object.values(WorkflowNodeType));
 const operators = new Set(["ALWAYS", "EQUALS", "GREATER_THAN", "CONTAINS"]);
 const lineTypes = new Set(["NORMAL", "SPLIT", "MERGE", "HUMAN_WAIT", "RETRY", "FALLBACK"]);
 const payloadModes = new Set(["FULL_OUTPUT", "SELECT_PATH", "TEMPLATE"]);
@@ -331,12 +332,112 @@ function linePayload(body: any, partial = false) {
   return data;
 }
 
+function nodePayload(body: any, partial = false) {
+  const data: any = {};
+  const allowed = ["workflowId", "key", "name", "nodeType", "agentId", "humanAssigneeId", "connectorId", "config", "positionX", "positionY", "isEntry", "isActive"];
+  for (const key of allowed) {
+    if (body[key] !== undefined) data[key] = body[key];
+  }
+
+  if (!partial || data.workflowId !== undefined) {
+    if (typeof data.workflowId !== "string" || !data.workflowId) throw new Error("workflowId is required.");
+  }
+  if (!partial || data.key !== undefined) {
+    if (typeof data.key !== "string" || !data.key.trim()) throw new Error("Node key is required.");
+    data.key = data.key.trim();
+  }
+  if (!partial || data.name !== undefined) {
+    if (typeof data.name !== "string" || !data.name.trim()) throw new Error("Node name is required.");
+    data.name = data.name.trim();
+  }
+  if (data.nodeType !== undefined) {
+    data.nodeType = String(data.nodeType).trim().toUpperCase();
+    if (!nodeTypes.has(data.nodeType)) throw new Error("Invalid node type.");
+  }
+  for (const key of ["agentId", "humanAssigneeId", "connectorId"]) {
+    if (data[key] !== undefined) data[key] = data[key] ? String(data[key]) : null;
+  }
+  if (data.config !== undefined) data.config = parseNullableJson(data.config, "config");
+  for (const key of ["positionX", "positionY"]) {
+    if (data[key] !== undefined) {
+      const parsed = Number(data[key]);
+      if (!Number.isInteger(parsed)) throw new Error(key + " must be an integer.");
+      data[key] = parsed;
+    }
+  }
+  if (data.isEntry !== undefined) data.isEntry = Boolean(data.isEntry);
+  if (data.isActive !== undefined) data.isActive = Boolean(data.isActive);
+  return data;
+}
+
+function connectionPayload(body: any, partial = false) {
+  const data: any = {};
+  const allowed = ["workflowId", "name", "sourceNodeId", "targetNodeId", "conditionRule", "payloadMode", "payloadSelector", "payloadTemplate", "config", "priority", "isLoopClosing", "isActive"];
+  for (const key of allowed) {
+    if (body[key] !== undefined) data[key] = body[key];
+  }
+
+  if (!partial || data.workflowId !== undefined) {
+    if (typeof data.workflowId !== "string" || !data.workflowId) throw new Error("workflowId is required.");
+  }
+  if (!partial || data.name !== undefined) {
+    if (typeof data.name !== "string" || !data.name.trim()) throw new Error("Connection name is required.");
+    data.name = data.name.trim();
+  }
+  if (!partial || data.sourceNodeId !== undefined) {
+    if (typeof data.sourceNodeId !== "string" || !data.sourceNodeId) throw new Error("sourceNodeId is required.");
+  }
+  if (!partial || data.targetNodeId !== undefined) {
+    if (typeof data.targetNodeId !== "string" || !data.targetNodeId) throw new Error("targetNodeId is required.");
+  }
+  if (!partial || data.conditionRule !== undefined) {
+    const error = validateRule(data.conditionRule);
+    if (error) throw new Error(error);
+    data.conditionRule = normalizeRule(data.conditionRule);
+    if (!Array.isArray(body.conditionRule)) data.conditionRule = data.conditionRule[0];
+  }
+  if (data.payloadMode !== undefined) {
+    if (!payloadModes.has(data.payloadMode)) throw new Error("Invalid payload mode.");
+  }
+  for (const key of ["payloadSelector", "payloadTemplate"]) {
+    if (data[key] !== undefined) data[key] = data[key] ? String(data[key]) : null;
+  }
+  if (data.config !== undefined) data.config = parseNullableJson(data.config, "config");
+  if (data.priority !== undefined) {
+    data.priority = Number(data.priority);
+    if (!Number.isInteger(data.priority) || data.priority < 0) throw new Error("Priority must be a non-negative integer.");
+  }
+  if (data.isLoopClosing !== undefined) data.isLoopClosing = Boolean(data.isLoopClosing);
+  if (data.isActive !== undefined) data.isActive = Boolean(data.isActive);
+  return data;
+}
+
 function lineSelect() {
   return {
     include: {
       workflow: { select: { id: true, name: true, mode: true, isActive: true } },
       sourceAgent: { select: { id: true, name: true } },
       targetAgent: { select: { id: true, name: true } },
+    },
+  };
+}
+
+function nodeSelect() {
+  return {
+    include: {
+      workflow: { select: { id: true, name: true, mode: true, isActive: true } },
+      agent: { select: { id: true, name: true, provider: true, model: true } },
+      humanAssignee: { select: { id: true, displayName: true, roleTitle: true, email: true } },
+    },
+  };
+}
+
+function connectionSelect() {
+  return {
+    include: {
+      workflow: { select: { id: true, name: true, mode: true, isActive: true } },
+      sourceNode: { select: { id: true, key: true, name: true, nodeType: true } },
+      targetNode: { select: { id: true, key: true, name: true, nodeType: true } },
     },
   };
 }
@@ -359,6 +460,13 @@ function resolveScriptAgent(ref: any, agentIds: Map<string, string>, fieldName: 
   const key = scriptString(ref, fieldName);
   const id = agentIds.get(key);
   if (!id) throw new Error("Unknown agent reference '" + key + "' in " + fieldName + ".");
+  return id;
+}
+
+function resolveScriptNode(ref: any, nodeIds: Map<string, string>, fieldName: string) {
+  const key = scriptString(ref, fieldName);
+  const id = nodeIds.get(key);
+  if (!id) throw new Error("Unknown node reference '" + key + "' in " + fieldName + ".");
   return id;
 }
 
@@ -411,6 +519,45 @@ function scriptLinePayload(line: any, workflowId: string, agentIds: Map<string, 
     isLoopClosing: line.isLoopClosing ?? false,
     priority: line.priority ?? 1,
     isActive: line.isActive ?? true,
+  });
+}
+
+function scriptNodePayload(node: any, workflowId: string, agentIds: Map<string, string>) {
+  const key = scriptString(node.key || node.name, "node key/name");
+  const nodeType = String(node.nodeType || node.type || "AGENT").trim().toUpperCase();
+  const agentRef = node.agent || node.agentKey || node.agentName;
+  return nodePayload({
+    workflowId,
+    key,
+    name: node.name || key,
+    nodeType,
+    agentId: agentRef ? resolveScriptAgent(agentRef, agentIds, "node agent") : node.agentId ?? null,
+    humanAssigneeId: node.humanAssigneeId ?? node.humanAgentId ?? null,
+    connectorId: node.connectorId ?? node.integrationId ?? null,
+    config: node.config ?? {},
+    positionX: node.positionX ?? node.x ?? 0,
+    positionY: node.positionY ?? node.y ?? 0,
+    isEntry: node.isEntry ?? false,
+    isActive: node.isActive ?? true,
+  });
+}
+
+function scriptConnectionPayload(connection: any, workflowId: string, nodeIds: Map<string, string>) {
+  const sourceNodeId = resolveScriptNode(connection.sourceNode || connection.source || connection.from, nodeIds, "connection source/from");
+  const targetNodeId = resolveScriptNode(connection.targetNode || connection.target || connection.to, nodeIds, "connection target/to");
+  return connectionPayload({
+    workflowId,
+    name: connection.name || `${connection.source || connection.from}-to-${connection.target || connection.to}`,
+    sourceNodeId,
+    targetNodeId,
+    conditionRule: connection.conditionRule || connection.rule || alwaysRule,
+    payloadMode: connection.payloadMode || "FULL_OUTPUT",
+    payloadSelector: connection.payloadSelector ?? null,
+    payloadTemplate: connection.payloadTemplate ?? null,
+    config: connection.config ?? {},
+    priority: connection.priority ?? 1,
+    isLoopClosing: connection.isLoopClosing ?? false,
+    isActive: connection.isActive ?? true,
   });
 }
 
@@ -476,8 +623,12 @@ adminRouter.post("/script-import", async (req, res) => {
   try {
     const script = req.body?.script && typeof req.body.script === "object" ? req.body.script : req.body;
     const replaceLines = Boolean(req.body?.replaceLines ?? script.replaceLines ?? false);
+    const replaceNodes = Boolean(req.body?.replaceNodes ?? script.replaceNodes ?? replaceLines ?? false);
     const agentsInput = scriptArray(script.agents, "agents");
-    const linesInput = scriptArray(script.lines || script.orchestrationLines, "lines");
+    const hasNodeGraph = Array.isArray(script.nodes) || Array.isArray(script.connections);
+    const linesInput = hasNodeGraph ? [] : scriptArray(script.lines || script.orchestrationLines, "lines");
+    const nodesInput = hasNodeGraph ? scriptArray(script.nodes || [], "nodes") : [];
+    const connectionsInput = hasNodeGraph ? scriptArray(script.connections || [], "connections") : [];
     const workflowData = scriptWorkflowPayload(script);
 
     const result = await prisma.$transaction(async (tx) => {
@@ -505,6 +656,11 @@ adminRouter.post("/script-import", async (req, res) => {
       if (replaceLines) {
         await tx.orchestrationLine.deleteMany({ where: { workflowId: workflow.id } });
       }
+      if (replaceNodes) {
+        await tx.workflowNodeTask.deleteMany({ where: { workflowId: workflow.id } });
+        await tx.workflowConnection.deleteMany({ where: { workflowId: workflow.id } });
+        await tx.workflowNode.deleteMany({ where: { workflowId: workflow.id } });
+      }
 
       const importedLines = [];
       for (const line of linesInput) {
@@ -527,11 +683,54 @@ adminRouter.post("/script-import", async (req, res) => {
         importedLines.push({ id: saved.id, name: saved.name, source: saved.sourceAgent.name, target: saved.targetAgent.name, type: saved.lineType });
       }
 
+      const nodeIds = new Map<string, string>();
+      const importedNodes = [];
+      for (const node of nodesInput) {
+        const key = scriptString(node.key || node.name, "node key/name");
+        const data = scriptNodePayload({ ...node, key }, workflow.id, agentIds);
+        const saved = await tx.workflowNode.upsert({
+          where: { workflowId_key: { workflowId: workflow.id, key } },
+          create: data,
+          update: data,
+          ...nodeSelect(),
+        });
+        nodeIds.set(key, saved.id);
+        nodeIds.set(saved.name, saved.id);
+        importedNodes.push({ id: saved.id, key: saved.key, name: saved.name, type: saved.nodeType });
+      }
+
+      const importedConnections = [];
+      for (const connection of connectionsInput) {
+        const data = scriptConnectionPayload(connection, workflow.id, nodeIds);
+        const saved = await tx.workflowConnection.upsert({
+          where: {
+            workflowId_sourceNodeId_targetNodeId_name: {
+              workflowId: workflow.id,
+              sourceNodeId: data.sourceNodeId,
+              targetNodeId: data.targetNodeId,
+              name: data.name,
+            },
+          },
+          create: data,
+          update: data,
+          ...connectionSelect(),
+        });
+        importedConnections.push({
+          id: saved.id,
+          name: saved.name,
+          source: saved.sourceNode.name,
+          target: saved.targetNode.name,
+        });
+      }
+
       return {
         workflow: { id: workflow.id, name: workflow.name, mode: workflow.mode },
         agents: importedAgents,
         lines: importedLines,
+        nodes: importedNodes,
+        connections: importedConnections,
         replaceLines,
+        replaceNodes,
       };
     });
 
@@ -540,7 +739,10 @@ adminRouter.post("/script-import", async (req, res) => {
       workflowName: result.workflow.name,
       agentCount: result.agents.length,
       lineCount: result.lines.length,
+      nodeCount: result.nodes.length,
+      connectionCount: result.connections.length,
       replaceLines,
+      replaceNodes,
     });
     res.status(201).json({ imported: true, ...result });
   } catch (error: any) {
@@ -584,6 +786,86 @@ adminRouter.delete("/workflows/:id", async (req, res) => {
     res.json({ deleted: true, lineCount: result.lineCount });
   } catch (error: any) {
     res.status(400).json({ error: error.message ?? "Unable to delete workflow." });
+  }
+});
+
+adminRouter.get("/workflow-nodes", async (req, res) => {
+  const workflowId = typeof req.query.workflowId === "string" ? req.query.workflowId : undefined;
+  const nodes = await prisma.workflowNode.findMany({
+    where: workflowId ? { workflowId } : undefined,
+    orderBy: [{ positionY: "asc" }, { positionX: "asc" }, { name: "asc" }],
+    ...nodeSelect(),
+  });
+  res.json({ nodes });
+});
+
+adminRouter.post("/workflow-nodes", async (req, res) => {
+  try {
+    const node = await prisma.workflowNode.create({ data: nodePayload(req.body), ...nodeSelect() });
+    await logAppEvent("ADMIN_WORKFLOW_NODE_CREATED", { nodeId: node.id, name: node.name, type: node.nodeType });
+    res.status(201).json({ node });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to create workflow node." });
+  }
+});
+
+adminRouter.patch("/workflow-nodes/:id", async (req, res) => {
+  try {
+    const node = await prisma.workflowNode.update({ where: { id: req.params.id }, data: nodePayload(req.body, true), ...nodeSelect() });
+    await logAppEvent("ADMIN_WORKFLOW_NODE_UPDATED", { nodeId: node.id, name: node.name, type: node.nodeType });
+    res.json({ node });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to update workflow node." });
+  }
+});
+
+adminRouter.delete("/workflow-nodes/:id", async (req, res) => {
+  try {
+    await prisma.workflowNode.delete({ where: { id: req.params.id } });
+    await logAppEvent("ADMIN_WORKFLOW_NODE_DELETED", { nodeId: req.params.id });
+    res.json({ deleted: true });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to delete workflow node." });
+  }
+});
+
+adminRouter.get("/workflow-connections", async (req, res) => {
+  const workflowId = typeof req.query.workflowId === "string" ? req.query.workflowId : undefined;
+  const connections = await prisma.workflowConnection.findMany({
+    where: workflowId ? { workflowId } : undefined,
+    orderBy: [{ priority: "asc" }, { name: "asc" }],
+    ...connectionSelect(),
+  });
+  res.json({ connections });
+});
+
+adminRouter.post("/workflow-connections", async (req, res) => {
+  try {
+    const connection = await prisma.workflowConnection.create({ data: connectionPayload(req.body), ...connectionSelect() });
+    await logAppEvent("ADMIN_WORKFLOW_CONNECTION_CREATED", { connectionId: connection.id, name: connection.name });
+    res.status(201).json({ connection });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to create workflow connection." });
+  }
+});
+
+adminRouter.patch("/workflow-connections/:id", async (req, res) => {
+  try {
+    const connection = await prisma.workflowConnection.update({ where: { id: req.params.id }, data: connectionPayload(req.body, true), ...connectionSelect() });
+    await logAppEvent("ADMIN_WORKFLOW_CONNECTION_UPDATED", { connectionId: connection.id, name: connection.name });
+    res.json({ connection });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to update workflow connection." });
+  }
+});
+
+adminRouter.delete("/workflow-connections/:id", async (req, res) => {
+  try {
+    await prisma.workflowConnection.delete({ where: { id: req.params.id } });
+    await logAppEvent("ADMIN_WORKFLOW_CONNECTION_DELETED", { connectionId: req.params.id });
+    res.json({ deleted: true });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message ?? "Unable to delete workflow connection." });
   }
 });
 
@@ -670,12 +952,31 @@ adminRouter.delete("/orchestration-lines/:id", async (req, res) => {
 
 adminRouter.get("/workflow/validate", async (req, res) => {
   const workflowId = typeof req.query.workflowId === "string" ? req.query.workflowId : undefined;
+  const nodes = await prisma.workflowNode.findMany({ where: { isActive: true, ...(workflowId ? { workflowId } : {}) } });
+  const connections = await prisma.workflowConnection.findMany({ where: { isActive: true, ...(workflowId ? { workflowId } : {}) } });
   const lines = await prisma.orchestrationLine.findMany({ where: { isActive: true, ...(workflowId ? { workflowId } : {}) }, include: { sourceAgent: true, targetAgent: true } });
+  if (nodes.length || !lines.length) {
+    const incoming = new Set(connections.map((connection) => connection.targetNodeId));
+    const outgoing = new Set(connections.map((connection) => connection.sourceNodeId));
+    const entries = nodes.filter((node) => node.isEntry || (outgoing.has(node.id) && !incoming.has(node.id))).map((node) => node.name);
+    const terminals = nodes.filter((node) => incoming.has(node.id) && !outgoing.has(node.id)).map((node) => node.name);
+    const unwired = nodes.filter((node) => !incoming.has(node.id) && !outgoing.has(node.id)).map((node) => node.name);
+    const warnings = [];
+    if (!entries.length) warnings.push("No entry node found in this workflow.");
+    const errors = [];
+    for (const node of nodes) {
+      if (node.nodeType === "AGENT" && !node.agentId) errors.push("Agent node missing agent: " + node.name);
+      if (node.nodeType === "HUMAN" && !node.humanAssigneeId) warnings.push("Human node is unassigned: " + node.name);
+    }
+    res.json({ model: "nodes", entries, terminals, unwired, activeNodeCount: nodes.length, activeConnectionCount: connections.length, warnings, errors });
+    return;
+  }
+
   const agents = await prisma.agentConfig.findMany();
   const incoming = new Set(lines.map((line) => line.targetAgentId));
   const outgoing = new Set(lines.map((line) => line.sourceAgentId));
   const entries = agents.filter((agent) => outgoing.has(agent.id) && !incoming.has(agent.id)).map((agent) => agent.name);
   const terminals = agents.filter((agent) => incoming.has(agent.id) && !outgoing.has(agent.id)).map((agent) => agent.name);
   const unwired = agents.filter((agent) => !incoming.has(agent.id) && !outgoing.has(agent.id)).map((agent) => agent.name);
-  res.json({ entries, terminals, unwired, activeLineCount: lines.length, warnings: entries.length ? [] : ["No obvious entry agent found in this workflow."] });
+  res.json({ model: "legacy-lines", entries, terminals, unwired, activeLineCount: lines.length, warnings: entries.length ? [] : ["No obvious entry agent found in this workflow."] });
 });

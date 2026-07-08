@@ -6,6 +6,7 @@ out/
 .git-token
 logs/
 integrationsapi.txt
+*.dump
 boardroom-data/audit/
 
 # Electron build outputs

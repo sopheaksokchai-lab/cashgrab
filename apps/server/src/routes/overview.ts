@@ -89,6 +89,25 @@ overviewRouter.get("/workflow", async (req, res) => {
       workflowId = firstWorkflow?.id;
     }
 
+    const nodes = await prisma.workflowNode.findMany({
+      where: { isActive: true, ...(workflowId ? { workflowId } : {}) },
+      orderBy: [{ positionY: "asc" }, { positionX: "asc" }, { name: "asc" }],
+      include: {
+        workflow: { select: { id: true, name: true, mode: true } },
+        agent: { select: { id: true, name: true, provider: true, model: true } },
+        humanAssignee: { select: { id: true, displayName: true, roleTitle: true, email: true } },
+      },
+    });
+
+    const connections = await prisma.workflowConnection.findMany({
+      where: { isActive: true, ...(workflowId ? { workflowId } : {}) },
+      orderBy: [{ priority: "asc" }, { name: "asc" }],
+      include: {
+        sourceNode: { select: { id: true, key: true, name: true, nodeType: true } },
+        targetNode: { select: { id: true, key: true, name: true, nodeType: true } },
+      },
+    });
+
     const lines = await prisma.orchestrationLine.findMany({
       where: { isActive: true, ...(workflowId ? { workflowId } : {}) },
       orderBy: { priority: "asc" },
@@ -99,8 +118,56 @@ overviewRouter.get("/workflow", async (req, res) => {
       },
     });
 
-    res.json(
-      lines.map((l) => ({
+    if (nodes.length || !lines.length) {
+      res.json({
+        model: "nodes",
+        workflowId: workflowId ?? null,
+        nodes: nodes.map((node) => ({
+          id: node.id,
+          key: node.key,
+          name: node.name,
+          nodeType: node.nodeType,
+          workflowId: node.workflowId,
+          workflowName: node.workflow?.name ?? null,
+          agentId: node.agentId,
+          agentName: node.agent?.name ?? null,
+          provider: node.agent?.provider ?? null,
+          model: node.agent?.model ?? null,
+          humanAssigneeId: node.humanAssigneeId,
+          humanName: node.humanAssignee?.displayName ?? null,
+          humanRole: node.humanAssignee?.roleTitle ?? null,
+          connectorId: node.connectorId,
+          config: node.config ?? {},
+          positionX: node.positionX,
+          positionY: node.positionY,
+          isEntry: node.isEntry,
+          isActive: node.isActive,
+        })),
+        connections: connections.map((connection) => ({
+          id: connection.id,
+          name: connection.name,
+          workflowId: connection.workflowId,
+          sourceNodeId: connection.sourceNodeId,
+          targetNodeId: connection.targetNodeId,
+          from: connection.sourceNode.name,
+          to: connection.targetNode.name,
+          rule: connection.conditionRule,
+          payloadMode: connection.payloadMode,
+          payloadSelector: connection.payloadSelector,
+          payloadTemplate: connection.payloadTemplate,
+          config: connection.config ?? {},
+          priority: connection.priority,
+          isActive: connection.isActive,
+          isLoopClosing: connection.isLoopClosing,
+        })),
+      });
+      return;
+    }
+
+    res.json({
+      model: "legacy-lines",
+      workflowId: workflowId ?? null,
+      lines: lines.map((l) => ({
         id: l.id,
         name: l.name,
         workflowId: l.workflowId,
@@ -130,11 +197,11 @@ overviewRouter.get("/workflow", async (req, res) => {
         priority: l.priority,
         isActive: l.isActive,
         isLoopClosing: l.isLoopClosing,
-      }))
-    );
+      })),
+    });
   } catch (error) {
     console.error("Failed to load workflow", error);
-    res.json([]);
+    res.json({ model: "legacy-lines", nodes: [], connections: [], lines: [] });
   }
 });
 

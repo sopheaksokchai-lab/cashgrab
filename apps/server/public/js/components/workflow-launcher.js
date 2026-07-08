@@ -6,6 +6,7 @@ import { refreshRuns } from "../views/runs.js";
 let selectedWorkflowId = "";
 let selectedAgentName = "";
 let launcherLines = [];
+let launcherGraph = { model: "legacy-lines", nodes: [], connections: [], lines: [] };
 let launchAttachments = [];
 
 function setStatus(message, bad = false) {
@@ -24,6 +25,12 @@ function workflowOptions() {
 
 function workflowAgentNames() {
   const names = new Set();
+  if (launcherGraph.model === "nodes") {
+    (launcherGraph.nodes || []).forEach(node => {
+      if (node.nodeType === "AGENT" && node.agentName) names.add(node.agentName);
+    });
+    return names;
+  }
   launcherLines.forEach(line => {
     if (line.from) names.add(line.from);
     if (line.to) names.add(line.to);
@@ -64,7 +71,9 @@ async function loadWorkflowLines(workflowId) {
     renderAgentGrid();
     return;
   }
-  launcherLines = await api.workflow(selectedWorkflowId);
+  const graph = await api.workflow(selectedWorkflowId);
+  launcherGraph = Array.isArray(graph) ? { model: "legacy-lines", nodes: [], connections: [], lines: graph } : graph;
+  launcherLines = launcherGraph.model === "nodes" ? (launcherGraph.connections || []) : (launcherGraph.lines || []);
   state.selectedWorkflowId = selectedWorkflowId;
   renderAgentGrid();
 }

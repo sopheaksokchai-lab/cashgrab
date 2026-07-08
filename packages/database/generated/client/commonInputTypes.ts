@@ -517,6 +517,23 @@ export type EnumMergeStrategyNullableWithAggregatesFilter<$PrismaModel = never> 
   _max?: Prisma.NestedEnumMergeStrategyNullableFilter<$PrismaModel>
 }
 
+export type EnumWorkflowNodeTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.WorkflowNodeType | Prisma.EnumWorkflowNodeTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.WorkflowNodeType[] | Prisma.ListEnumWorkflowNodeTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WorkflowNodeType[] | Prisma.ListEnumWorkflowNodeTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWorkflowNodeTypeFilter<$PrismaModel> | $Enums.WorkflowNodeType
+}
+
+export type EnumWorkflowNodeTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WorkflowNodeType | Prisma.EnumWorkflowNodeTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.WorkflowNodeType[] | Prisma.ListEnumWorkflowNodeTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WorkflowNodeType[] | Prisma.ListEnumWorkflowNodeTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWorkflowNodeTypeWithAggregatesFilter<$PrismaModel> | $Enums.WorkflowNodeType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWorkflowNodeTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWorkflowNodeTypeFilter<$PrismaModel>
+}
+
 export type EnumExecutionEventTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.ExecutionEventType | Prisma.EnumExecutionEventTypeFieldRefInput<$PrismaModel>
   in?: $Enums.ExecutionEventType[] | Prisma.ListEnumExecutionEventTypeFieldRefInput<$PrismaModel>
@@ -1057,6 +1074,23 @@ export type NestedEnumMergeStrategyNullableWithAggregatesFilter<$PrismaModel = n
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedEnumMergeStrategyNullableFilter<$PrismaModel>
   _max?: Prisma.NestedEnumMergeStrategyNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumWorkflowNodeTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.WorkflowNodeType | Prisma.EnumWorkflowNodeTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.WorkflowNodeType[] | Prisma.ListEnumWorkflowNodeTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WorkflowNodeType[] | Prisma.ListEnumWorkflowNodeTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWorkflowNodeTypeFilter<$PrismaModel> | $Enums.WorkflowNodeType
+}
+
+export type NestedEnumWorkflowNodeTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WorkflowNodeType | Prisma.EnumWorkflowNodeTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.WorkflowNodeType[] | Prisma.ListEnumWorkflowNodeTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WorkflowNodeType[] | Prisma.ListEnumWorkflowNodeTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWorkflowNodeTypeWithAggregatesFilter<$PrismaModel> | $Enums.WorkflowNodeType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWorkflowNodeTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWorkflowNodeTypeFilter<$PrismaModel>
 }
 
 export type NestedEnumExecutionEventTypeFilter<$PrismaModel = never> = {

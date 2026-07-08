@@ -220,6 +220,7 @@ export type HumanAgentWhereInput = {
   fileSources?: Prisma.FileSourceListRelationFilter
   cleanRecords?: Prisma.CleanRecordListRelationFilter
   assignedTasks?: Prisma.HumanTaskListRelationFilter
+  workflowNodes?: Prisma.WorkflowNodeListRelationFilter
   auditTrails?: Prisma.AuditTrailEntryListRelationFilter
   mappingRules?: Prisma.MappingRuleListRelationFilter
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapListRelationFilter
@@ -242,6 +243,7 @@ export type HumanAgentOrderByWithRelationInput = {
   fileSources?: Prisma.FileSourceOrderByRelationAggregateInput
   cleanRecords?: Prisma.CleanRecordOrderByRelationAggregateInput
   assignedTasks?: Prisma.HumanTaskOrderByRelationAggregateInput
+  workflowNodes?: Prisma.WorkflowNodeOrderByRelationAggregateInput
   auditTrails?: Prisma.AuditTrailEntryOrderByRelationAggregateInput
   mappingRules?: Prisma.MappingRuleOrderByRelationAggregateInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapOrderByRelationAggregateInput
@@ -267,6 +269,7 @@ export type HumanAgentWhereUniqueInput = Prisma.AtLeast<{
   fileSources?: Prisma.FileSourceListRelationFilter
   cleanRecords?: Prisma.CleanRecordListRelationFilter
   assignedTasks?: Prisma.HumanTaskListRelationFilter
+  workflowNodes?: Prisma.WorkflowNodeListRelationFilter
   auditTrails?: Prisma.AuditTrailEntryListRelationFilter
   mappingRules?: Prisma.MappingRuleListRelationFilter
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapListRelationFilter
@@ -318,6 +321,7 @@ export type HumanAgentCreateInput = {
   fileSources?: Prisma.FileSourceCreateNestedManyWithoutHumanAgentInput
   cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutHumanAgentInput
   assignedTasks?: Prisma.HumanTaskCreateNestedManyWithoutAssigneeHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutHumanAssigneeInput
   auditTrails?: Prisma.AuditTrailEntryCreateNestedManyWithoutHumanAgentInput
   mappingRules?: Prisma.MappingRuleCreateNestedManyWithoutHumanAgentInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutHumanAgentInput
@@ -339,6 +343,7 @@ export type HumanAgentUncheckedCreateInput = {
   fileSources?: Prisma.FileSourceUncheckedCreateNestedManyWithoutHumanAgentInput
   cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutHumanAgentInput
   assignedTasks?: Prisma.HumanTaskUncheckedCreateNestedManyWithoutAssigneeHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutHumanAssigneeInput
   auditTrails?: Prisma.AuditTrailEntryUncheckedCreateNestedManyWithoutHumanAgentInput
   mappingRules?: Prisma.MappingRuleUncheckedCreateNestedManyWithoutHumanAgentInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutHumanAgentInput
@@ -360,6 +365,7 @@ export type HumanAgentUpdateInput = {
   fileSources?: Prisma.FileSourceUpdateManyWithoutHumanAgentNestedInput
   cleanRecords?: Prisma.CleanRecordUpdateManyWithoutHumanAgentNestedInput
   assignedTasks?: Prisma.HumanTaskUpdateManyWithoutAssigneeHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutHumanAssigneeNestedInput
   auditTrails?: Prisma.AuditTrailEntryUpdateManyWithoutHumanAgentNestedInput
   mappingRules?: Prisma.MappingRuleUpdateManyWithoutHumanAgentNestedInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutHumanAgentNestedInput
@@ -381,6 +387,7 @@ export type HumanAgentUncheckedUpdateInput = {
   fileSources?: Prisma.FileSourceUncheckedUpdateManyWithoutHumanAgentNestedInput
   cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutHumanAgentNestedInput
   assignedTasks?: Prisma.HumanTaskUncheckedUpdateManyWithoutAssigneeHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutHumanAssigneeNestedInput
   auditTrails?: Prisma.AuditTrailEntryUncheckedUpdateManyWithoutHumanAgentNestedInput
   mappingRules?: Prisma.MappingRuleUncheckedUpdateManyWithoutHumanAgentNestedInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutHumanAgentNestedInput
@@ -662,6 +669,22 @@ export type HumanAgentUpdateOneWithoutAuditTrailsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.HumanAgentUpdateToOneWithWhereWithoutAuditTrailsInput, Prisma.HumanAgentUpdateWithoutAuditTrailsInput>, Prisma.HumanAgentUncheckedUpdateWithoutAuditTrailsInput>
 }
 
+export type HumanAgentCreateNestedOneWithoutWorkflowNodesInput = {
+  create?: Prisma.XOR<Prisma.HumanAgentCreateWithoutWorkflowNodesInput, Prisma.HumanAgentUncheckedCreateWithoutWorkflowNodesInput>
+  connectOrCreate?: Prisma.HumanAgentCreateOrConnectWithoutWorkflowNodesInput
+  connect?: Prisma.HumanAgentWhereUniqueInput
+}
+
+export type HumanAgentUpdateOneWithoutWorkflowNodesNestedInput = {
+  create?: Prisma.XOR<Prisma.HumanAgentCreateWithoutWorkflowNodesInput, Prisma.HumanAgentUncheckedCreateWithoutWorkflowNodesInput>
+  connectOrCreate?: Prisma.HumanAgentCreateOrConnectWithoutWorkflowNodesInput
+  upsert?: Prisma.HumanAgentUpsertWithoutWorkflowNodesInput
+  disconnect?: Prisma.HumanAgentWhereInput | boolean
+  delete?: Prisma.HumanAgentWhereInput | boolean
+  connect?: Prisma.HumanAgentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.HumanAgentUpdateToOneWithWhereWithoutWorkflowNodesInput, Prisma.HumanAgentUpdateWithoutWorkflowNodesInput>, Prisma.HumanAgentUncheckedUpdateWithoutWorkflowNodesInput>
+}
+
 export type HumanAgentCreateWithoutOrganizationUnitInput = {
   id?: string
   displayName: string
@@ -676,6 +699,7 @@ export type HumanAgentCreateWithoutOrganizationUnitInput = {
   fileSources?: Prisma.FileSourceCreateNestedManyWithoutHumanAgentInput
   cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutHumanAgentInput
   assignedTasks?: Prisma.HumanTaskCreateNestedManyWithoutAssigneeHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutHumanAssigneeInput
   auditTrails?: Prisma.AuditTrailEntryCreateNestedManyWithoutHumanAgentInput
   mappingRules?: Prisma.MappingRuleCreateNestedManyWithoutHumanAgentInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutHumanAgentInput
@@ -696,6 +720,7 @@ export type HumanAgentUncheckedCreateWithoutOrganizationUnitInput = {
   fileSources?: Prisma.FileSourceUncheckedCreateNestedManyWithoutHumanAgentInput
   cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutHumanAgentInput
   assignedTasks?: Prisma.HumanTaskUncheckedCreateNestedManyWithoutAssigneeHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutHumanAssigneeInput
   auditTrails?: Prisma.AuditTrailEntryUncheckedCreateNestedManyWithoutHumanAgentInput
   mappingRules?: Prisma.MappingRuleUncheckedCreateNestedManyWithoutHumanAgentInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutHumanAgentInput
@@ -757,6 +782,7 @@ export type HumanAgentCreateWithoutDevicesInput = {
   fileSources?: Prisma.FileSourceCreateNestedManyWithoutHumanAgentInput
   cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutHumanAgentInput
   assignedTasks?: Prisma.HumanTaskCreateNestedManyWithoutAssigneeHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutHumanAssigneeInput
   auditTrails?: Prisma.AuditTrailEntryCreateNestedManyWithoutHumanAgentInput
   mappingRules?: Prisma.MappingRuleCreateNestedManyWithoutHumanAgentInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutHumanAgentInput
@@ -777,6 +803,7 @@ export type HumanAgentUncheckedCreateWithoutDevicesInput = {
   fileSources?: Prisma.FileSourceUncheckedCreateNestedManyWithoutHumanAgentInput
   cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutHumanAgentInput
   assignedTasks?: Prisma.HumanTaskUncheckedCreateNestedManyWithoutAssigneeHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutHumanAssigneeInput
   auditTrails?: Prisma.AuditTrailEntryUncheckedCreateNestedManyWithoutHumanAgentInput
   mappingRules?: Prisma.MappingRuleUncheckedCreateNestedManyWithoutHumanAgentInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutHumanAgentInput
@@ -813,6 +840,7 @@ export type HumanAgentUpdateWithoutDevicesInput = {
   fileSources?: Prisma.FileSourceUpdateManyWithoutHumanAgentNestedInput
   cleanRecords?: Prisma.CleanRecordUpdateManyWithoutHumanAgentNestedInput
   assignedTasks?: Prisma.HumanTaskUpdateManyWithoutAssigneeHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutHumanAssigneeNestedInput
   auditTrails?: Prisma.AuditTrailEntryUpdateManyWithoutHumanAgentNestedInput
   mappingRules?: Prisma.MappingRuleUpdateManyWithoutHumanAgentNestedInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutHumanAgentNestedInput
@@ -833,6 +861,7 @@ export type HumanAgentUncheckedUpdateWithoutDevicesInput = {
   fileSources?: Prisma.FileSourceUncheckedUpdateManyWithoutHumanAgentNestedInput
   cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutHumanAgentNestedInput
   assignedTasks?: Prisma.HumanTaskUncheckedUpdateManyWithoutAssigneeHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutHumanAssigneeNestedInput
   auditTrails?: Prisma.AuditTrailEntryUncheckedUpdateManyWithoutHumanAgentNestedInput
   mappingRules?: Prisma.MappingRuleUncheckedUpdateManyWithoutHumanAgentNestedInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutHumanAgentNestedInput
@@ -853,6 +882,7 @@ export type HumanAgentCreateWithoutActivityEventsInput = {
   fileSources?: Prisma.FileSourceCreateNestedManyWithoutHumanAgentInput
   cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutHumanAgentInput
   assignedTasks?: Prisma.HumanTaskCreateNestedManyWithoutAssigneeHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutHumanAssigneeInput
   auditTrails?: Prisma.AuditTrailEntryCreateNestedManyWithoutHumanAgentInput
   mappingRules?: Prisma.MappingRuleCreateNestedManyWithoutHumanAgentInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutHumanAgentInput
@@ -873,6 +903,7 @@ export type HumanAgentUncheckedCreateWithoutActivityEventsInput = {
   fileSources?: Prisma.FileSourceUncheckedCreateNestedManyWithoutHumanAgentInput
   cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutHumanAgentInput
   assignedTasks?: Prisma.HumanTaskUncheckedCreateNestedManyWithoutAssigneeHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutHumanAssigneeInput
   auditTrails?: Prisma.AuditTrailEntryUncheckedCreateNestedManyWithoutHumanAgentInput
   mappingRules?: Prisma.MappingRuleUncheckedCreateNestedManyWithoutHumanAgentInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutHumanAgentInput
@@ -909,6 +940,7 @@ export type HumanAgentUpdateWithoutActivityEventsInput = {
   fileSources?: Prisma.FileSourceUpdateManyWithoutHumanAgentNestedInput
   cleanRecords?: Prisma.CleanRecordUpdateManyWithoutHumanAgentNestedInput
   assignedTasks?: Prisma.HumanTaskUpdateManyWithoutAssigneeHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutHumanAssigneeNestedInput
   auditTrails?: Prisma.AuditTrailEntryUpdateManyWithoutHumanAgentNestedInput
   mappingRules?: Prisma.MappingRuleUpdateManyWithoutHumanAgentNestedInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutHumanAgentNestedInput
@@ -929,6 +961,7 @@ export type HumanAgentUncheckedUpdateWithoutActivityEventsInput = {
   fileSources?: Prisma.FileSourceUncheckedUpdateManyWithoutHumanAgentNestedInput
   cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutHumanAgentNestedInput
   assignedTasks?: Prisma.HumanTaskUncheckedUpdateManyWithoutAssigneeHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutHumanAssigneeNestedInput
   auditTrails?: Prisma.AuditTrailEntryUncheckedUpdateManyWithoutHumanAgentNestedInput
   mappingRules?: Prisma.MappingRuleUncheckedUpdateManyWithoutHumanAgentNestedInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutHumanAgentNestedInput
@@ -949,6 +982,7 @@ export type HumanAgentCreateWithoutFileSourcesInput = {
   activityEvents?: Prisma.HumanActivityEventCreateNestedManyWithoutHumanAgentInput
   cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutHumanAgentInput
   assignedTasks?: Prisma.HumanTaskCreateNestedManyWithoutAssigneeHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutHumanAssigneeInput
   auditTrails?: Prisma.AuditTrailEntryCreateNestedManyWithoutHumanAgentInput
   mappingRules?: Prisma.MappingRuleCreateNestedManyWithoutHumanAgentInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutHumanAgentInput
@@ -969,6 +1003,7 @@ export type HumanAgentUncheckedCreateWithoutFileSourcesInput = {
   activityEvents?: Prisma.HumanActivityEventUncheckedCreateNestedManyWithoutHumanAgentInput
   cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutHumanAgentInput
   assignedTasks?: Prisma.HumanTaskUncheckedCreateNestedManyWithoutAssigneeHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutHumanAssigneeInput
   auditTrails?: Prisma.AuditTrailEntryUncheckedCreateNestedManyWithoutHumanAgentInput
   mappingRules?: Prisma.MappingRuleUncheckedCreateNestedManyWithoutHumanAgentInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutHumanAgentInput
@@ -1005,6 +1040,7 @@ export type HumanAgentUpdateWithoutFileSourcesInput = {
   activityEvents?: Prisma.HumanActivityEventUpdateManyWithoutHumanAgentNestedInput
   cleanRecords?: Prisma.CleanRecordUpdateManyWithoutHumanAgentNestedInput
   assignedTasks?: Prisma.HumanTaskUpdateManyWithoutAssigneeHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutHumanAssigneeNestedInput
   auditTrails?: Prisma.AuditTrailEntryUpdateManyWithoutHumanAgentNestedInput
   mappingRules?: Prisma.MappingRuleUpdateManyWithoutHumanAgentNestedInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutHumanAgentNestedInput
@@ -1025,6 +1061,7 @@ export type HumanAgentUncheckedUpdateWithoutFileSourcesInput = {
   activityEvents?: Prisma.HumanActivityEventUncheckedUpdateManyWithoutHumanAgentNestedInput
   cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutHumanAgentNestedInput
   assignedTasks?: Prisma.HumanTaskUncheckedUpdateManyWithoutAssigneeHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutHumanAssigneeNestedInput
   auditTrails?: Prisma.AuditTrailEntryUncheckedUpdateManyWithoutHumanAgentNestedInput
   mappingRules?: Prisma.MappingRuleUncheckedUpdateManyWithoutHumanAgentNestedInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutHumanAgentNestedInput
@@ -1046,6 +1083,7 @@ export type HumanAgentCreateWithoutExternalPrincipalMapsInput = {
   fileSources?: Prisma.FileSourceCreateNestedManyWithoutHumanAgentInput
   cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutHumanAgentInput
   assignedTasks?: Prisma.HumanTaskCreateNestedManyWithoutAssigneeHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutHumanAssigneeInput
   auditTrails?: Prisma.AuditTrailEntryCreateNestedManyWithoutHumanAgentInput
   mappingRules?: Prisma.MappingRuleCreateNestedManyWithoutHumanAgentInput
   requestedExternalActions?: Prisma.ExternalActionExecutionCreateNestedManyWithoutRequestedByHumanAgentInput
@@ -1066,6 +1104,7 @@ export type HumanAgentUncheckedCreateWithoutExternalPrincipalMapsInput = {
   fileSources?: Prisma.FileSourceUncheckedCreateNestedManyWithoutHumanAgentInput
   cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutHumanAgentInput
   assignedTasks?: Prisma.HumanTaskUncheckedCreateNestedManyWithoutAssigneeHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutHumanAssigneeInput
   auditTrails?: Prisma.AuditTrailEntryUncheckedCreateNestedManyWithoutHumanAgentInput
   mappingRules?: Prisma.MappingRuleUncheckedCreateNestedManyWithoutHumanAgentInput
   requestedExternalActions?: Prisma.ExternalActionExecutionUncheckedCreateNestedManyWithoutRequestedByHumanAgentInput
@@ -1102,6 +1141,7 @@ export type HumanAgentUpdateWithoutExternalPrincipalMapsInput = {
   fileSources?: Prisma.FileSourceUpdateManyWithoutHumanAgentNestedInput
   cleanRecords?: Prisma.CleanRecordUpdateManyWithoutHumanAgentNestedInput
   assignedTasks?: Prisma.HumanTaskUpdateManyWithoutAssigneeHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutHumanAssigneeNestedInput
   auditTrails?: Prisma.AuditTrailEntryUpdateManyWithoutHumanAgentNestedInput
   mappingRules?: Prisma.MappingRuleUpdateManyWithoutHumanAgentNestedInput
   requestedExternalActions?: Prisma.ExternalActionExecutionUpdateManyWithoutRequestedByHumanAgentNestedInput
@@ -1122,6 +1162,7 @@ export type HumanAgentUncheckedUpdateWithoutExternalPrincipalMapsInput = {
   fileSources?: Prisma.FileSourceUncheckedUpdateManyWithoutHumanAgentNestedInput
   cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutHumanAgentNestedInput
   assignedTasks?: Prisma.HumanTaskUncheckedUpdateManyWithoutAssigneeHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutHumanAssigneeNestedInput
   auditTrails?: Prisma.AuditTrailEntryUncheckedUpdateManyWithoutHumanAgentNestedInput
   mappingRules?: Prisma.MappingRuleUncheckedUpdateManyWithoutHumanAgentNestedInput
   requestedExternalActions?: Prisma.ExternalActionExecutionUncheckedUpdateManyWithoutRequestedByHumanAgentNestedInput
@@ -1142,6 +1183,7 @@ export type HumanAgentCreateWithoutRequestedExternalActionsInput = {
   fileSources?: Prisma.FileSourceCreateNestedManyWithoutHumanAgentInput
   cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutHumanAgentInput
   assignedTasks?: Prisma.HumanTaskCreateNestedManyWithoutAssigneeHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutHumanAssigneeInput
   auditTrails?: Prisma.AuditTrailEntryCreateNestedManyWithoutHumanAgentInput
   mappingRules?: Prisma.MappingRuleCreateNestedManyWithoutHumanAgentInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutHumanAgentInput
@@ -1162,6 +1204,7 @@ export type HumanAgentUncheckedCreateWithoutRequestedExternalActionsInput = {
   fileSources?: Prisma.FileSourceUncheckedCreateNestedManyWithoutHumanAgentInput
   cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutHumanAgentInput
   assignedTasks?: Prisma.HumanTaskUncheckedCreateNestedManyWithoutAssigneeHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutHumanAssigneeInput
   auditTrails?: Prisma.AuditTrailEntryUncheckedCreateNestedManyWithoutHumanAgentInput
   mappingRules?: Prisma.MappingRuleUncheckedCreateNestedManyWithoutHumanAgentInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutHumanAgentInput
@@ -1198,6 +1241,7 @@ export type HumanAgentUpdateWithoutRequestedExternalActionsInput = {
   fileSources?: Prisma.FileSourceUpdateManyWithoutHumanAgentNestedInput
   cleanRecords?: Prisma.CleanRecordUpdateManyWithoutHumanAgentNestedInput
   assignedTasks?: Prisma.HumanTaskUpdateManyWithoutAssigneeHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutHumanAssigneeNestedInput
   auditTrails?: Prisma.AuditTrailEntryUpdateManyWithoutHumanAgentNestedInput
   mappingRules?: Prisma.MappingRuleUpdateManyWithoutHumanAgentNestedInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutHumanAgentNestedInput
@@ -1218,6 +1262,7 @@ export type HumanAgentUncheckedUpdateWithoutRequestedExternalActionsInput = {
   fileSources?: Prisma.FileSourceUncheckedUpdateManyWithoutHumanAgentNestedInput
   cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutHumanAgentNestedInput
   assignedTasks?: Prisma.HumanTaskUncheckedUpdateManyWithoutAssigneeHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutHumanAssigneeNestedInput
   auditTrails?: Prisma.AuditTrailEntryUncheckedUpdateManyWithoutHumanAgentNestedInput
   mappingRules?: Prisma.MappingRuleUncheckedUpdateManyWithoutHumanAgentNestedInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutHumanAgentNestedInput
@@ -1237,6 +1282,7 @@ export type HumanAgentCreateWithoutCleanRecordsInput = {
   activityEvents?: Prisma.HumanActivityEventCreateNestedManyWithoutHumanAgentInput
   fileSources?: Prisma.FileSourceCreateNestedManyWithoutHumanAgentInput
   assignedTasks?: Prisma.HumanTaskCreateNestedManyWithoutAssigneeHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutHumanAssigneeInput
   auditTrails?: Prisma.AuditTrailEntryCreateNestedManyWithoutHumanAgentInput
   mappingRules?: Prisma.MappingRuleCreateNestedManyWithoutHumanAgentInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutHumanAgentInput
@@ -1257,6 +1303,7 @@ export type HumanAgentUncheckedCreateWithoutCleanRecordsInput = {
   activityEvents?: Prisma.HumanActivityEventUncheckedCreateNestedManyWithoutHumanAgentInput
   fileSources?: Prisma.FileSourceUncheckedCreateNestedManyWithoutHumanAgentInput
   assignedTasks?: Prisma.HumanTaskUncheckedCreateNestedManyWithoutAssigneeHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutHumanAssigneeInput
   auditTrails?: Prisma.AuditTrailEntryUncheckedCreateNestedManyWithoutHumanAgentInput
   mappingRules?: Prisma.MappingRuleUncheckedCreateNestedManyWithoutHumanAgentInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutHumanAgentInput
@@ -1293,6 +1340,7 @@ export type HumanAgentUpdateWithoutCleanRecordsInput = {
   activityEvents?: Prisma.HumanActivityEventUpdateManyWithoutHumanAgentNestedInput
   fileSources?: Prisma.FileSourceUpdateManyWithoutHumanAgentNestedInput
   assignedTasks?: Prisma.HumanTaskUpdateManyWithoutAssigneeHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutHumanAssigneeNestedInput
   auditTrails?: Prisma.AuditTrailEntryUpdateManyWithoutHumanAgentNestedInput
   mappingRules?: Prisma.MappingRuleUpdateManyWithoutHumanAgentNestedInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutHumanAgentNestedInput
@@ -1313,6 +1361,7 @@ export type HumanAgentUncheckedUpdateWithoutCleanRecordsInput = {
   activityEvents?: Prisma.HumanActivityEventUncheckedUpdateManyWithoutHumanAgentNestedInput
   fileSources?: Prisma.FileSourceUncheckedUpdateManyWithoutHumanAgentNestedInput
   assignedTasks?: Prisma.HumanTaskUncheckedUpdateManyWithoutAssigneeHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutHumanAssigneeNestedInput
   auditTrails?: Prisma.AuditTrailEntryUncheckedUpdateManyWithoutHumanAgentNestedInput
   mappingRules?: Prisma.MappingRuleUncheckedUpdateManyWithoutHumanAgentNestedInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutHumanAgentNestedInput
@@ -1334,6 +1383,7 @@ export type HumanAgentCreateWithoutMappingRulesInput = {
   fileSources?: Prisma.FileSourceCreateNestedManyWithoutHumanAgentInput
   cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutHumanAgentInput
   assignedTasks?: Prisma.HumanTaskCreateNestedManyWithoutAssigneeHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutHumanAssigneeInput
   auditTrails?: Prisma.AuditTrailEntryCreateNestedManyWithoutHumanAgentInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutHumanAgentInput
   requestedExternalActions?: Prisma.ExternalActionExecutionCreateNestedManyWithoutRequestedByHumanAgentInput
@@ -1354,6 +1404,7 @@ export type HumanAgentUncheckedCreateWithoutMappingRulesInput = {
   fileSources?: Prisma.FileSourceUncheckedCreateNestedManyWithoutHumanAgentInput
   cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutHumanAgentInput
   assignedTasks?: Prisma.HumanTaskUncheckedCreateNestedManyWithoutAssigneeHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutHumanAssigneeInput
   auditTrails?: Prisma.AuditTrailEntryUncheckedCreateNestedManyWithoutHumanAgentInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutHumanAgentInput
   requestedExternalActions?: Prisma.ExternalActionExecutionUncheckedCreateNestedManyWithoutRequestedByHumanAgentInput
@@ -1390,6 +1441,7 @@ export type HumanAgentUpdateWithoutMappingRulesInput = {
   fileSources?: Prisma.FileSourceUpdateManyWithoutHumanAgentNestedInput
   cleanRecords?: Prisma.CleanRecordUpdateManyWithoutHumanAgentNestedInput
   assignedTasks?: Prisma.HumanTaskUpdateManyWithoutAssigneeHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutHumanAssigneeNestedInput
   auditTrails?: Prisma.AuditTrailEntryUpdateManyWithoutHumanAgentNestedInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutHumanAgentNestedInput
   requestedExternalActions?: Prisma.ExternalActionExecutionUpdateManyWithoutRequestedByHumanAgentNestedInput
@@ -1410,6 +1462,7 @@ export type HumanAgentUncheckedUpdateWithoutMappingRulesInput = {
   fileSources?: Prisma.FileSourceUncheckedUpdateManyWithoutHumanAgentNestedInput
   cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutHumanAgentNestedInput
   assignedTasks?: Prisma.HumanTaskUncheckedUpdateManyWithoutAssigneeHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutHumanAssigneeNestedInput
   auditTrails?: Prisma.AuditTrailEntryUncheckedUpdateManyWithoutHumanAgentNestedInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutHumanAgentNestedInput
   requestedExternalActions?: Prisma.ExternalActionExecutionUncheckedUpdateManyWithoutRequestedByHumanAgentNestedInput
@@ -1429,6 +1482,7 @@ export type HumanAgentCreateWithoutAssignedTasksInput = {
   activityEvents?: Prisma.HumanActivityEventCreateNestedManyWithoutHumanAgentInput
   fileSources?: Prisma.FileSourceCreateNestedManyWithoutHumanAgentInput
   cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutHumanAssigneeInput
   auditTrails?: Prisma.AuditTrailEntryCreateNestedManyWithoutHumanAgentInput
   mappingRules?: Prisma.MappingRuleCreateNestedManyWithoutHumanAgentInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutHumanAgentInput
@@ -1449,6 +1503,7 @@ export type HumanAgentUncheckedCreateWithoutAssignedTasksInput = {
   activityEvents?: Prisma.HumanActivityEventUncheckedCreateNestedManyWithoutHumanAgentInput
   fileSources?: Prisma.FileSourceUncheckedCreateNestedManyWithoutHumanAgentInput
   cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutHumanAssigneeInput
   auditTrails?: Prisma.AuditTrailEntryUncheckedCreateNestedManyWithoutHumanAgentInput
   mappingRules?: Prisma.MappingRuleUncheckedCreateNestedManyWithoutHumanAgentInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutHumanAgentInput
@@ -1485,6 +1540,7 @@ export type HumanAgentUpdateWithoutAssignedTasksInput = {
   activityEvents?: Prisma.HumanActivityEventUpdateManyWithoutHumanAgentNestedInput
   fileSources?: Prisma.FileSourceUpdateManyWithoutHumanAgentNestedInput
   cleanRecords?: Prisma.CleanRecordUpdateManyWithoutHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutHumanAssigneeNestedInput
   auditTrails?: Prisma.AuditTrailEntryUpdateManyWithoutHumanAgentNestedInput
   mappingRules?: Prisma.MappingRuleUpdateManyWithoutHumanAgentNestedInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutHumanAgentNestedInput
@@ -1505,6 +1561,7 @@ export type HumanAgentUncheckedUpdateWithoutAssignedTasksInput = {
   activityEvents?: Prisma.HumanActivityEventUncheckedUpdateManyWithoutHumanAgentNestedInput
   fileSources?: Prisma.FileSourceUncheckedUpdateManyWithoutHumanAgentNestedInput
   cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutHumanAssigneeNestedInput
   auditTrails?: Prisma.AuditTrailEntryUncheckedUpdateManyWithoutHumanAgentNestedInput
   mappingRules?: Prisma.MappingRuleUncheckedUpdateManyWithoutHumanAgentNestedInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutHumanAgentNestedInput
@@ -1526,6 +1583,7 @@ export type HumanAgentCreateWithoutAuditTrailsInput = {
   fileSources?: Prisma.FileSourceCreateNestedManyWithoutHumanAgentInput
   cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutHumanAgentInput
   assignedTasks?: Prisma.HumanTaskCreateNestedManyWithoutAssigneeHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeCreateNestedManyWithoutHumanAssigneeInput
   mappingRules?: Prisma.MappingRuleCreateNestedManyWithoutHumanAgentInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutHumanAgentInput
   requestedExternalActions?: Prisma.ExternalActionExecutionCreateNestedManyWithoutRequestedByHumanAgentInput
@@ -1546,6 +1604,7 @@ export type HumanAgentUncheckedCreateWithoutAuditTrailsInput = {
   fileSources?: Prisma.FileSourceUncheckedCreateNestedManyWithoutHumanAgentInput
   cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutHumanAgentInput
   assignedTasks?: Prisma.HumanTaskUncheckedCreateNestedManyWithoutAssigneeHumanAgentInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedCreateNestedManyWithoutHumanAssigneeInput
   mappingRules?: Prisma.MappingRuleUncheckedCreateNestedManyWithoutHumanAgentInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutHumanAgentInput
   requestedExternalActions?: Prisma.ExternalActionExecutionUncheckedCreateNestedManyWithoutRequestedByHumanAgentInput
@@ -1582,6 +1641,7 @@ export type HumanAgentUpdateWithoutAuditTrailsInput = {
   fileSources?: Prisma.FileSourceUpdateManyWithoutHumanAgentNestedInput
   cleanRecords?: Prisma.CleanRecordUpdateManyWithoutHumanAgentNestedInput
   assignedTasks?: Prisma.HumanTaskUpdateManyWithoutAssigneeHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutHumanAssigneeNestedInput
   mappingRules?: Prisma.MappingRuleUpdateManyWithoutHumanAgentNestedInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutHumanAgentNestedInput
   requestedExternalActions?: Prisma.ExternalActionExecutionUpdateManyWithoutRequestedByHumanAgentNestedInput
@@ -1602,6 +1662,107 @@ export type HumanAgentUncheckedUpdateWithoutAuditTrailsInput = {
   fileSources?: Prisma.FileSourceUncheckedUpdateManyWithoutHumanAgentNestedInput
   cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutHumanAgentNestedInput
   assignedTasks?: Prisma.HumanTaskUncheckedUpdateManyWithoutAssigneeHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutHumanAssigneeNestedInput
+  mappingRules?: Prisma.MappingRuleUncheckedUpdateManyWithoutHumanAgentNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutHumanAgentNestedInput
+  requestedExternalActions?: Prisma.ExternalActionExecutionUncheckedUpdateManyWithoutRequestedByHumanAgentNestedInput
+}
+
+export type HumanAgentCreateWithoutWorkflowNodesInput = {
+  id?: string
+  displayName: string
+  email?: string | null
+  phone?: string | null
+  roleTitle?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizationUnit?: Prisma.OrganizationUnitCreateNestedOneWithoutHumanAgentsInput
+  devices?: Prisma.HumanDeviceCreateNestedManyWithoutHumanAgentInput
+  activityEvents?: Prisma.HumanActivityEventCreateNestedManyWithoutHumanAgentInput
+  fileSources?: Prisma.FileSourceCreateNestedManyWithoutHumanAgentInput
+  cleanRecords?: Prisma.CleanRecordCreateNestedManyWithoutHumanAgentInput
+  assignedTasks?: Prisma.HumanTaskCreateNestedManyWithoutAssigneeHumanAgentInput
+  auditTrails?: Prisma.AuditTrailEntryCreateNestedManyWithoutHumanAgentInput
+  mappingRules?: Prisma.MappingRuleCreateNestedManyWithoutHumanAgentInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapCreateNestedManyWithoutHumanAgentInput
+  requestedExternalActions?: Prisma.ExternalActionExecutionCreateNestedManyWithoutRequestedByHumanAgentInput
+}
+
+export type HumanAgentUncheckedCreateWithoutWorkflowNodesInput = {
+  id?: string
+  displayName: string
+  email?: string | null
+  phone?: string | null
+  roleTitle?: string | null
+  organizationUnitId?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  devices?: Prisma.HumanDeviceUncheckedCreateNestedManyWithoutHumanAgentInput
+  activityEvents?: Prisma.HumanActivityEventUncheckedCreateNestedManyWithoutHumanAgentInput
+  fileSources?: Prisma.FileSourceUncheckedCreateNestedManyWithoutHumanAgentInput
+  cleanRecords?: Prisma.CleanRecordUncheckedCreateNestedManyWithoutHumanAgentInput
+  assignedTasks?: Prisma.HumanTaskUncheckedCreateNestedManyWithoutAssigneeHumanAgentInput
+  auditTrails?: Prisma.AuditTrailEntryUncheckedCreateNestedManyWithoutHumanAgentInput
+  mappingRules?: Prisma.MappingRuleUncheckedCreateNestedManyWithoutHumanAgentInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedCreateNestedManyWithoutHumanAgentInput
+  requestedExternalActions?: Prisma.ExternalActionExecutionUncheckedCreateNestedManyWithoutRequestedByHumanAgentInput
+}
+
+export type HumanAgentCreateOrConnectWithoutWorkflowNodesInput = {
+  where: Prisma.HumanAgentWhereUniqueInput
+  create: Prisma.XOR<Prisma.HumanAgentCreateWithoutWorkflowNodesInput, Prisma.HumanAgentUncheckedCreateWithoutWorkflowNodesInput>
+}
+
+export type HumanAgentUpsertWithoutWorkflowNodesInput = {
+  update: Prisma.XOR<Prisma.HumanAgentUpdateWithoutWorkflowNodesInput, Prisma.HumanAgentUncheckedUpdateWithoutWorkflowNodesInput>
+  create: Prisma.XOR<Prisma.HumanAgentCreateWithoutWorkflowNodesInput, Prisma.HumanAgentUncheckedCreateWithoutWorkflowNodesInput>
+  where?: Prisma.HumanAgentWhereInput
+}
+
+export type HumanAgentUpdateToOneWithWhereWithoutWorkflowNodesInput = {
+  where?: Prisma.HumanAgentWhereInput
+  data: Prisma.XOR<Prisma.HumanAgentUpdateWithoutWorkflowNodesInput, Prisma.HumanAgentUncheckedUpdateWithoutWorkflowNodesInput>
+}
+
+export type HumanAgentUpdateWithoutWorkflowNodesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationUnit?: Prisma.OrganizationUnitUpdateOneWithoutHumanAgentsNestedInput
+  devices?: Prisma.HumanDeviceUpdateManyWithoutHumanAgentNestedInput
+  activityEvents?: Prisma.HumanActivityEventUpdateManyWithoutHumanAgentNestedInput
+  fileSources?: Prisma.FileSourceUpdateManyWithoutHumanAgentNestedInput
+  cleanRecords?: Prisma.CleanRecordUpdateManyWithoutHumanAgentNestedInput
+  assignedTasks?: Prisma.HumanTaskUpdateManyWithoutAssigneeHumanAgentNestedInput
+  auditTrails?: Prisma.AuditTrailEntryUpdateManyWithoutHumanAgentNestedInput
+  mappingRules?: Prisma.MappingRuleUpdateManyWithoutHumanAgentNestedInput
+  externalPrincipalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutHumanAgentNestedInput
+  requestedExternalActions?: Prisma.ExternalActionExecutionUpdateManyWithoutRequestedByHumanAgentNestedInput
+}
+
+export type HumanAgentUncheckedUpdateWithoutWorkflowNodesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  devices?: Prisma.HumanDeviceUncheckedUpdateManyWithoutHumanAgentNestedInput
+  activityEvents?: Prisma.HumanActivityEventUncheckedUpdateManyWithoutHumanAgentNestedInput
+  fileSources?: Prisma.FileSourceUncheckedUpdateManyWithoutHumanAgentNestedInput
+  cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutHumanAgentNestedInput
+  assignedTasks?: Prisma.HumanTaskUncheckedUpdateManyWithoutAssigneeHumanAgentNestedInput
+  auditTrails?: Prisma.AuditTrailEntryUncheckedUpdateManyWithoutHumanAgentNestedInput
   mappingRules?: Prisma.MappingRuleUncheckedUpdateManyWithoutHumanAgentNestedInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutHumanAgentNestedInput
   requestedExternalActions?: Prisma.ExternalActionExecutionUncheckedUpdateManyWithoutRequestedByHumanAgentNestedInput
@@ -1632,6 +1793,7 @@ export type HumanAgentUpdateWithoutOrganizationUnitInput = {
   fileSources?: Prisma.FileSourceUpdateManyWithoutHumanAgentNestedInput
   cleanRecords?: Prisma.CleanRecordUpdateManyWithoutHumanAgentNestedInput
   assignedTasks?: Prisma.HumanTaskUpdateManyWithoutAssigneeHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUpdateManyWithoutHumanAssigneeNestedInput
   auditTrails?: Prisma.AuditTrailEntryUpdateManyWithoutHumanAgentNestedInput
   mappingRules?: Prisma.MappingRuleUpdateManyWithoutHumanAgentNestedInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUpdateManyWithoutHumanAgentNestedInput
@@ -1652,6 +1814,7 @@ export type HumanAgentUncheckedUpdateWithoutOrganizationUnitInput = {
   fileSources?: Prisma.FileSourceUncheckedUpdateManyWithoutHumanAgentNestedInput
   cleanRecords?: Prisma.CleanRecordUncheckedUpdateManyWithoutHumanAgentNestedInput
   assignedTasks?: Prisma.HumanTaskUncheckedUpdateManyWithoutAssigneeHumanAgentNestedInput
+  workflowNodes?: Prisma.WorkflowNodeUncheckedUpdateManyWithoutHumanAssigneeNestedInput
   auditTrails?: Prisma.AuditTrailEntryUncheckedUpdateManyWithoutHumanAgentNestedInput
   mappingRules?: Prisma.MappingRuleUncheckedUpdateManyWithoutHumanAgentNestedInput
   externalPrincipalMaps?: Prisma.ExternalPrincipalMapUncheckedUpdateManyWithoutHumanAgentNestedInput
@@ -1680,6 +1843,7 @@ export type HumanAgentCountOutputType = {
   fileSources: number
   cleanRecords: number
   assignedTasks: number
+  workflowNodes: number
   auditTrails: number
   mappingRules: number
   externalPrincipalMaps: number
@@ -1692,6 +1856,7 @@ export type HumanAgentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   fileSources?: boolean | HumanAgentCountOutputTypeCountFileSourcesArgs
   cleanRecords?: boolean | HumanAgentCountOutputTypeCountCleanRecordsArgs
   assignedTasks?: boolean | HumanAgentCountOutputTypeCountAssignedTasksArgs
+  workflowNodes?: boolean | HumanAgentCountOutputTypeCountWorkflowNodesArgs
   auditTrails?: boolean | HumanAgentCountOutputTypeCountAuditTrailsArgs
   mappingRules?: boolean | HumanAgentCountOutputTypeCountMappingRulesArgs
   externalPrincipalMaps?: boolean | HumanAgentCountOutputTypeCountExternalPrincipalMapsArgs
@@ -1746,6 +1911,13 @@ export type HumanAgentCountOutputTypeCountAssignedTasksArgs<ExtArgs extends runt
 /**
  * HumanAgentCountOutputType without action
  */
+export type HumanAgentCountOutputTypeCountWorkflowNodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WorkflowNodeWhereInput
+}
+
+/**
+ * HumanAgentCountOutputType without action
+ */
 export type HumanAgentCountOutputTypeCountAuditTrailsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.AuditTrailEntryWhereInput
 }
@@ -1788,6 +1960,7 @@ export type HumanAgentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   fileSources?: boolean | Prisma.HumanAgent$fileSourcesArgs<ExtArgs>
   cleanRecords?: boolean | Prisma.HumanAgent$cleanRecordsArgs<ExtArgs>
   assignedTasks?: boolean | Prisma.HumanAgent$assignedTasksArgs<ExtArgs>
+  workflowNodes?: boolean | Prisma.HumanAgent$workflowNodesArgs<ExtArgs>
   auditTrails?: boolean | Prisma.HumanAgent$auditTrailsArgs<ExtArgs>
   mappingRules?: boolean | Prisma.HumanAgent$mappingRulesArgs<ExtArgs>
   externalPrincipalMaps?: boolean | Prisma.HumanAgent$externalPrincipalMapsArgs<ExtArgs>
@@ -1841,6 +2014,7 @@ export type HumanAgentInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   fileSources?: boolean | Prisma.HumanAgent$fileSourcesArgs<ExtArgs>
   cleanRecords?: boolean | Prisma.HumanAgent$cleanRecordsArgs<ExtArgs>
   assignedTasks?: boolean | Prisma.HumanAgent$assignedTasksArgs<ExtArgs>
+  workflowNodes?: boolean | Prisma.HumanAgent$workflowNodesArgs<ExtArgs>
   auditTrails?: boolean | Prisma.HumanAgent$auditTrailsArgs<ExtArgs>
   mappingRules?: boolean | Prisma.HumanAgent$mappingRulesArgs<ExtArgs>
   externalPrincipalMaps?: boolean | Prisma.HumanAgent$externalPrincipalMapsArgs<ExtArgs>
@@ -1863,6 +2037,7 @@ export type $HumanAgentPayload<ExtArgs extends runtime.Types.Extensions.Internal
     fileSources: Prisma.$FileSourcePayload<ExtArgs>[]
     cleanRecords: Prisma.$CleanRecordPayload<ExtArgs>[]
     assignedTasks: Prisma.$HumanTaskPayload<ExtArgs>[]
+    workflowNodes: Prisma.$WorkflowNodePayload<ExtArgs>[]
     auditTrails: Prisma.$AuditTrailEntryPayload<ExtArgs>[]
     mappingRules: Prisma.$MappingRulePayload<ExtArgs>[]
     externalPrincipalMaps: Prisma.$ExternalPrincipalMapPayload<ExtArgs>[]
@@ -2278,6 +2453,7 @@ export interface Prisma__HumanAgentClient<T, Null = never, ExtArgs extends runti
   fileSources<T extends Prisma.HumanAgent$fileSourcesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HumanAgent$fileSourcesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FileSourcePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   cleanRecords<T extends Prisma.HumanAgent$cleanRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HumanAgent$cleanRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CleanRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignedTasks<T extends Prisma.HumanAgent$assignedTasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HumanAgent$assignedTasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HumanTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  workflowNodes<T extends Prisma.HumanAgent$workflowNodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HumanAgent$workflowNodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowNodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditTrails<T extends Prisma.HumanAgent$auditTrailsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HumanAgent$auditTrailsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditTrailEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   mappingRules<T extends Prisma.HumanAgent$mappingRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HumanAgent$mappingRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MappingRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   externalPrincipalMaps<T extends Prisma.HumanAgent$externalPrincipalMapsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HumanAgent$externalPrincipalMapsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExternalPrincipalMapPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2857,6 +3033,30 @@ export type HumanAgent$assignedTasksArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.HumanTaskScalarFieldEnum | Prisma.HumanTaskScalarFieldEnum[]
+}
+
+/**
+ * HumanAgent.workflowNodes
+ */
+export type HumanAgent$workflowNodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WorkflowNode
+   */
+  select?: Prisma.WorkflowNodeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WorkflowNode
+   */
+  omit?: Prisma.WorkflowNodeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WorkflowNodeInclude<ExtArgs> | null
+  where?: Prisma.WorkflowNodeWhereInput
+  orderBy?: Prisma.WorkflowNodeOrderByWithRelationInput | Prisma.WorkflowNodeOrderByWithRelationInput[]
+  cursor?: Prisma.WorkflowNodeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WorkflowNodeScalarFieldEnum | Prisma.WorkflowNodeScalarFieldEnum[]
 }
 
 /**

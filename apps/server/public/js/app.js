@@ -12,7 +12,7 @@ import { handleScriptImportFile, importScriptBlueprint, renderScriptImport } fro
 import { createProviderAccount, deleteProviderAccount, refreshProviderAccounts, renderHotkeys, resetHotkeys, saveAppSettings } from './views/settings.js';
 import { addHumanMobileDevice, approveHumanTask, bootstrapDataHub, createFileSource, createMappingRule, extractFileSource, registerLocalHumanDevice, renderDataHub, respondHumanTask, scanFileSource } from './views/data-hub.js';
 import { renderIntegrations, saveConnector, syncConnector, testConnector } from './views/integrations.js';
-import { createLineConfig, createWorkflowConfig, createWorkflowTrigger, deleteLineConfig, deleteWorkflowConfig, deleteWorkflowTrigger, drawWorkflowLines, fillLineEditor, fireWorkflowTrigger, newLineDraft, renderFactoryStatus, renderWorkflowCanvases, renderWorkflowTable, renderWorkflowTriggers, saveLineConfig, setSelectedWorkflow, showWorkflowError, syncLineRuleControls, validateWorkflow } from './views/workflows.js';
+import { createLineConfig, createWorkflowConfig, createWorkflowConnection, createWorkflowNode, createWorkflowTrigger, deleteLineConfig, deleteWorkflowConfig, deleteWorkflowConnection, deleteWorkflowNode, deleteWorkflowTrigger, drawWorkflowLines, fillLineEditor, fireWorkflowTrigger, newLineDraft, renderFactoryStatus, renderWorkflowCanvases, renderWorkflowTable, renderWorkflowTriggers, saveLineConfig, setSelectedWorkflow, showWorkflowError, syncLineRuleControls, validateWorkflow } from './views/workflows.js';
 import { addPromptFiles, addPromptFolder, closeAgentPicker, handlePromptAttachmentInput, openAgentPicker, openOutputFolder, sendOutputToAgent, sendWorkflowPrompt } from './components/prompt-console.js';
 import { addWorkflowLaunchFiles, addWorkflowLaunchFolder, closeWorkflowLauncher, handleWorkflowLaunchAttachmentInput, openWorkflowLauncher, selectWorkflowForLaunch, selectWorkflowLaunchAgent, startWorkflowLaunch } from './components/workflow-launcher.js';
 import { closeSessionKiller, killSelectedSession, openSessionKiller } from './components/session-killer.js';
@@ -52,8 +52,16 @@ async function refreshWorkflow(options = {}) {
   return isolate('workflow refresh', async () => {
     state.workflows = await api.workflows();
     state.humanAgents = (await api.humanAgents()).humanAgents || [];
-    if (!state.selectedWorkflowId && state.workflows[0]) state.selectedWorkflowId = state.workflows[0].id;
-    state.workflowLines = await api.workflow(state.selectedWorkflowId);
+    if (!state.selectedWorkflowId) {
+      const savedWorkflowId = localStorage.getItem('boardroomSelectedWorkflowId') || '';
+      state.selectedWorkflowId = state.workflows.some(workflow => String(workflow.id) === String(savedWorkflowId))
+        ? savedWorkflowId
+        : (state.workflows[0]?.id || '');
+    }
+    state.workflowGraph = normalizeWorkflowGraph(await api.workflow(state.selectedWorkflowId));
+    state.workflowLines = state.workflowGraph.model === 'nodes'
+      ? (state.workflowGraph.connections || []).map(connection => ({ ...connection, lineType: 'CONNECTOR' }))
+      : (state.workflowGraph.lines || []);
     state.workflowTriggers = state.selectedWorkflowId ? (await api.triggers(state.selectedWorkflowId)).triggers || [] : [];
     state.factoryStatus = await api.factoryStatus();
     renderWorkflowCanvases();
@@ -61,6 +69,17 @@ async function refreshWorkflow(options = {}) {
     else { renderWorkflowTriggers(); renderFactoryStatus(); }
     updateReports();
   }, showWorkflowError);
+}
+
+function normalizeWorkflowGraph(graph) {
+  if (Array.isArray(graph)) return { model: 'legacy-lines', nodes: [], connections: [], lines: graph };
+  const nodes = Array.isArray(graph?.nodes) ? graph.nodes : [];
+  const connections = Array.isArray(graph?.connections) ? graph.connections : [];
+  const lines = Array.isArray(graph?.lines) ? graph.lines : [];
+  const model = graph?.model === 'nodes' || (graph?.model !== 'legacy-lines' && (nodes.length || connections.length))
+    ? 'nodes'
+    : 'legacy-lines';
+  return { ...(graph || {}), model, nodes, connections, lines };
 }
 
 async function refreshAgentsAndWorkflow(options = {}) {
@@ -127,6 +146,10 @@ function registerDashboardActions() {
     deleteAgentConfig: { label: 'Delete Agent Config', group: 'Agent Editor', key: 'Ctrl+Delete', run: async () => { await deleteAgentConfig(); await refreshAgents({ renderEditor: true }); } },
     createWorkflowConfig: { label: 'Create Workflow', group: 'Workflow Editor', key: '', hotkey: false, run: async () => { if (await createWorkflowConfig()) await refreshWorkflow({ renderEditor: true }); } },
     deleteWorkflowConfig: { label: 'Delete Workflow', group: 'Workflow Editor', key: '', hotkey: false, run: async () => { if (await deleteWorkflowConfig()) await refreshWorkflow({ renderEditor: true }); } },
+    createWorkflowNode: { label: 'Create Workflow Node', group: 'Workflow Editor', key: '', hotkey: false, run: async () => { await createWorkflowNode(); await refreshWorkflow({ renderEditor: true }); } },
+    createWorkflowConnection: { label: 'Create Workflow Connector', group: 'Workflow Editor', key: '', hotkey: false, run: async () => { await createWorkflowConnection(); await refreshWorkflow({ renderEditor: true }); } },
+    deleteWorkflowNode: { label: 'Delete Workflow Node', group: 'Workflow Editor', key: '', hotkey: false, run: async source => { await deleteWorkflowNode(source); await refreshWorkflow({ renderEditor: true }); } },
+    deleteWorkflowConnection: { label: 'Delete Workflow Connector', group: 'Workflow Editor', key: '', hotkey: false, run: async source => { await deleteWorkflowConnection(source); await refreshWorkflow({ renderEditor: true }); } },
     newLineDraft: { label: 'New Workflow Line Draft', group: 'Workflow Editor', key: 'Alt+N', run: newLineDraft },
     saveLineConfig: { label: 'Save Workflow Line', group: 'Workflow Editor', key: 'Alt+S', run: async () => { if (await saveLineConfig()) await refreshWorkflow(); } },
     createLineConfig: { label: 'Create Workflow Line', group: 'Workflow Editor', key: 'Alt+Shift+S', run: async () => { if (await createLineConfig()) await refreshWorkflow({ renderEditor: true }); } },

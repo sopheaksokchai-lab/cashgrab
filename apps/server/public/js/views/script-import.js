@@ -87,7 +87,9 @@ export async function importScriptBlueprint() {
     const replaceLines = Boolean(document.getElementById("scriptReplaceLines")?.checked);
     const result = await api.importScript({ script, replaceLines });
     state.selectedWorkflowId = result.workflow?.id || state.selectedWorkflowId;
-    status("Imported " + result.agents.length + " agents and " + result.lines.length + " lines.");
+    if (state.selectedWorkflowId) localStorage.setItem("boardroomSelectedWorkflowId", state.selectedWorkflowId);
+    const nodeText = result.nodes?.length ? ", " + result.nodes.length + " nodes and " + (result.connections?.length || 0) + " connectors" : "";
+    status("Imported " + result.agents.length + " agents, " + result.lines.length + " lines" + nodeText + ".");
     return true;
   } catch (error) {
     status("Import failed: " + error.message, true);

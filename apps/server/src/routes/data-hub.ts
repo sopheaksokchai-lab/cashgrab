@@ -1734,7 +1734,7 @@ dataHubRouter.post("/human-tasks/:id/respond", async (req, res) => {
     });
     if (!humanTask) return res.status(404).json({ error: "Human task not found." });
     if (!humanTask.sessionId) return res.status(400).json({ error: "This human task is not attached to a workflow session." });
-    if (!humanTask.targetAgentId) return res.status(400).json({ error: "This human task has no target agent to resume into." });
+    if (!humanTask.targetAgentId && !(humanTask as any).targetWorkflowNodeId) return res.status(400).json({ error: "This human task has no target agent or workflow node to resume into." });
     if (humanTask.status === "DONE" || humanTask.status === "CLOSED") return res.status(409).json({ error: "This human task has already been completed." });
     if (isSessionRunning(humanTask.sessionId)) return res.status(409).json({ error: "Session is still running. Wait for it to pause before responding." });
 
@@ -1747,18 +1747,30 @@ dataHubRouter.post("/human-tasks/:id/respond", async (req, res) => {
     const resumePayload = WorkflowRunner.buildHumanResumePayload(humanTask, action, prompt);
     const originalInput: any = humanTask.inputPayload || {};
 
-    const createdTask = await (prisma as any).workflowTask.create({
-      data: {
-        sessionId: humanTask.sessionId,
-        workflowId: humanTask.workflowId ?? null,
-        agentId: humanTask.targetAgentId,
-        lineId: humanTask.workflowLineId ?? null,
-        parentTaskId: humanTask.parentWorkflowTaskId ?? null,
-        branchKey: originalInput.branchKey || (humanTask.workflowLineId ? humanTask.workflowLineId + ":human" : "human:" + humanTask.id),
-        status: "PENDING",
-        inputPayload: resumePayload as any,
-      },
-    });
+    const createdTask = (humanTask as any).targetWorkflowNodeId
+      ? await (prisma as any).workflowNodeTask.create({
+          data: {
+            sessionId: humanTask.sessionId,
+            workflowId: humanTask.workflowId ?? null,
+            nodeId: (humanTask as any).targetWorkflowNodeId,
+            parentNodeTaskId: (humanTask as any).parentWorkflowNodeTaskId ?? null,
+            branchKey: originalInput.branchKey || ("human:" + humanTask.id),
+            status: "PENDING",
+            inputPayload: resumePayload as any,
+          },
+        })
+      : await (prisma as any).workflowTask.create({
+          data: {
+            sessionId: humanTask.sessionId,
+            workflowId: humanTask.workflowId ?? null,
+            agentId: humanTask.targetAgentId,
+            lineId: humanTask.workflowLineId ?? null,
+            parentTaskId: humanTask.parentWorkflowTaskId ?? null,
+            branchKey: originalInput.branchKey || (humanTask.workflowLineId ? humanTask.workflowLineId + ":human" : "human:" + humanTask.id),
+            status: "PENDING",
+            inputPayload: resumePayload as any,
+          },
+        });
 
     const updatedTask = await prisma.humanTask.update({
       where: { id: humanTask.id },

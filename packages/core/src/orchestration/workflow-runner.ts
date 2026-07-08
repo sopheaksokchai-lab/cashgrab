@@ -2,6 +2,7 @@ import { prisma, ExecutionEventType } from "@repo/database";
 import { MultiAgentOrchestrator } from "./runtime";
 import { AgentFactory } from "../agents/factory";
 import { accumulateSessionHistory, ChatMessage } from "../data/session";
+import { RuleEngine } from "./rule-engine";
 import type { OrchestrationPayload } from "./rule-engine";
 import type { NextTask } from "./line-manager";
 import { logSessionEvent, writeSessionSummary, writeTaskOutputFile } from "./../logging/file-logger";
@@ -20,6 +21,16 @@ export interface WorkflowRunResult {
 }
 
 interface ProcessedWorkflowTask {
+  turnCount: number;
+  childTasks: any[];
+  terminal: boolean;
+  finalAgentId: string;
+  finalPayload: OrchestrationPayload;
+  finalMessage: string;
+  pausedForHuman?: boolean;
+}
+
+interface ProcessedWorkflowNodeTask {
   turnCount: number;
   childTasks: any[];
   terminal: boolean;
@@ -87,6 +98,19 @@ function payloadForLine(payload: OrchestrationPayload, line: NextTask): any {
 
   if (line.payloadMode === 'TEMPLATE') {
     return { status: payload.status ?? 'COMPLETE', content: renderTemplate(line.payloadTemplate || '', payload) };
+  }
+
+  return payload;
+}
+
+function payloadForConnection(payload: OrchestrationPayload, connection: any): any {
+  if (connection.payloadMode === 'SELECT_PATH') {
+    const selected = getPath(payload, connection.payloadSelector);
+    return { status: payload.status ?? 'COMPLETE', selectedPath: connection.payloadSelector ?? null, content: selected ?? null };
+  }
+
+  if (connection.payloadMode === 'TEMPLATE') {
+    return { status: payload.status ?? 'COMPLETE', content: renderTemplate(connection.payloadTemplate || '', payload) };
   }
 
   return payload;
@@ -166,6 +190,9 @@ export class WorkflowRunner {
   ): Promise<WorkflowRunResult> {
     await logSessionEvent(this.sessionId, "WORKFLOW_STARTED", { mode: "workflow", workflowId: workflowId ?? null, entryAgentName, userMessage });
     assertSessionNotCancelled(this.sessionId);
+    if (workflowId && await this.hasNodeWorkflow(workflowId)) {
+      return this.runNodeWorkflow(userMessage, entryAgentName, workflowId);
+    }
     const entryAgent = await this.factory.createAgentContext(entryAgentName);
     await this.recordUserMessage(entryAgent.id, userMessage, workflowId);
 
@@ -225,6 +252,9 @@ export class WorkflowRunner {
   public async resumeWorkflow(workflowId?: string): Promise<WorkflowRunResult> {
     await logSessionEvent(this.sessionId, "WORKFLOW_RESUME_STARTED", { workflowId: workflowId ?? null });
     assertSessionNotCancelled(this.sessionId);
+    if (workflowId && await this.hasNodeWorkflow(workflowId)) {
+      return this.resumeNodeWorkflow(workflowId);
+    }
 
     const pendingTasks = await (prisma as any).workflowTask.findMany({
       where: {
@@ -271,6 +301,350 @@ export class WorkflowRunner {
     });
 
     return result;
+  }
+
+  private async hasNodeWorkflow(workflowId: string) {
+    const count = await (prisma as any).workflowNode.count({ where: { workflowId, isActive: true } });
+    return count > 0;
+  }
+
+  private async runNodeWorkflow(userMessage: string, entryAgentName: string, workflowId: string): Promise<WorkflowRunResult> {
+    const entryNode = await this.resolveEntryNode(workflowId, entryAgentName);
+    if (!entryNode) throw new Error("Node workflow has no entry node.");
+    if (entryNode.nodeType === "AGENT" && entryNode.agentId) {
+      await this.recordUserMessage(entryNode.agentId, userMessage, workflowId);
+    }
+
+    const rootTask = await (prisma as any).workflowNodeTask.create({
+      data: {
+        sessionId: this.sessionId,
+        workflowId,
+        nodeId: entryNode.id,
+        branchKey: "root",
+        status: "PENDING",
+        inputPayload: { userMessage, status: "USER_INPUT" } as any,
+      },
+    });
+
+    const drained = await this.drainNodeWorkflowQueue([rootTask], workflowId);
+    const result = {
+      sessionId: this.sessionId,
+      turns: drained.turns,
+      finalAgentId: drained.finalAgentId,
+      finalPayload: drained.finalPayload,
+      finalMessage: drained.finalMessage,
+      completed: !drained.pausedForHuman,
+      pausedForHuman: drained.pausedForHuman,
+    };
+
+    await logSessionEvent(this.sessionId, drained.pausedForHuman ? "NODE_WORKFLOW_PAUSED_FOR_HUMAN" : "NODE_WORKFLOW_COMPLETED", result);
+    await writeSessionSummary(this.sessionId, {
+      status: "completed",
+      mode: "node-workflow",
+      workflowId,
+      entryAgent: entryAgentName,
+      turns: result.turns,
+      finalAgentId: result.finalAgentId,
+      finalPayload: result.finalPayload,
+    });
+    return result;
+  }
+
+  private async resumeNodeWorkflow(workflowId: string): Promise<WorkflowRunResult> {
+    const pendingTasks = await (prisma as any).workflowNodeTask.findMany({
+      where: { sessionId: this.sessionId, workflowId, status: "PENDING" },
+      orderBy: { createdAt: "asc" },
+    });
+
+    if (!pendingTasks.length) {
+      const emptyResult = {
+        sessionId: this.sessionId,
+        turns: 0,
+        finalAgentId: "node-workflow-runner",
+        finalPayload: { status: "NO_PENDING_NODE_TASKS" },
+        finalMessage: "No pending node workflow tasks found.",
+        completed: true,
+        pausedForHuman: false,
+      };
+      await logSessionEvent(this.sessionId, "NODE_WORKFLOW_RESUME_NO_PENDING_TASKS", emptyResult);
+      return emptyResult;
+    }
+
+    const drained = await this.drainNodeWorkflowQueue(pendingTasks, workflowId);
+    const result = {
+      sessionId: this.sessionId,
+      turns: drained.turns,
+      finalAgentId: drained.finalAgentId,
+      finalPayload: drained.finalPayload,
+      finalMessage: drained.finalMessage,
+      completed: !drained.pausedForHuman,
+      pausedForHuman: drained.pausedForHuman,
+    };
+    await logSessionEvent(this.sessionId, drained.pausedForHuman ? "NODE_WORKFLOW_RESUME_PAUSED_FOR_HUMAN" : "NODE_WORKFLOW_RESUME_COMPLETED", result);
+    await writeSessionSummary(this.sessionId, {
+      status: "completed",
+      mode: "node-workflow-resume",
+      workflowId,
+      turns: result.turns,
+      finalAgentId: result.finalAgentId,
+      finalPayload: result.finalPayload,
+    });
+    return result;
+  }
+
+  private async resolveEntryNode(workflowId: string, entryAgentName: string) {
+    const nodes = await (prisma as any).workflowNode.findMany({
+      where: { workflowId, isActive: true },
+      include: { agent: true },
+      orderBy: [{ isEntry: "desc" }, { positionY: "asc" }, { positionX: "asc" }, { name: "asc" }],
+    });
+    if (!nodes.length) return null;
+    const byAgentName = nodes.find((node: any) => node.nodeType === "AGENT" && node.agent?.name === entryAgentName);
+    if (byAgentName) return byAgentName;
+    const explicitEntry = nodes.find((node: any) => node.isEntry);
+    if (explicitEntry) return explicitEntry;
+    const incoming = await (prisma as any).workflowConnection.findMany({ where: { workflowId, isActive: true }, select: { targetNodeId: true } });
+    const incomingIds = new Set(incoming.map((connection: any) => connection.targetNodeId));
+    return nodes.find((node: any) => !incomingIds.has(node.id)) || nodes[0];
+  }
+
+  private async drainNodeWorkflowQueue(queue: any[], workflowId: string) {
+    let turns = 0;
+    let finalAgentId = queue[0]?.nodeId ?? "node-workflow-runner";
+    let finalPayload: OrchestrationPayload = { status: "UNKNOWN" };
+    let finalMessage = "";
+    let pausedForHuman = false;
+    const concurrency = workflowConcurrency();
+    await logSessionEvent(this.sessionId, "NODE_WORKFLOW_CONCURRENCY_SET", { concurrency });
+
+    while (queue.length) {
+      assertSessionNotCancelled(this.sessionId);
+      const batch = queue.splice(0, concurrency);
+      await logSessionEvent(this.sessionId, "NODE_WORKFLOW_TASK_BATCH_STARTED", {
+        batchSize: batch.length,
+        concurrency,
+        queuedAfterTake: queue.length,
+        turns,
+      });
+
+      const results = await Promise.all(batch.map((task) => this.processWorkflowNodeTask(task, workflowId)));
+      for (const result of results) {
+        turns += result.turnCount;
+        finalAgentId = result.finalAgentId;
+        finalPayload = result.finalPayload;
+        finalMessage = result.finalMessage;
+        if (result.pausedForHuman) pausedForHuman = true;
+        queue.push(...result.childTasks);
+      }
+    }
+
+    return { turns, finalAgentId, finalPayload, finalMessage, pausedForHuman };
+  }
+
+  private async processWorkflowNodeTask(task: any, workflowId: string): Promise<ProcessedWorkflowNodeTask> {
+    assertSessionNotCancelled(this.sessionId);
+    const node = await (prisma as any).workflowNode.findUnique({
+      where: { id: task.nodeId },
+      include: { agent: true, humanAssignee: true },
+    });
+    if (!node) throw new Error("Workflow node not found.");
+
+    await (prisma as any).workflowNodeTask.update({
+      where: { id: task.id },
+      data: { status: "RUNNING", startedAt: new Date() },
+    });
+
+    try {
+      if (node.nodeType === "AGENT") return this.processAgentNodeTask(task, node, workflowId);
+      if (node.nodeType === "HUMAN") return this.processHumanNodeTask(task, node, workflowId);
+      if (node.nodeType === "MERGE") return this.processMergeNodeTask(task, node, workflowId);
+      return this.processPassThroughNodeTask(task, node, workflowId);
+    } catch (error: any) {
+      await (prisma as any).workflowNodeTask.update({
+        where: { id: task.id },
+        data: { status: "FAILED", errorMessage: error?.message ?? "Unknown node task failure", completedAt: new Date() },
+      });
+      throw error;
+    }
+  }
+
+  private async processAgentNodeTask(task: any, node: any, workflowId: string): Promise<ProcessedWorkflowNodeTask> {
+    if (!node.agentId) throw new Error("Agent node '" + node.name + "' has no linked agent.");
+    const agent = await this.factory.createAgentContextById(node.agentId);
+    const history: ChatMessage[] = await accumulateSessionHistory(this.sessionId);
+    const taskPrompt = payloadToPrompt(task.inputPayload);
+    const conversation: ChatMessage[] = [...history, { role: "user", content: taskPrompt }];
+
+    const reply = await this.orchestrator.executeAgentLlmTurn(agent, conversation, {
+      workflowId,
+      taskId: null,
+      branchKey: task.branchKey ?? null,
+    });
+
+    const finalMessage = reply?.content ?? "";
+    let finalPayload = extractPayload(finalMessage);
+    const outputFile = await writeTaskOutputFile(this.sessionId, {
+      turn: 0,
+      taskId: task.id,
+      agentName: agent.name,
+      branchKey: task.branchKey ?? null,
+      kind: "llm-output",
+      content: finalMessage,
+    });
+    if (outputFile) (finalPayload as any).outputFile = outputFile;
+
+    await (prisma as any).workflowNodeTask.update({
+      where: { id: task.id },
+      data: { status: "COMPLETED", outputPayload: finalPayload as any, completedAt: new Date() },
+    });
+
+    const childTasks = await this.createNodeChildren(node, task, finalPayload, workflowId);
+    return { turnCount: 1, childTasks, terminal: !childTasks.length, finalAgentId: agent.id, finalPayload, finalMessage };
+  }
+
+  private async processHumanNodeTask(task: any, node: any, workflowId: string): Promise<ProcessedWorkflowNodeTask> {
+    if (task.inputPayload?.status === "HUMAN_APPROVED" || task.inputPayload?.status === "HUMAN_RESPONDED") {
+      const finalPayload: OrchestrationPayload = {
+        status: task.inputPayload.status,
+        humanAction: task.inputPayload.humanAction,
+        humanPrompt: task.inputPayload.humanPrompt,
+        humanTaskId: task.inputPayload.humanTaskId,
+        previousPayload: task.inputPayload.previousPayload,
+      };
+      await (prisma as any).workflowNodeTask.update({
+        where: { id: task.id },
+        data: { status: "COMPLETED", outputPayload: finalPayload as any, completedAt: new Date() },
+      });
+      const childTasks = await this.createNodeChildren(node, task, finalPayload, workflowId);
+      return { turnCount: 0, childTasks, terminal: !childTasks.length, finalAgentId: "human:" + node.id, finalPayload, finalMessage: finalPayload.humanPrompt || "Human response received." };
+    }
+
+    await this.createHumanNodeWaitTask({ node, task, workflowId, selectedPayload: task.inputPayload });
+    await (prisma as any).workflowNodeTask.update({
+      where: { id: task.id },
+      data: { status: "COMPLETED", outputPayload: { status: "WAITING_FOR_HUMAN", nodeId: node.id } as any, completedAt: new Date() },
+    });
+    return {
+      turnCount: 0,
+      childTasks: [],
+      terminal: false,
+      finalAgentId: "human:" + node.id,
+      finalPayload: { status: "WAITING_FOR_HUMAN", nodeId: node.id },
+      finalMessage: "Waiting for human input.",
+      pausedForHuman: true,
+    };
+  }
+
+  private async processMergeNodeTask(task: any, node: any, workflowId: string): Promise<ProcessedWorkflowNodeTask> {
+    const mergeGroup = node.id;
+    await (prisma as any).workflowNodeTask.update({
+      where: { id: task.id },
+      data: { status: "COMPLETED", mergeGroup, outputPayload: task.inputPayload as any, completedAt: new Date() },
+    });
+
+    const incomingCount = await (prisma as any).workflowConnection.count({ where: { workflowId, targetNodeId: node.id, isActive: true } });
+    const requiredCount = Number(node.config?.requiredCount || incomingCount || 1);
+    const completedInputs = await (prisma as any).workflowNodeTask.findMany({
+      where: { sessionId: this.sessionId, workflowId, nodeId: node.id, status: "COMPLETED" },
+      orderBy: { completedAt: "asc" },
+    });
+
+    const distinctInputs = new Map<string, any>();
+    for (const input of completedInputs) distinctInputs.set(input.branchKey || input.connectionId || input.id, input);
+    if (distinctInputs.size < requiredCount) {
+      await logSessionEvent(this.sessionId, "NODE_MERGE_WAITING", { nodeId: node.id, mergeGroup, readyCount: distinctInputs.size, requiredCount });
+      return { turnCount: 0, childTasks: [], terminal: false, finalAgentId: "merge:" + node.id, finalPayload: { status: "MERGE_WAITING", readyCount: distinctInputs.size, requiredCount }, finalMessage: "Merge waiting." };
+    }
+
+    const releaseClaim = await (prisma as any).workflowNodeTask.count({
+      where: { sessionId: this.sessionId, workflowId, nodeId: node.id, branchKey: mergeGroup + ":merged" },
+    });
+    if (releaseClaim) {
+      return { turnCount: 0, childTasks: [], terminal: false, finalAgentId: "merge:" + node.id, finalPayload: { status: "MERGE_ALREADY_RELEASED" }, finalMessage: "Merge already released." };
+    }
+
+    const finalPayload: OrchestrationPayload = { status: "MERGED", mergeGroup, inputs: {}, inputList: [] };
+    for (const input of distinctInputs.values()) {
+      const key = input.branchKey || input.connectionId || input.id;
+      (finalPayload as any).inputs[key] = input.outputPayload;
+      (finalPayload as any).inputList.push({ key, nodeTaskId: input.id, branchKey: input.branchKey, output: input.outputPayload });
+    }
+    await logSessionEvent(this.sessionId, "NODE_MERGE_RELEASED", { nodeId: node.id, mergeGroup, requiredCount, readyCount: distinctInputs.size });
+    const childTasks = await this.createNodeChildren(node, { ...task, branchKey: mergeGroup + ":merged" }, finalPayload, workflowId);
+    return { turnCount: 0, childTasks, terminal: !childTasks.length, finalAgentId: "merge:" + node.id, finalPayload, finalMessage: "Merge released." };
+  }
+
+  private async processPassThroughNodeTask(task: any, node: any, workflowId: string): Promise<ProcessedWorkflowNodeTask> {
+    const finalPayload: OrchestrationPayload = {
+      ...(task.inputPayload || {}),
+      status: task.inputPayload?.status || "COMPLETE",
+      nodeType: node.nodeType,
+      nodeName: node.name,
+    };
+    await (prisma as any).workflowNodeTask.update({
+      where: { id: task.id },
+      data: { status: "COMPLETED", outputPayload: finalPayload as any, completedAt: new Date() },
+    });
+    await logSessionEvent(this.sessionId, "NODE_PASSTHROUGH_COMPLETED", { nodeId: node.id, nodeType: node.nodeType, nodeName: node.name });
+    const childTasks = await this.createNodeChildren(node, task, finalPayload, workflowId);
+    return { turnCount: 0, childTasks, terminal: !childTasks.length, finalAgentId: "node:" + node.id, finalPayload, finalMessage: "Node completed." };
+  }
+
+  private async createNodeChildren(node: any, parentTask: any, payload: OrchestrationPayload, workflowId: string) {
+    const childTasks: any[] = [];
+    const connections = await (prisma as any).workflowConnection.findMany({
+      where: { workflowId, sourceNodeId: node.id, isActive: true },
+      orderBy: [{ priority: "asc" }, { name: "asc" }],
+    });
+    for (const connection of connections) {
+      if (!RuleEngine.evaluate(payload, connection.conditionRule)) continue;
+      const selectedPayload = payloadForConnection(payload, connection);
+      const branchKey = [parentTask.branchKey || node.id, connection.id].join(":");
+      const childTask = await (prisma as any).workflowNodeTask.create({
+        data: {
+          sessionId: this.sessionId,
+          workflowId,
+          nodeId: connection.targetNodeId,
+          connectionId: connection.id,
+          parentNodeTaskId: parentTask.id,
+          branchKey,
+          status: "PENDING",
+          inputPayload: selectedPayload as any,
+        },
+      });
+      childTasks.push(childTask);
+    }
+    return childTasks;
+  }
+
+  private async createHumanNodeWaitTask(input: { node: any; task: any; workflowId: string; selectedPayload: any }) {
+    const { node, task, workflowId, selectedPayload } = input;
+    const humanTask = await (prisma as any).humanTask.create({
+      data: {
+        title: "Human input required: " + node.name,
+        description: node.config?.instructions || "Approve this workflow step or respond with instructions before the workflow continues.",
+        status: "WAITING_WORKFLOW",
+        assigneeHumanAgentId: node.humanAssigneeId ?? null,
+        workflowId,
+        sessionId: this.sessionId,
+        targetWorkflowNodeId: node.id,
+        parentWorkflowNodeTaskId: task.id,
+        actionType: "RESPOND_OR_APPROVE",
+        inputPayload: {
+          status: "WAITING_FOR_HUMAN",
+          nodeId: node.id,
+          nodeName: node.name,
+          branchKey: task.branchKey ?? null,
+          payload: selectedPayload,
+        } as any,
+      },
+    });
+
+    await logSessionEvent(this.sessionId, "NODE_HUMAN_WAIT_CREATED", {
+      humanTaskId: humanTask.id,
+      nodeId: node.id,
+      assigneeHumanAgentId: node.humanAssigneeId ?? null,
+    });
   }
 
   private async drainWorkflowQueue(queue: any[], workflowId?: string) {

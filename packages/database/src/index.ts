@@ -7,10 +7,14 @@ export {
   ModelProvider,
   WorkflowMode,
   ExecutionEventType,
+  WorkflowNodeType,
 } from "../generated/client/client";
 export type {
   AgentConfig,
   Workflow,
+  WorkflowNode,
+  WorkflowConnection,
+  WorkflowNodeTask,
   OrchestrationLine,
   CentralDataLedger,
 } from "../generated/client/client";

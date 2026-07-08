@@ -42,6 +42,16 @@ enum OrchestrationLineType {
   FALLBACK
 }
 
+enum WorkflowNodeType {
+  AGENT
+  HUMAN
+  SPLIT
+  MERGE
+  INTEGRATION
+  TOOL
+  CONDITION
+}
+
 enum PayloadMode {
   FULL_OUTPUT
   SELECT_PATH
@@ -85,50 +95,51 @@ enum AgentRuntimeLeaseStatus {
 }
 
 model AgentConfig {
-  id           String        @id @default(uuid())
-  name         String        @unique
-  provider     ModelProvider @default(OPENAI)
-  providerAccountId  String?
-  organizationUnitId String?
-  model                String        // e.g., "gpt-4o", "claude-3-5-sonnet"
-  temperature          Float         @default(0.2)
-  topP                 Float?
-  frequencyPenalty     Float?
-  presencePenalty      Float?
-  logitBias            Json?
-  seed                 Int?
-  maxTokens            Int?
-  maxCompletionTokens  Int?
-  stopSequences        String[]      @default([])
-  choiceCount          Int?
-  responseFormat       Json?
-  modalities           String[]      @default([])
-  audio                Json?
-  stream               Boolean?
-  streamOptions        Json?
-  logprobs             Boolean?
-  topLogprobs          Int?
-  toolChoice           Json?
-  parallelToolCalls    Boolean?
-  reasoningEffort      String?
-  store                Boolean?
-  metadata             Json?
-  user                 String?
-  serviceTier          String?
-  systemPrompt         String        @default("You are a helpful specialist agent inside the Boardroom workflow.")
-  allowedTools         String[]      // Array of tool identifiers this agent can use
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  id                  String        @id @default(uuid())
+  name                String        @unique
+  provider            ModelProvider @default(OPENAI)
+  providerAccountId   String?
+  organizationUnitId  String?
+  model               String // e.g., "gpt-4o", "claude-3-5-sonnet"
+  temperature         Float         @default(0.2)
+  topP                Float?
+  frequencyPenalty    Float?
+  presencePenalty     Float?
+  logitBias           Json?
+  seed                Int?
+  maxTokens           Int?
+  maxCompletionTokens Int?
+  stopSequences       String[]      @default([])
+  choiceCount         Int?
+  responseFormat      Json?
+  modalities          String[]      @default([])
+  audio               Json?
+  stream              Boolean?
+  streamOptions       Json?
+  logprobs            Boolean?
+  topLogprobs         Int?
+  toolChoice          Json?
+  parallelToolCalls   Boolean?
+  reasoningEffort     String?
+  store               Boolean?
+  metadata            Json?
+  user                String?
+  serviceTier         String?
+  systemPrompt        String        @default("You are a helpful specialist agent inside the Boardroom workflow.")
+  allowedTools        String[] // Array of tool identifiers this agent can use
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
 
-  providerAccount ProviderAccount? @relation(fields: [providerAccountId], references: [id], onDelete: SetNull)
-  organizationUnit OrganizationUnit? @relation(fields: [organizationUnitId], references: [id], onDelete: SetNull)
-  sourceLines  OrchestrationLine[] @relation("SourceAgent")
-  targetLines  OrchestrationLine[] @relation("TargetAgent")
-  tasks        WorkflowTask[]
-  mergeTargets WorkflowMergeGate[]
-  runtimeLeases AgentRuntimeLease[]
-  llmCalls     LlmCallQueue[]
-  externalPrincipalMaps ExternalPrincipalMap[]
+  providerAccount          ProviderAccount?          @relation(fields: [providerAccountId], references: [id], onDelete: SetNull)
+  organizationUnit         OrganizationUnit?         @relation(fields: [organizationUnitId], references: [id], onDelete: SetNull)
+  sourceLines              OrchestrationLine[]       @relation("SourceAgent")
+  targetLines              OrchestrationLine[]       @relation("TargetAgent")
+  workflowNodes            WorkflowNode[]
+  tasks                    WorkflowTask[]
+  mergeTargets             WorkflowMergeGate[]
+  runtimeLeases            AgentRuntimeLease[]
+  llmCalls                 LlmCallQueue[]
+  externalPrincipalMaps    ExternalPrincipalMap[]
   requestedExternalActions ExternalActionExecution[] @relation("ExternalActionRequestedByAgent")
 
   @@index([providerAccountId])
@@ -144,15 +155,18 @@ model Workflow {
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 
-  lines       OrchestrationLine[]
-  tasks       WorkflowTask[]
-  mergeGates  WorkflowMergeGate[]
-  triggers    WorkflowTrigger[]
-  stages      WorkflowStage[]
-  fileBindings WorkflowFileBinding[]
+  lines             OrchestrationLine[]
+  nodes             WorkflowNode[]
+  connections       WorkflowConnection[]
+  nodeTasks         WorkflowNodeTask[]
+  tasks             WorkflowTask[]
+  mergeGates        WorkflowMergeGate[]
+  triggers          WorkflowTrigger[]
+  stages            WorkflowStage[]
+  fileBindings      WorkflowFileBinding[]
   permissionActions WorkflowPermissionAction[]
-  versionSnapshots FileVersionSnapshot[]
-  conflictEvents ConflictEvent[]
+  versionSnapshots  FileVersionSnapshot[]
+  conflictEvents    ConflictEvent[]
 }
 
 model WorkflowStage {
@@ -167,12 +181,12 @@ model WorkflowStage {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  workflow    Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
-  policies    WorkflowStagePolicy[]
-  fileBindings WorkflowFileBinding[]
+  workflow          Workflow                   @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  policies          WorkflowStagePolicy[]
+  fileBindings      WorkflowFileBinding[]
   permissionActions WorkflowPermissionAction[]
-  versionSnapshots FileVersionSnapshot[]
-  conflictEvents ConflictEvent[]
+  versionSnapshots  FileVersionSnapshot[]
+  conflictEvents    ConflictEvent[]
 
   @@unique([workflowId, stageKey])
   @@index([workflowId])
@@ -191,7 +205,7 @@ model WorkflowStagePolicy {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
-  workflowStage   WorkflowStage @relation(fields: [workflowStageId], references: [id], onDelete: Cascade)
+  workflowStage   WorkflowStage                 @relation(fields: [workflowStageId], references: [id], onDelete: Cascade)
   permissionRules WorkflowStagePermissionRule[]
 
   @@index([workflowStageId])
@@ -201,21 +215,21 @@ model WorkflowStagePolicy {
 }
 
 model WorkflowStagePermissionRule {
-  id            String   @id @default(uuid())
-  policyId      String
-  subjectType   String
-  subjectId     String?
-  subjectRole   String?
-  resourceType  String   @default("BOUND_FILE")
-  resourceId    String?
-  action        String
-  effect        String   @default("ALLOW")
-  priority      Int      @default(100)
-  conditions    Json?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id           String   @id @default(uuid())
+  policyId     String
+  subjectType  String
+  subjectId    String?
+  subjectRole  String?
+  resourceType String   @default("BOUND_FILE")
+  resourceId   String?
+  action       String
+  effect       String   @default("ALLOW")
+  priority     Int      @default(100)
+  conditions   Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  policy        WorkflowStagePolicy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  policy WorkflowStagePolicy @relation(fields: [policyId], references: [id], onDelete: Cascade)
 
   @@index([policyId])
   @@index([subjectType])
@@ -235,15 +249,15 @@ model OrganizationUnit {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  parent   OrganizationUnit?  @relation("OrganizationTree", fields: [parentId], references: [id], onDelete: Cascade)
-  children OrganizationUnit[] @relation("OrganizationTree")
-  agents   AgentConfig[]
-  humanAgents HumanAgent[]
-  fileSources FileSource[]
-  cleanRecords CleanRecord[]
-  mappingRules MappingRule[]
+  parent                OrganizationUnit?      @relation("OrganizationTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children              OrganizationUnit[]     @relation("OrganizationTree")
+  agents                AgentConfig[]
+  humanAgents           HumanAgent[]
+  fileSources           FileSource[]
+  cleanRecords          CleanRecord[]
+  mappingRules          MappingRule[]
   externalPrincipalMaps ExternalPrincipalMap[]
-  externalResourceMaps ExternalResourceMap[]
+  externalResourceMaps  ExternalResourceMap[]
 
   @@index([parentId])
   @@index([type])
@@ -260,15 +274,16 @@ model HumanAgent {
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
-  organizationUnit OrganizationUnit? @relation(fields: [organizationUnitId], references: [id], onDelete: SetNull)
-  devices          HumanDevice[]
-  activityEvents   HumanActivityEvent[]
-  fileSources      FileSource[]
-  cleanRecords     CleanRecord[]
-  assignedTasks    HumanTask[]
-  auditTrails      AuditTrailEntry[]
-  mappingRules      MappingRule[]
-  externalPrincipalMaps ExternalPrincipalMap[]
+  organizationUnit         OrganizationUnit?         @relation(fields: [organizationUnitId], references: [id], onDelete: SetNull)
+  devices                  HumanDevice[]
+  activityEvents           HumanActivityEvent[]
+  fileSources              FileSource[]
+  cleanRecords             CleanRecord[]
+  assignedTasks            HumanTask[]
+  workflowNodes            WorkflowNode[]
+  auditTrails              AuditTrailEntry[]
+  mappingRules             MappingRule[]
+  externalPrincipalMaps    ExternalPrincipalMap[]
   requestedExternalActions ExternalActionExecution[] @relation("ExternalActionRequestedByHuman")
 
   @@index([organizationUnitId])
@@ -292,7 +307,7 @@ model HumanDevice {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
-  humanAgent     HumanAgent @relation(fields: [humanAgentId], references: [id], onDelete: Cascade)
+  humanAgent     HumanAgent           @relation(fields: [humanAgentId], references: [id], onDelete: Cascade)
   activityEvents HumanActivityEvent[]
 
   @@unique([hostname, windowsUser])
@@ -312,7 +327,7 @@ model HumanActivityEvent {
   payload      Json?
   createdAt    DateTime @default(now())
 
-  humanAgent HumanAgent? @relation(fields: [humanAgentId], references: [id], onDelete: SetNull)
+  humanAgent HumanAgent?  @relation(fields: [humanAgentId], references: [id], onDelete: SetNull)
   device     HumanDevice? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
 
   @@index([humanAgentId])
@@ -323,26 +338,26 @@ model HumanActivityEvent {
 }
 
 model FileSource {
-  id                 String   @id @default(uuid())
+  id                 String    @id @default(uuid())
   label              String
   rootPath           String
-  sourceType         String   @default("SHARED_FOLDER")
+  sourceType         String    @default("SHARED_FOLDER")
   organizationUnitId String?
   humanAgentId       String?
   projectKey         String?
-  scanMode           String   @default("MANUAL")
-  maxDepth           Int      @default(4)
-  maxFiles           Int      @default(2000)
-  status             String   @default("READY")
+  scanMode           String    @default("MANUAL")
+  maxDepth           Int       @default(4)
+  maxFiles           Int       @default(2000)
+  status             String    @default("READY")
   lastScanAt         DateTime?
   lastScanSummary    Json?
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
-  organizationUnit OrganizationUnit? @relation(fields: [organizationUnitId], references: [id], onDelete: SetNull)
-  humanAgent       HumanAgent?       @relation(fields: [humanAgentId], references: [id], onDelete: SetNull)
-  inventoryItems   FileInventoryItem[]
-  extractionJobs   ExtractionJob[]
+  organizationUnit     OrganizationUnit?     @relation(fields: [organizationUnitId], references: [id], onDelete: SetNull)
+  humanAgent           HumanAgent?           @relation(fields: [humanAgentId], references: [id], onDelete: SetNull)
+  inventoryItems       FileInventoryItem[]
+  extractionJobs       ExtractionJob[]
   externalResourceMaps ExternalResourceMap[]
 
   @@index([organizationUnitId])
@@ -352,25 +367,25 @@ model FileSource {
 }
 
 model FileInventoryItem {
-  id             String   @id @default(uuid())
-  fileSourceId   String
-  absolutePath   String
-  relativePath   String
-  name           String
-  extension      String
-  itemType       String
-  sizeBytes      BigInt?
-  modifiedAt     DateTime?
-  createdAtFs    DateTime?
-  metadata       Json?
-  firstSeenAt    DateTime @default(now())
-  lastSeenAt     DateTime @default(now())
+  id           String    @id @default(uuid())
+  fileSourceId String
+  absolutePath String
+  relativePath String
+  name         String
+  extension    String
+  itemType     String
+  sizeBytes    BigInt?
+  modifiedAt   DateTime?
+  createdAtFs  DateTime?
+  metadata     Json?
+  firstSeenAt  DateTime  @default(now())
+  lastSeenAt   DateTime  @default(now())
 
-  fileSource FileSource @relation(fields: [fileSourceId], references: [id], onDelete: Cascade)
-  cleanRecords CleanRecord[]
+  fileSource           FileSource            @relation(fields: [fileSourceId], references: [id], onDelete: Cascade)
+  cleanRecords         CleanRecord[]
   workflowFileBindings WorkflowFileBinding[]
-  versionSnapshots FileVersionSnapshot[]
-  conflictEvents ConflictEvent[]
+  versionSnapshots     FileVersionSnapshot[]
+  conflictEvents       ConflictEvent[]
   externalResourceMaps ExternalResourceMap[]
 
   @@unique([fileSourceId, absolutePath])
@@ -394,10 +409,10 @@ model WorkflowFileBinding {
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 
-  workflow          Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
-  workflowStage     WorkflowStage? @relation(fields: [workflowStageId], references: [id], onDelete: SetNull)
-  fileInventoryItem FileInventoryItem? @relation(fields: [fileInventoryItemId], references: [id], onDelete: SetNull)
-  businessArtifact  BusinessArtifact? @relation(fields: [businessArtifactId], references: [id], onDelete: SetNull)
+  workflow          Workflow                   @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  workflowStage     WorkflowStage?             @relation(fields: [workflowStageId], references: [id], onDelete: SetNull)
+  fileInventoryItem FileInventoryItem?         @relation(fields: [fileInventoryItemId], references: [id], onDelete: SetNull)
+  businessArtifact  BusinessArtifact?          @relation(fields: [businessArtifactId], references: [id], onDelete: SetNull)
   permissionActions WorkflowPermissionAction[]
   versionSnapshots  FileVersionSnapshot[]
   conflictEvents    ConflictEvent[]
@@ -412,40 +427,40 @@ model WorkflowFileBinding {
 }
 
 model ConnectorProfile {
-  id          String   @id @default(uuid())
-  label       String
-  connectorType String
-  status      String   @default("READY_FOR_CONFIG")
-  config      Json?
-  lastSyncAt  DateTime?
+  id              String    @id @default(uuid())
+  label           String
+  connectorType   String
+  status          String    @default("READY_FOR_CONFIG")
+  config          Json?
+  lastSyncAt      DateTime?
   lastSyncSummary Json?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
-  syncJobs    ConnectorSyncJob[]
+  syncJobs          ConnectorSyncJob[]
   permissionActions WorkflowPermissionAction[]
-  permissionScopes ConnectorPermissionScope[]
-  principalMaps ExternalPrincipalMap[]
-  resourceMaps ExternalResourceMap[]
-  actionCatalog ExternalActionCatalog[]
-  actionExecutions ExternalActionExecution[]
+  permissionScopes  ConnectorPermissionScope[]
+  principalMaps     ExternalPrincipalMap[]
+  resourceMaps      ExternalResourceMap[]
+  actionCatalog     ExternalActionCatalog[]
+  actionExecutions  ExternalActionExecution[]
 
   @@index([connectorType])
   @@index([status])
 }
 
 model ConnectorSyncJob {
-  id           String   @id @default(uuid())
+  id           String    @id @default(uuid())
   connectorId  String
-  status       String   @default("QUEUED")
-  jobType      String   @default("MANUAL_SYNC")
+  status       String    @default("QUEUED")
+  jobType      String    @default("MANUAL_SYNC")
   startedAt    DateTime?
   completedAt  DateTime?
   summary      Json?
   errorMessage String?
-  createdAt    DateTime @default(now())
+  createdAt    DateTime  @default(now())
 
-  connector    ConnectorProfile @relation(fields: [connectorId], references: [id], onDelete: Cascade)
+  connector ConnectorProfile @relation(fields: [connectorId], references: [id], onDelete: Cascade)
 
   @@index([connectorId])
   @@index([status])
@@ -453,20 +468,20 @@ model ConnectorSyncJob {
 }
 
 model ConnectorPermissionScope {
-  id                 String   @id @default(uuid())
+  id                 String    @id @default(uuid())
   connectorProfileId String
   scopeKey           String
   label              String
-  category           String   @default("READ")
-  description        String   @default("")
+  category           String    @default("READ")
+  description        String    @default("")
   nativeScope        String?
-  isGranted          Boolean  @default(false)
+  isGranted          Boolean   @default(false)
   grantedAt          DateTime?
   metadata           Json?
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
-  connectorProfile   ConnectorProfile @relation(fields: [connectorProfileId], references: [id], onDelete: Cascade)
+  connectorProfile ConnectorProfile @relation(fields: [connectorProfileId], references: [id], onDelete: Cascade)
 
   @@unique([connectorProfileId, scopeKey])
   @@index([connectorProfileId])
@@ -490,10 +505,10 @@ model ExternalPrincipalMap {
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
-  connectorProfile   ConnectorProfile @relation(fields: [connectorProfileId], references: [id], onDelete: Cascade)
-  humanAgent         HumanAgent? @relation(fields: [humanAgentId], references: [id], onDelete: SetNull)
-  agent              AgentConfig? @relation(fields: [agentId], references: [id], onDelete: SetNull)
-  organizationUnit   OrganizationUnit? @relation(fields: [organizationUnitId], references: [id], onDelete: SetNull)
+  connectorProfile ConnectorProfile  @relation(fields: [connectorProfileId], references: [id], onDelete: Cascade)
+  humanAgent       HumanAgent?       @relation(fields: [humanAgentId], references: [id], onDelete: SetNull)
+  agent            AgentConfig?      @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  organizationUnit OrganizationUnit? @relation(fields: [organizationUnitId], references: [id], onDelete: SetNull)
 
   @@index([connectorProfileId])
   @@index([principalType])
@@ -506,30 +521,30 @@ model ExternalPrincipalMap {
 }
 
 model ExternalResourceMap {
-  id                 String   @id @default(uuid())
-  connectorProfileId String
-  resourceType       String
-  resourceId         String?
-  externalId         String
-  externalPath       String?
-  externalUrl        String?
-  displayName        String
-  projectKey         String?
-  organizationUnitId String?
-  fileSourceId       String?
+  id                  String   @id @default(uuid())
+  connectorProfileId  String
+  resourceType        String
+  resourceId          String?
+  externalId          String
+  externalPath        String?
+  externalUrl         String?
+  displayName         String
+  projectKey          String?
+  organizationUnitId  String?
+  fileSourceId        String?
   fileInventoryItemId String?
-  businessArtifactId String?
-  status             String   @default("ACTIVE")
-  metadata           Json?
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  businessArtifactId  String?
+  status              String   @default("ACTIVE")
+  metadata            Json?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 
-  connectorProfile   ConnectorProfile @relation(fields: [connectorProfileId], references: [id], onDelete: Cascade)
-  organizationUnit   OrganizationUnit? @relation(fields: [organizationUnitId], references: [id], onDelete: SetNull)
-  fileSource         FileSource? @relation(fields: [fileSourceId], references: [id], onDelete: SetNull)
-  fileInventoryItem  FileInventoryItem? @relation(fields: [fileInventoryItemId], references: [id], onDelete: SetNull)
-  businessArtifact   BusinessArtifact? @relation(fields: [businessArtifactId], references: [id], onDelete: SetNull)
-  actionExecutions   ExternalActionExecution[]
+  connectorProfile  ConnectorProfile          @relation(fields: [connectorProfileId], references: [id], onDelete: Cascade)
+  organizationUnit  OrganizationUnit?         @relation(fields: [organizationUnitId], references: [id], onDelete: SetNull)
+  fileSource        FileSource?               @relation(fields: [fileSourceId], references: [id], onDelete: SetNull)
+  fileInventoryItem FileInventoryItem?        @relation(fields: [fileInventoryItemId], references: [id], onDelete: SetNull)
+  businessArtifact  BusinessArtifact?         @relation(fields: [businessArtifactId], references: [id], onDelete: SetNull)
+  actionExecutions  ExternalActionExecution[]
 
   @@index([connectorProfileId])
   @@index([resourceType])
@@ -561,8 +576,8 @@ model ExternalActionCatalog {
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
-  connectorProfile   ConnectorProfile? @relation(fields: [connectorProfileId], references: [id], onDelete: SetNull)
-  executions         ExternalActionExecution[]
+  connectorProfile ConnectorProfile?         @relation(fields: [connectorProfileId], references: [id], onDelete: SetNull)
+  executions       ExternalActionExecution[]
 
   @@unique([systemKey, actionKey])
   @@index([connectorProfileId])
@@ -573,36 +588,36 @@ model ExternalActionCatalog {
 }
 
 model ExternalActionExecution {
-  id                    String   @id @default(uuid())
-  actionCatalogId        String?
-  connectorProfileId     String
-  requestedByAgentId     String?
+  id                      String    @id @default(uuid())
+  actionCatalogId         String?
+  connectorProfileId      String
+  requestedByAgentId      String?
   requestedByHumanAgentId String?
-  workflowId             String?
-  workflowStageId        String?
-  sessionId              String?
-  source                 String   @default("BOARDROOM")
-  actionKey              String
-  actionKind             String   @default("WORK_OUTPUT")
-  targetResourceMapId    String?
-  targetResourceType     String?
-  targetResourceId       String?
-  targetExternalId       String?
-  status                 String   @default("PLANNED")
-  input                  Json?
-  output                 Json?
-  errorMessage           String?
-  requestedAt            DateTime @default(now())
-  startedAt              DateTime?
-  completedAt            DateTime?
-  createdAt              DateTime @default(now())
-  updatedAt              DateTime @updatedAt
+  workflowId              String?
+  workflowStageId         String?
+  sessionId               String?
+  source                  String    @default("BOARDROOM")
+  actionKey               String
+  actionKind              String    @default("WORK_OUTPUT")
+  targetResourceMapId     String?
+  targetResourceType      String?
+  targetResourceId        String?
+  targetExternalId        String?
+  status                  String    @default("PLANNED")
+  input                   Json?
+  output                  Json?
+  errorMessage            String?
+  requestedAt             DateTime  @default(now())
+  startedAt               DateTime?
+  completedAt             DateTime?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
 
-  actionCatalog          ExternalActionCatalog? @relation(fields: [actionCatalogId], references: [id], onDelete: SetNull)
-  connectorProfile       ConnectorProfile @relation(fields: [connectorProfileId], references: [id], onDelete: Cascade)
-  requestedByAgent       AgentConfig? @relation("ExternalActionRequestedByAgent", fields: [requestedByAgentId], references: [id], onDelete: SetNull)
-  requestedByHumanAgent  HumanAgent? @relation("ExternalActionRequestedByHuman", fields: [requestedByHumanAgentId], references: [id], onDelete: SetNull)
-  targetResourceMap      ExternalResourceMap? @relation(fields: [targetResourceMapId], references: [id], onDelete: SetNull)
+  actionCatalog         ExternalActionCatalog? @relation(fields: [actionCatalogId], references: [id], onDelete: SetNull)
+  connectorProfile      ConnectorProfile       @relation(fields: [connectorProfileId], references: [id], onDelete: Cascade)
+  requestedByAgent      AgentConfig?           @relation("ExternalActionRequestedByAgent", fields: [requestedByAgentId], references: [id], onDelete: SetNull)
+  requestedByHumanAgent HumanAgent?            @relation("ExternalActionRequestedByHuman", fields: [requestedByHumanAgentId], references: [id], onDelete: SetNull)
+  targetResourceMap     ExternalResourceMap?   @relation(fields: [targetResourceMapId], references: [id], onDelete: SetNull)
 
   @@index([actionCatalogId])
   @@index([connectorProfileId])
@@ -619,20 +634,20 @@ model ExternalActionExecution {
 }
 
 model ExtractionJob {
-  id           String   @id @default(uuid())
+  id           String    @id @default(uuid())
   sourceType   String
   sourceId     String
   fileSourceId String?
-  status       String   @default("QUEUED")
-  mode         String   @default("METADATA_AND_TEXT")
-  recordCount  Int      @default(0)
+  status       String    @default("QUEUED")
+  mode         String    @default("METADATA_AND_TEXT")
+  recordCount  Int       @default(0)
   startedAt    DateTime?
   completedAt  DateTime?
   errorMessage String?
   summary      Json?
-  createdAt    DateTime @default(now())
+  createdAt    DateTime  @default(now())
 
-  fileSource   FileSource? @relation(fields: [fileSourceId], references: [id], onDelete: SetNull)
+  fileSource FileSource? @relation(fields: [fileSourceId], references: [id], onDelete: SetNull)
 
   @@index([sourceType])
   @@index([sourceId])
@@ -642,30 +657,31 @@ model ExtractionJob {
 }
 
 model CleanRecord {
-  id                 String   @id @default(uuid())
-  recordType         String
-  title              String
-  summary            String   @default("")
-  contentText        String?
-  structuredData     Json?
-  sourceType         String
-  sourceId           String?
-  sourcePath         String?
-  organizationUnitId String?
-  humanAgentId       String?
+  id                  String   @id @default(uuid())
+  recordType          String
+  title               String
+  summary             String   @default("")
+  contentText         String?
+  structuredData      Json?
+  sourceType          String
+  sourceId            String?
+  sourcePath          String?
+  organizationUnitId  String?
+  humanAgentId        String?
   fileInventoryItemId String?
-  projectKey         String?
-  confidence         Float?
-  status             String   @default("ACTIVE")
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  projectKey          String?
+  confidence          Float?
+  status              String   @default("ACTIVE")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 
-  organizationUnit   OrganizationUnit? @relation(fields: [organizationUnitId], references: [id], onDelete: SetNull)
-  humanAgent         HumanAgent? @relation(fields: [humanAgentId], references: [id], onDelete: SetNull)
-  fileInventoryItem  FileInventoryItem? @relation(fields: [fileInventoryItemId], references: [id], onDelete: SetNull)
-  tasks              HumanTask[]
-  artifacts          BusinessArtifact[]
+  organizationUnit  OrganizationUnit?  @relation(fields: [organizationUnitId], references: [id], onDelete: SetNull)
+  humanAgent        HumanAgent?        @relation(fields: [humanAgentId], references: [id], onDelete: SetNull)
+  fileInventoryItem FileInventoryItem? @relation(fields: [fileInventoryItemId], references: [id], onDelete: SetNull)
+  tasks             HumanTask[]
+  artifacts         BusinessArtifact[]
 
+  @@unique([sourceType, sourceId])
   @@index([recordType])
   @@index([sourceType])
   @@index([sourceId])
@@ -675,7 +691,6 @@ model CleanRecord {
   @@index([projectKey])
   @@index([status])
   @@index([createdAt])
-  @@unique([sourceType, sourceId])
 }
 
 model MappingRule {
@@ -693,8 +708,8 @@ model MappingRule {
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
-  organizationUnit   OrganizationUnit? @relation(fields: [organizationUnitId], references: [id], onDelete: SetNull)
-  humanAgent         HumanAgent? @relation(fields: [humanAgentId], references: [id], onDelete: SetNull)
+  organizationUnit OrganizationUnit? @relation(fields: [organizationUnitId], references: [id], onDelete: SetNull)
+  humanAgent       HumanAgent?       @relation(fields: [humanAgentId], references: [id], onDelete: SetNull)
 
   @@index([sourceType])
   @@index([isActive])
@@ -702,26 +717,28 @@ model MappingRule {
 }
 
 model HumanTask {
-  id                 String   @id @default(uuid())
-  title              String
-  description        String   @default("")
-  status             String   @default("OPEN")
-  assigneeHumanAgentId String?
-  workflowId         String?
-  sessionId          String?
-  workflowLineId     String?
-  parentWorkflowTaskId String?
-  targetAgentId      String?
-  actionType         String   @default("RESPOND_OR_APPROVE")
-  inputPayload       Json?
-  responsePayload    Json?
-  sourceRecordId     String?
-  dueAt              DateTime?
-  completedAt        DateTime?
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  id                       String    @id @default(uuid())
+  title                    String
+  description              String    @default("")
+  status                   String    @default("OPEN")
+  assigneeHumanAgentId     String?
+  workflowId               String?
+  sessionId                String?
+  workflowLineId           String?
+  parentWorkflowTaskId     String?
+  targetWorkflowNodeId     String?
+  parentWorkflowNodeTaskId String?
+  targetAgentId            String?
+  actionType               String    @default("RESPOND_OR_APPROVE")
+  inputPayload             Json?
+  responsePayload          Json?
+  sourceRecordId           String?
+  dueAt                    DateTime?
+  completedAt              DateTime?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
 
-  assigneeHumanAgent HumanAgent? @relation(fields: [assigneeHumanAgentId], references: [id], onDelete: SetNull)
+  assigneeHumanAgent HumanAgent?  @relation(fields: [assigneeHumanAgentId], references: [id], onDelete: SetNull)
   sourceRecord       CleanRecord? @relation(fields: [sourceRecordId], references: [id], onDelete: SetNull)
 
   @@index([assigneeHumanAgentId])
@@ -729,6 +746,8 @@ model HumanTask {
   @@index([sessionId])
   @@index([workflowLineId])
   @@index([parentWorkflowTaskId])
+  @@index([targetWorkflowNodeId])
+  @@index([parentWorkflowNodeTaskId])
   @@index([targetAgentId])
   @@index([sourceRecordId])
   @@index([status])
@@ -766,7 +785,7 @@ model AuditTrailEntry {
   payload      Json?
   createdAt    DateTime @default(now())
 
-  humanAgent   HumanAgent? @relation(fields: [humanAgentId], references: [id], onDelete: SetNull)
+  humanAgent HumanAgent? @relation(fields: [humanAgentId], references: [id], onDelete: SetNull)
 
   @@index([dayKey])
   @@index([trailType])
@@ -790,10 +809,10 @@ model BusinessArtifact {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  sourceRecord CleanRecord? @relation(fields: [sourceRecordId], references: [id], onDelete: SetNull)
+  sourceRecord         CleanRecord?          @relation(fields: [sourceRecordId], references: [id], onDelete: SetNull)
   workflowFileBindings WorkflowFileBinding[]
-  versionSnapshots FileVersionSnapshot[]
-  conflictEvents ConflictEvent[]
+  versionSnapshots     FileVersionSnapshot[]
+  conflictEvents       ConflictEvent[]
   externalResourceMaps ExternalResourceMap[]
 
   @@index([artifactType])
@@ -804,7 +823,7 @@ model BusinessArtifact {
 }
 
 model WorkflowPermissionAction {
-  id                    String   @id @default(uuid())
+  id                    String    @id @default(uuid())
   workflowId            String
   workflowStageId       String?
   workflowFileBindingId String?
@@ -816,20 +835,20 @@ model WorkflowPermissionAction {
   subjectRole           String?
   resourceType          String
   resourceId            String?
-  requestedEffect       String   @default("ALLOW")
-  status                String   @default("PLANNED")
+  requestedEffect       String    @default("ALLOW")
+  status                String    @default("PLANNED")
   payload               Json?
   result                Json?
   errorMessage          String?
-  requestedAt           DateTime @default(now())
+  requestedAt           DateTime  @default(now())
   executedAt            DateTime?
-  createdAt             DateTime @default(now())
-  updatedAt             DateTime @updatedAt
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
-  workflow            Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
-  workflowStage       WorkflowStage? @relation(fields: [workflowStageId], references: [id], onDelete: SetNull)
+  workflow            Workflow             @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  workflowStage       WorkflowStage?       @relation(fields: [workflowStageId], references: [id], onDelete: SetNull)
   workflowFileBinding WorkflowFileBinding? @relation(fields: [workflowFileBindingId], references: [id], onDelete: SetNull)
-  connectorProfile    ConnectorProfile? @relation(fields: [connectorProfileId], references: [id], onDelete: SetNull)
+  connectorProfile    ConnectorProfile?    @relation(fields: [connectorProfileId], references: [id], onDelete: SetNull)
 
   @@index([workflowId])
   @@index([workflowStageId])
@@ -857,11 +876,11 @@ model FileVersionSnapshot {
   metadata              Json?
   createdAt             DateTime @default(now())
 
-  workflow            Workflow? @relation(fields: [workflowId], references: [id], onDelete: SetNull)
-  workflowStage       WorkflowStage? @relation(fields: [workflowStageId], references: [id], onDelete: SetNull)
+  workflow            Workflow?            @relation(fields: [workflowId], references: [id], onDelete: SetNull)
+  workflowStage       WorkflowStage?       @relation(fields: [workflowStageId], references: [id], onDelete: SetNull)
   workflowFileBinding WorkflowFileBinding? @relation(fields: [workflowFileBindingId], references: [id], onDelete: SetNull)
-  fileInventoryItem   FileInventoryItem? @relation(fields: [fileInventoryItemId], references: [id], onDelete: SetNull)
-  businessArtifact    BusinessArtifact? @relation(fields: [businessArtifactId], references: [id], onDelete: SetNull)
+  fileInventoryItem   FileInventoryItem?   @relation(fields: [fileInventoryItemId], references: [id], onDelete: SetNull)
+  businessArtifact    BusinessArtifact?    @relation(fields: [businessArtifactId], references: [id], onDelete: SetNull)
 
   @@index([workflowId])
   @@index([workflowStageId])
@@ -874,30 +893,30 @@ model FileVersionSnapshot {
 }
 
 model ConflictEvent {
-  id                    String   @id @default(uuid())
+  id                    String    @id @default(uuid())
   workflowId            String?
   workflowStageId       String?
   workflowFileBindingId String?
   fileInventoryItemId   String?
   businessArtifactId    String?
   conflictType          String
-  severity              String   @default("MEDIUM")
-  status                String   @default("OPEN")
+  severity              String    @default("MEDIUM")
+  status                String    @default("OPEN")
   title                 String
-  summary               String   @default("")
-  detectedBy            String   @default("BOARDROOM")
+  summary               String    @default("")
+  detectedBy            String    @default("BOARDROOM")
   payload               Json?
   resolution            Json?
-  detectedAt            DateTime @default(now())
+  detectedAt            DateTime  @default(now())
   resolvedAt            DateTime?
-  createdAt             DateTime @default(now())
-  updatedAt             DateTime @updatedAt
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
-  workflow            Workflow? @relation(fields: [workflowId], references: [id], onDelete: SetNull)
-  workflowStage       WorkflowStage? @relation(fields: [workflowStageId], references: [id], onDelete: SetNull)
+  workflow            Workflow?            @relation(fields: [workflowId], references: [id], onDelete: SetNull)
+  workflowStage       WorkflowStage?       @relation(fields: [workflowStageId], references: [id], onDelete: SetNull)
   workflowFileBinding WorkflowFileBinding? @relation(fields: [workflowFileBindingId], references: [id], onDelete: SetNull)
-  fileInventoryItem   FileInventoryItem? @relation(fields: [fileInventoryItemId], references: [id], onDelete: SetNull)
-  businessArtifact    BusinessArtifact? @relation(fields: [businessArtifactId], references: [id], onDelete: SetNull)
+  fileInventoryItem   FileInventoryItem?   @relation(fields: [fileInventoryItemId], references: [id], onDelete: SetNull)
+  businessArtifact    BusinessArtifact?    @relation(fields: [businessArtifactId], references: [id], onDelete: SetNull)
 
   @@index([workflowId])
   @@index([workflowStageId])
@@ -911,18 +930,18 @@ model ConflictEvent {
 }
 
 model SyncSchedule {
-  id           String   @id @default(uuid())
-  label        String
-  targetType   String
-  targetId     String
-  action       String   @default("SYNC")
-  intervalMinutes Int   @default(60)
-  isEnabled    Boolean  @default(false)
-  nextRunAt    DateTime?
-  lastRunAt    DateTime?
-  lastStatus   String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id              String    @id @default(uuid())
+  label           String
+  targetType      String
+  targetId        String
+  action          String    @default("SYNC")
+  intervalMinutes Int       @default(60)
+  isEnabled       Boolean   @default(false)
+  nextRunAt       DateTime?
+  lastRunAt       DateTime?
+  lastStatus      String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   @@index([targetType])
   @@index([targetId])
@@ -931,24 +950,24 @@ model SyncSchedule {
 }
 
 model ProviderAccount {
-  id              String        @id @default(uuid())
-  label           String        @unique
-  provider        ModelProvider
-  envKeyName      String
-  baseUrl         String?
-  rpmLimit        Int?
-  inputTpmLimit   Int?
-  outputTpmLimit  Int?
-  totalTpmLimit   Int?
-  maxConcurrent   Int?          @default(1)
-  priority        Int           @default(100)
-  isEnabled       Boolean       @default(true)
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  id             String        @id @default(uuid())
+  label          String        @unique
+  provider       ModelProvider
+  envKeyName     String
+  baseUrl        String?
+  rpmLimit       Int?
+  inputTpmLimit  Int?
+  outputTpmLimit Int?
+  totalTpmLimit  Int?
+  maxConcurrent  Int?          @default(1)
+  priority       Int           @default(100)
+  isEnabled      Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 
-  agents          AgentConfig[]
-  llmCalls        LlmCallQueue[]
-  limitEvents     ProviderLimitEvent[]
+  agents      AgentConfig[]
+  llmCalls    LlmCallQueue[]
+  limitEvents ProviderLimitEvent[]
 
   @@index([provider])
   @@index([isEnabled])
@@ -962,20 +981,20 @@ model AppSetting {
 }
 
 model WorkflowTrigger {
-  id               String                @id @default(uuid())
-  workflowId       String
-  type             WorkflowTriggerType
-  status           WorkflowTriggerStatus @default(DISABLED)
-  label            String
-  entryAgentId     String?
-  promptTemplate   String                @default("")
-  config           Json?
-  nextRunAt        DateTime?
-  lastRunAt        DateTime?
-  createdAt        DateTime              @default(now())
-  updatedAt        DateTime              @updatedAt
+  id             String                @id @default(uuid())
+  workflowId     String
+  type           WorkflowTriggerType
+  status         WorkflowTriggerStatus @default(DISABLED)
+  label          String
+  entryAgentId   String?
+  promptTemplate String                @default("")
+  config         Json?
+  nextRunAt      DateTime?
+  lastRunAt      DateTime?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
 
-  workflow         Workflow              @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
 
   @@index([workflowId])
   @@index([type])
@@ -984,45 +1003,109 @@ model WorkflowTrigger {
 }
 
 model OrchestrationLine {
-  id              String                @id @default(uuid())
-  name            String
-  workflowId      String?
-  sourceAgentId   String
-  targetAgentId   String
-  conditionRule   Json
-  lineType        OrchestrationLineType @default(NORMAL)
-  payloadMode     PayloadMode           @default(FULL_OUTPUT)
-  payloadSelector String?
-  payloadTemplate String?
-  splitGroup      String?
-  mergeGroup      String?
-  mergeStrategy   MergeStrategy?
-  requiredCount   Int?
-  retryLimit      Int?
-  retryPrompt     String?
-  fallbackOrder   Int?
-  humanAssigneeId String?
-  humanInstructions String?
+  id                    String                @id @default(uuid())
+  name                  String
+  workflowId            String?
+  sourceAgentId         String
+  targetAgentId         String
+  conditionRule         Json
+  lineType              OrchestrationLineType @default(NORMAL)
+  payloadMode           PayloadMode           @default(FULL_OUTPUT)
+  payloadSelector       String?
+  payloadTemplate       String?
+  splitGroup            String?
+  mergeGroup            String?
+  mergeStrategy         MergeStrategy?
+  requiredCount         Int?
+  retryLimit            Int?
+  retryPrompt           String?
+  fallbackOrder         Int?
+  humanAssigneeId       String?
+  humanInstructions     String?
   artifactOperation     String?
   artifactInputType     String?
   artifactSchema        String?
   artifactOutputFormats String[]              @default([])
   artifactDedupeKeys    String[]              @default([])
   artifactFileName      String?
-  isLoopClosing   Boolean               @default(false)
-  priority        Int                   @default(1)
-  isActive        Boolean               @default(true)
+  isLoopClosing         Boolean               @default(false)
+  priority              Int                   @default(1)
+  isActive              Boolean               @default(true)
 
-  workflow       Workflow?      @relation(fields: [workflowId], references: [id], onDelete: SetNull)
-  sourceAgent    AgentConfig    @relation("SourceAgent", fields: [sourceAgentId], references: [id])
-  targetAgent    AgentConfig    @relation("TargetAgent", fields: [targetAgentId], references: [id])
-  tasks          WorkflowTask[]
+  workflow    Workflow?      @relation(fields: [workflowId], references: [id], onDelete: SetNull)
+  sourceAgent AgentConfig    @relation("SourceAgent", fields: [sourceAgentId], references: [id])
+  targetAgent AgentConfig    @relation("TargetAgent", fields: [targetAgentId], references: [id])
+  tasks       WorkflowTask[]
 
   @@unique([workflowId, sourceAgentId, targetAgentId, name])
   @@index([workflowId])
   @@index([lineType])
   @@index([splitGroup])
   @@index([mergeGroup])
+}
+
+model WorkflowNode {
+  id              String           @id @default(uuid())
+  workflowId      String
+  key             String
+  name            String
+  nodeType        WorkflowNodeType @default(AGENT)
+  agentId         String?
+  humanAssigneeId String?
+  connectorId     String?
+  config          Json?
+  positionX       Int              @default(0)
+  positionY       Int              @default(0)
+  isEntry         Boolean          @default(false)
+  isActive        Boolean          @default(true)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  workflow          Workflow             @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  agent             AgentConfig?         @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  humanAssignee     HumanAgent?          @relation(fields: [humanAssigneeId], references: [id], onDelete: SetNull)
+  sourceConnections WorkflowConnection[] @relation("WorkflowConnectionSource")
+  targetConnections WorkflowConnection[] @relation("WorkflowConnectionTarget")
+  nodeTasks         WorkflowNodeTask[]
+
+  @@unique([workflowId, key])
+  @@index([workflowId])
+  @@index([nodeType])
+  @@index([agentId])
+  @@index([humanAssigneeId])
+  @@index([connectorId])
+  @@index([isEntry])
+  @@index([isActive])
+}
+
+model WorkflowConnection {
+  id              String      @id @default(uuid())
+  workflowId      String
+  name            String
+  sourceNodeId    String
+  targetNodeId    String
+  conditionRule   Json
+  payloadMode     PayloadMode @default(FULL_OUTPUT)
+  payloadSelector String?
+  payloadTemplate String?
+  config          Json?
+  priority        Int         @default(1)
+  isLoopClosing   Boolean     @default(false)
+  isActive        Boolean     @default(true)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  workflow   Workflow           @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  sourceNode WorkflowNode       @relation("WorkflowConnectionSource", fields: [sourceNodeId], references: [id], onDelete: Cascade)
+  targetNode WorkflowNode       @relation("WorkflowConnectionTarget", fields: [targetNodeId], references: [id], onDelete: Cascade)
+  nodeTasks  WorkflowNodeTask[]
+
+  @@unique([workflowId, sourceNodeId, targetNodeId, name])
+  @@index([workflowId])
+  @@index([sourceNodeId])
+  @@index([targetNodeId])
+  @@index([priority])
+  @@index([isActive])
 }
 
 enum ExecutionEventType {
@@ -1032,25 +1115,25 @@ enum ExecutionEventType {
 }
 
 model CentralDataLedger {
-  id            String             @id @default(uuid())
-  sessionId     String
-  workflowId    String?
-  lineId        String?
-  taskId        String?
-  branchKey     String?
-  agentId       String
-  eventType     ExecutionEventType
-  isOverride    Boolean            @default(false)
+  id         String             @id @default(uuid())
+  sessionId  String
+  workflowId String?
+  lineId     String?
+  taskId     String?
+  branchKey  String?
+  agentId    String
+  eventType  ExecutionEventType
+  isOverride Boolean            @default(false)
 
   inputPayload  Json
   outputPayload Json
 
-  modelName     String?
-  promptTokens  Int?               @default(0)
-  compTokens    Int?               @default(0)
-  totalTokens   Int?               @default(0)
+  modelName    String?
+  promptTokens Int?    @default(0)
+  compTokens   Int?    @default(0)
+  totalTokens  Int?    @default(0)
 
-  timestamp     DateTime           @default(now())
+  timestamp DateTime @default(now())
 
   @@index([sessionId])
   @@index([workflowId])
@@ -1060,27 +1143,27 @@ model CentralDataLedger {
 }
 
 model WorkflowTask {
-  id             String             @id @default(uuid())
-  sessionId      String
-  workflowId     String?
-  agentId        String
-  lineId         String?
-  parentTaskId   String?
-  branchKey      String?
-  splitGroup     String?
-  mergeGroup     String?
-  status         WorkflowTaskStatus @default(PENDING)
-  inputPayload   Json
-  outputPayload  Json?
-  errorMessage   String?
-  createdAt      DateTime           @default(now())
-  startedAt      DateTime?
-  completedAt    DateTime?
+  id            String             @id @default(uuid())
+  sessionId     String
+  workflowId    String?
+  agentId       String
+  lineId        String?
+  parentTaskId  String?
+  branchKey     String?
+  splitGroup    String?
+  mergeGroup    String?
+  status        WorkflowTaskStatus @default(PENDING)
+  inputPayload  Json
+  outputPayload Json?
+  errorMessage  String?
+  createdAt     DateTime           @default(now())
+  startedAt     DateTime?
+  completedAt   DateTime?
 
-  workflow       Workflow?          @relation(fields: [workflowId], references: [id], onDelete: SetNull)
-  agent          AgentConfig        @relation(fields: [agentId], references: [id])
-  line           OrchestrationLine? @relation(fields: [lineId], references: [id], onDelete: SetNull)
-  llmCalls       LlmCallQueue[]
+  workflow Workflow?          @relation(fields: [workflowId], references: [id], onDelete: SetNull)
+  agent    AgentConfig        @relation(fields: [agentId], references: [id])
+  line     OrchestrationLine? @relation(fields: [lineId], references: [id], onDelete: SetNull)
+  llmCalls LlmCallQueue[]
 
   @@index([sessionId])
   @@index([workflowId])
@@ -1093,20 +1176,53 @@ model WorkflowTask {
   @@index([status])
 }
 
-model AgentRuntimeLease {
-  id          String                  @id @default(uuid())
-  agentId     String
-  sessionId   String
-  workflowId  String?
-  taskId      String?
-  runMode     String                  @default("workflow")
-  priority    Int                     @default(50)
-  status      AgentRuntimeLeaseStatus @default(ACTIVE)
-  acquiredAt  DateTime                @default(now())
-  releasedAt  DateTime?
-  expiresAt   DateTime?
+model WorkflowNodeTask {
+  id               String             @id @default(uuid())
+  sessionId        String
+  workflowId       String?
+  nodeId           String
+  connectionId     String?
+  parentNodeTaskId String?
+  branchKey        String?
+  splitGroup       String?
+  mergeGroup       String?
+  status           WorkflowTaskStatus @default(PENDING)
+  inputPayload     Json
+  outputPayload    Json?
+  errorMessage     String?
+  createdAt        DateTime           @default(now())
+  startedAt        DateTime?
+  completedAt      DateTime?
 
-  agent       AgentConfig             @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  workflow   Workflow?           @relation(fields: [workflowId], references: [id], onDelete: SetNull)
+  node       WorkflowNode        @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  connection WorkflowConnection? @relation(fields: [connectionId], references: [id], onDelete: SetNull)
+
+  @@index([sessionId])
+  @@index([workflowId])
+  @@index([nodeId])
+  @@index([connectionId])
+  @@index([parentNodeTaskId])
+  @@index([branchKey])
+  @@index([splitGroup])
+  @@index([mergeGroup])
+  @@index([status])
+}
+
+model AgentRuntimeLease {
+  id         String                  @id @default(uuid())
+  agentId    String
+  sessionId  String
+  workflowId String?
+  taskId     String?
+  runMode    String                  @default("workflow")
+  priority   Int                     @default(50)
+  status     AgentRuntimeLeaseStatus @default(ACTIVE)
+  acquiredAt DateTime                @default(now())
+  releasedAt DateTime?
+  expiresAt  DateTime?
+
+  agent AgentConfig @relation(fields: [agentId], references: [id], onDelete: Cascade)
 
   @@index([agentId])
   @@index([sessionId])
@@ -1139,9 +1255,9 @@ model LlmCallQueue {
   completedAt           DateTime?
   updatedAt             DateTime      @updatedAt
 
-  agent                 AgentConfig   @relation(fields: [agentId], references: [id], onDelete: Cascade)
-  providerAccount       ProviderAccount? @relation(fields: [providerAccountId], references: [id], onDelete: SetNull)
-  task                  WorkflowTask? @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  agent           AgentConfig      @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  providerAccount ProviderAccount? @relation(fields: [providerAccountId], references: [id], onDelete: SetNull)
+  task            WorkflowTask?    @relation(fields: [taskId], references: [id], onDelete: SetNull)
 
   @@index([sessionId])
   @@index([workflowId])
@@ -1166,7 +1282,7 @@ model ProviderLimitEvent {
   rawError          Json?
   createdAt         DateTime      @default(now())
 
-  providerAccount   ProviderAccount? @relation(fields: [providerAccountId], references: [id], onDelete: SetNull)
+  providerAccount ProviderAccount? @relation(fields: [providerAccountId], references: [id], onDelete: SetNull)
 
   @@index([provider])
   @@index([providerAccountId])
@@ -1174,20 +1290,20 @@ model ProviderLimitEvent {
 }
 
 model WorkflowMergeGate {
-  id             String                  @id @default(uuid())
-  sessionId      String
-  workflowId     String?
-  mergeGroup     String
-  targetAgentId  String
-  strategy       MergeStrategy           @default(WAIT_FOR_ALL)
-  requiredCount  Int?
-  status         WorkflowMergeGateStatus @default(WAITING)
-  inputPayload   Json?
-  createdAt      DateTime                @default(now())
-  updatedAt      DateTime                @updatedAt
+  id            String                  @id @default(uuid())
+  sessionId     String
+  workflowId    String?
+  mergeGroup    String
+  targetAgentId String
+  strategy      MergeStrategy           @default(WAIT_FOR_ALL)
+  requiredCount Int?
+  status        WorkflowMergeGateStatus @default(WAITING)
+  inputPayload  Json?
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime                @updatedAt
 
-  workflow       Workflow?               @relation(fields: [workflowId], references: [id], onDelete: SetNull)
-  targetAgent    AgentConfig             @relation(fields: [targetAgentId], references: [id])
+  workflow    Workflow?   @relation(fields: [workflowId], references: [id], onDelete: SetNull)
+  targetAgent AgentConfig @relation(fields: [targetAgentId], references: [id])
 
   @@unique([sessionId, mergeGroup, targetAgentId])
   @@index([sessionId])

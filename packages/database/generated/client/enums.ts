@@ -59,6 +59,19 @@ export const OrchestrationLineType = {
 export type OrchestrationLineType = (typeof OrchestrationLineType)[keyof typeof OrchestrationLineType]
 
 
+export const WorkflowNodeType = {
+  AGENT: 'AGENT',
+  HUMAN: 'HUMAN',
+  SPLIT: 'SPLIT',
+  MERGE: 'MERGE',
+  INTEGRATION: 'INTEGRATION',
+  TOOL: 'TOOL',
+  CONDITION: 'CONDITION'
+} as const
+
+export type WorkflowNodeType = (typeof WorkflowNodeType)[keyof typeof WorkflowNodeType]
+
+
 export const PayloadMode = {
   FULL_OUTPUT: 'FULL_OUTPUT',
   SELECT_PATH: 'SELECT_PATH',

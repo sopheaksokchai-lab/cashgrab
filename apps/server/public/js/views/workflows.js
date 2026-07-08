@@ -10,6 +10,7 @@ const RULE_FIELDS = ["", "status", "confidence", "raw", "content", "message", "r
 const RULE_OPERATORS = ["ALWAYS", "EQUALS", "GREATER_THAN", "CONTAINS"];
 const RULE_VALUES = ["", "ANY_OUTPUT", "SPLIT", "MERGED", "COMPLETE", "APPROVED", "REJECTED", "READY_FOR_REVIEW", "CODE_TASK", "SUPPORT_TASK", "USER_INPUT", "UNKNOWN", "SUCCESS", "FAILED", "true", "false"];
 const LINE_TYPES = ["NORMAL", "SPLIT", "MERGE", "HUMAN_WAIT", "RETRY", "FALLBACK"];
+const NODE_TYPES = ["AGENT", "HUMAN", "SPLIT", "MERGE", "INTEGRATION", "TOOL", "CONDITION"];
 const PAYLOAD_MODES = ["FULL_OUTPUT", "SELECT_PATH", "TEMPLATE"];
 const MERGE_STRATEGIES = ["WAIT_FOR_ALL", "WAIT_FOR_ANY", "WAIT_FOR_N"];
 const ARTIFACT_OPERATIONS = ["", "EXTRACT_ROWS_CSV", "MERGE_ROWS_CSV", "RENDER_REPORT_PDF"];
@@ -45,6 +46,15 @@ function humanOptions(selected) {
     const label = human.displayName + (human.roleTitle ? ' / ' + human.roleTitle : '') + (human.email ? ' / ' + human.email : '');
     return '<option value="' + esc(human.id) + '"' + (String(human.id) === String(selected) ? ' selected' : '') + '>' + esc(label) + '</option>';
   }).join('');
+}
+
+function nodeTypeOptions(selected) {
+  return NODE_TYPES.map(type => '<option value="' + type + '"' + (type === selected ? ' selected' : '') + '>' + type + '</option>').join('');
+}
+
+function nodeOptions(selected) {
+  const nodes = state.workflowGraph?.nodes || [];
+  return nodes.map(node => '<option value="' + esc(node.id) + '"' + (String(node.id) === String(selected) ? ' selected' : '') + '>' + esc(node.name + ' / ' + node.nodeType) + '</option>').join('');
 }
 
 function agentIdForName(name) {
@@ -86,6 +96,23 @@ function blankToNull(value) {
   return text ? text : null;
 }
 
+function setWorkflowGraph(graph) {
+  if (Array.isArray(graph)) {
+    state.workflowGraph = { model: 'legacy-lines', nodes: [], connections: [], lines: graph };
+  } else {
+    const nodes = Array.isArray(graph?.nodes) ? graph.nodes : [];
+    const connections = Array.isArray(graph?.connections) ? graph.connections : [];
+    const lines = Array.isArray(graph?.lines) ? graph.lines : [];
+    const model = graph?.model === 'nodes' || (graph?.model !== 'legacy-lines' && (nodes.length || connections.length))
+      ? 'nodes'
+      : 'legacy-lines';
+    state.workflowGraph = { ...(graph || {}), model, nodes, connections, lines };
+  }
+  state.workflowLines = state.workflowGraph.model === 'nodes'
+    ? (state.workflowGraph.connections || []).map(connection => ({ ...connection, lineType: 'CONNECTOR' }))
+    : (state.workflowGraph.lines || []);
+}
+
 export function renderWorkflowCanvases() {
   renderWorkflowInto('workflowCanvas');
   renderWorkflowInto('workflowCanvasLarge');
@@ -94,14 +121,19 @@ export function renderWorkflowCanvases() {
 function renderWorkflowSwitcher() {
   const workflow = currentWorkflow();
   const selectedName = workflow ? workflow.name : 'No workflow selected';
+  const modelLabel = state.workflowGraph?.model === 'nodes' ? 'NODE MODEL' : 'LEGACY LINES';
   return '<div class="workflow-switcher bevel-in">'
-    + '<div class="workflow-active"><b>Current Workflow</b><select class="editor-input" id="workflowSelect">' + workflowOptions() + '</select><span>' + esc(selectedName) + '</span></div>'
+    + '<div class="workflow-active"><b>Current Workflow</b><select class="editor-input" id="workflowSelect">' + workflowOptions() + '</select><span>' + esc(selectedName) + '</span><span class="workflow-model-badge">' + esc(modelLabel) + '</span></div>'
     + '<div class="workflow-create"><input class="editor-input" id="newWorkflowName" placeholder="New workflow name"><select class="editor-input" id="newWorkflowMode"><option value="JOB">JOB</option><option value="FACTORY">FACTORY</option></select><button class="mini-btn" data-action="createWorkflowConfig">Create Workflow</button><button class="mini-btn danger" data-action="deleteWorkflowConfig">Delete Workflow</button><span id="workflowEditorStatus" class="editor-status">' + (workflow ? 'Workflow ready.' : 'Create or seed a workflow first.') + '</span></div>'
     + '</div>';
 }
 
 export function renderWorkflowTable() {
   if (!state.selectedWorkflowId && state.workflows[0]) state.selectedWorkflowId = state.workflows[0].id;
+  if (state.workflowGraph?.model === 'nodes') {
+    renderNodeWorkflowTable();
+    return;
+  }
   if (selectedLineId && !state.workflowLines.some(line => String(line.id) === String(selectedLineId))) selectedLineId = '';
   if (!selectedLineId && state.workflowLines[0]) selectedLineId = state.workflowLines[0].id || '0';
 
@@ -145,6 +177,45 @@ export function renderWorkflowTable() {
     + '<div class="editor-actions wide"><button class="mini-btn" data-action="saveLineConfig">Save Line</button><button class="mini-btn" data-action="createLineConfig">Create As New</button><button class="mini-btn danger" data-action="deleteLineConfig">Delete Line</button><span id="lineEditorStatus" class="editor-status">Ready.</span></div>'
     + '</div></div>');
   fillLineEditor(selectedLineId);
+  renderWorkflowTriggers();
+  renderFactoryStatus();
+}
+
+function renderNodeWorkflowTable() {
+  const graph = state.workflowGraph || { nodes: [], connections: [] };
+  const nodes = graph.nodes || [];
+  const connections = graph.connections || [];
+  const nodeRows = nodes.length ? nodes.map(node => '<tr><td>' + esc(node.name) + '</td><td>' + esc(node.nodeType) + '</td><td>' + esc(node.agentName || node.humanName || node.connectorId || '-') + '</td><td>' + (node.isEntry ? 'yes' : 'no') + '</td><td><button class="mini-btn danger" data-action="deleteWorkflowNode" data-node-id="' + esc(node.id) + '">Delete</button></td></tr>').join('') : '<tr><td colspan="5">No workflow nodes yet.</td></tr>';
+  const connectionRows = connections.length ? connections.map(connection => '<tr><td>' + esc(connection.name) + '</td><td>' + esc(connection.from) + '</td><td>' + esc(connection.to) + '</td><td>' + esc(ruleLabel(connection.rule, 'ANY OUTPUT')) + '</td><td><button class="mini-btn danger" data-action="deleteWorkflowConnection" data-connection-id="' + esc(connection.id) + '">Delete</button></td></tr>').join('') : '<tr><td colspan="5">No workflow connections yet.</td></tr>';
+
+  setHTML('workflowLineTable', renderWorkflowSwitcher()
+    + '<div class="editor-grid node-editor-grid">'
+    + '<div class="editor-list bevel-in"><div class="workflow-section-title">Workflow Nodes</div><div class="runsbox bevel-in"><table><thead><tr><th>Name</th><th>Type</th><th>Backed By</th><th>Entry</th><th></th></tr></thead><tbody>' + nodeRows + '</tbody></table></div></div>'
+    + '<div class="editor-form bevel-in">'
+    + '<div class="workflow-section-title wide">Create Node</div>'
+    + '<label>Name<input class="editor-input" id="nodeName" placeholder="Human Review: Accuracy"></label>'
+    + '<label>Key<input class="editor-input" id="nodeKey" placeholder="human_review_accuracy"></label>'
+    + '<label>Node Type<select class="editor-input" id="nodeType">' + nodeTypeOptions('AGENT') + '</select></label>'
+    + '<label>Agent<select class="editor-input" id="nodeAgent">' + agentOptions('') + '</select></label>'
+    + '<label>Human<select class="editor-input" id="nodeHuman">' + humanOptions('') + '</select></label>'
+    + '<label>Connector ID<input class="editor-input" id="nodeConnectorId" placeholder="salesforce, microsoft365, powerbi"></label>'
+    + '<label>Entry<select class="editor-input" id="nodeIsEntry"><option value="false">false</option><option value="true">true</option></select></label>'
+    + '<label class="wide">Config JSON<textarea class="editor-textarea" id="nodeConfig" placeholder="{ &quot;action&quot;: &quot;create_row&quot; }"></textarea></label>'
+    + '<div class="editor-actions wide"><button class="mini-btn" data-action="createWorkflowNode">Create Node</button><span id="nodeEditorStatus" class="editor-status">Node model ready.</span></div>'
+    + '</div>'
+    + '<div class="editor-list bevel-in"><div class="workflow-section-title">Connectors</div><div class="runsbox bevel-in"><table><thead><tr><th>Name</th><th>Source</th><th>Target</th><th>Rule</th><th></th></tr></thead><tbody>' + connectionRows + '</tbody></table></div></div>'
+    + '<div class="editor-form bevel-in">'
+    + '<div class="workflow-section-title wide">Create Connector</div>'
+    + '<label>Name<input class="editor-input" id="connectionName" placeholder="research-to-split"></label>'
+    + '<label>Source Node<select class="editor-input" id="connectionSource">' + nodeOptions('') + '</select></label>'
+    + '<label>Target Node<select class="editor-input" id="connectionTarget">' + nodeOptions('') + '</select></label>'
+    + '<label>Payload Mode' + selectInput('connectionPayloadMode', PAYLOAD_MODES, 'FULL_OUTPUT') + '</label>'
+    + '<label>Payload Selector<input class="editor-input" id="connectionPayloadSelector" placeholder="review_packets.accuracy"></label>'
+    + '<label>Rule Value' + selectInput('connectionRuleValue', RULE_VALUES, 'ANY_OUTPUT') + '</label>'
+    + '<label>Priority<input class="editor-input" id="connectionPriority" type="number" min="0" value="1"></label>'
+    + '<div class="editor-actions wide"><button class="mini-btn" data-action="createWorkflowConnection">Create Connector</button><button class="mini-btn" data-action="validateWorkflow">Validate Graph</button><span id="connectionEditorStatus" class="editor-status">Connectors are routing only.</span></div>'
+    + '</div>'
+    + '</div>');
   renderWorkflowTriggers();
   renderFactoryStatus();
 }
@@ -297,6 +368,7 @@ export function syncLineRuleControls() {
 
 export function setSelectedWorkflow(id) {
   state.selectedWorkflowId = id || '';
+  if (state.selectedWorkflowId) localStorage.setItem('boardroomSelectedWorkflowId', state.selectedWorkflowId);
   selectedLineId = '';
 }
 
@@ -344,6 +416,91 @@ function readLineEditor() {
   };
 }
 
+function nodeStatus(message, bad = false) {
+  const el = document.getElementById('nodeEditorStatus');
+  if (el) { el.textContent = message; el.className = 'editor-status' + (bad ? ' bad' : ''); }
+}
+
+function connectionStatus(message, bad = false) {
+  const el = document.getElementById('connectionEditorStatus');
+  if (el) { el.textContent = message; el.className = 'editor-status' + (bad ? ' bad' : ''); }
+}
+
+function parseEditorJson(id) {
+  const raw = getValue(id).trim();
+  return raw ? JSON.parse(raw) : {};
+}
+
+async function refreshNodeWorkflowEditor() {
+  const graph = await api.workflow(state.selectedWorkflowId);
+  setWorkflowGraph(graph);
+  renderWorkflowCanvases();
+  renderWorkflowTable();
+}
+
+export async function createWorkflowNode() {
+  const name = getValue('nodeName').trim();
+  const key = (getValue('nodeKey').trim() || name).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  const nodeType = getValue('nodeType') || 'AGENT';
+  if (!state.selectedWorkflowId) return nodeStatus('Select a workflow first.', true);
+  if (!name || !key) return nodeStatus('Node name is required.', true);
+  try {
+    nodeStatus('Creating node...');
+    await api.createWorkflowNode({
+      workflowId: state.selectedWorkflowId,
+      key,
+      name,
+      nodeType,
+      agentId: nodeType === 'AGENT' ? blankToNull(getValue('nodeAgent')) : null,
+      humanAssigneeId: nodeType === 'HUMAN' ? blankToNull(getValue('nodeHuman')) : null,
+      connectorId: ['INTEGRATION', 'TOOL'].includes(nodeType) ? blankToNull(getValue('nodeConnectorId')) : null,
+      isEntry: getValue('nodeIsEntry') === 'true',
+      config: parseEditorJson('nodeConfig')
+    });
+    await refreshNodeWorkflowEditor();
+  } catch (error) {
+    nodeStatus('Create failed: ' + error.message, true);
+  }
+}
+
+export async function createWorkflowConnection() {
+  if (!state.selectedWorkflowId) return connectionStatus('Select a workflow first.', true);
+  const sourceNodeId = getValue('connectionSource');
+  const targetNodeId = getValue('connectionTarget');
+  if (!sourceNodeId || !targetNodeId) return connectionStatus('Choose source and target nodes.', true);
+  try {
+    connectionStatus('Creating connector...');
+    await api.createWorkflowConnection({
+      workflowId: state.selectedWorkflowId,
+      name: getValue('connectionName').trim() || 'connector',
+      sourceNodeId,
+      targetNodeId,
+      conditionRule: { field: 'output', operator: 'ALWAYS', value: getValue('connectionRuleValue') || 'ANY_OUTPUT' },
+      payloadMode: getValue('connectionPayloadMode') || 'FULL_OUTPUT',
+      payloadSelector: blankToNull(getValue('connectionPayloadSelector')),
+      priority: Number(getValue('connectionPriority') || 1),
+      config: {}
+    });
+    await refreshNodeWorkflowEditor();
+  } catch (error) {
+    connectionStatus('Create failed: ' + error.message, true);
+  }
+}
+
+export async function deleteWorkflowNode(source) {
+  const id = source?.dataset?.nodeId;
+  if (!id || !confirm('Delete workflow node?')) return;
+  await api.deleteWorkflowNode(id);
+  await refreshNodeWorkflowEditor();
+}
+
+export async function deleteWorkflowConnection(source) {
+  const id = source?.dataset?.connectionId;
+  if (!id || !confirm('Delete connector?')) return;
+  await api.deleteWorkflowConnection(id);
+  await refreshNodeWorkflowEditor();
+}
+
 export function newLineDraft() {
   selectedLineId = '';
   const select = document.getElementById('lineEditorSelect');
@@ -360,7 +517,7 @@ export async function createWorkflowConfig() {
     const result = await api.createWorkflow({ name, mode, description: '' });
     state.workflows = await api.workflows();
     state.selectedWorkflowId = result.workflow?.id || state.workflows.find(workflow => workflow.name === name)?.id || state.selectedWorkflowId;
-    state.workflowLines = await api.workflow(state.selectedWorkflowId);
+    setWorkflowGraph(await api.workflow(state.selectedWorkflowId));
     selectedLineId = '';
     renderWorkflowCanvases();
     renderWorkflowTable();
@@ -374,13 +531,14 @@ export async function createWorkflowConfig() {
 export async function deleteWorkflowConfig() {
   const workflow = currentWorkflow();
   if (!workflow?.id) { setWorkflowStatus('Select a workflow to delete.', true); return false; }
-  if (!confirm('Delete workflow ' + workflow.name + '? This also deletes its orchestration lines.')) return false;
+  if (!confirm('Delete workflow ' + workflow.name + '? This also deletes its workflow nodes, connectors, and legacy lines.')) return false;
   try {
     setWorkflowStatus('Deleting workflow...');
     await api.deleteWorkflow(workflow.id);
     state.workflows = await api.workflows();
     state.selectedWorkflowId = state.workflows[0]?.id || '';
-    state.workflowLines = state.selectedWorkflowId ? await api.workflow(state.selectedWorkflowId) : [];
+    if (state.selectedWorkflowId) setWorkflowGraph(await api.workflow(state.selectedWorkflowId));
+    else setWorkflowGraph({ model: 'legacy-lines', nodes: [], connections: [], lines: [] });
     selectedLineId = '';
     renderWorkflowCanvases();
     renderWorkflowTable();
@@ -446,12 +604,17 @@ export async function deleteLineConfig() {
 
 export async function validateWorkflow() {
   try {
-    setLineStatus('Validating workflow...');
+    if (state.workflowGraph?.model === 'nodes') connectionStatus('Validating workflow...');
+    else setLineStatus('Validating workflow...');
     const report = await api.validateWorkflow(state.selectedWorkflowId);
     const issues = [...(report.errors || []), ...(report.warnings || [])];
-    setLineStatus(issues.length ? issues.join(' | ') : 'Workflow validation passed.', !!(report.errors || []).length);
+    const message = issues.length ? issues.join(' | ') : 'Workflow validation passed.';
+    const bad = !!(report.errors || []).length;
+    if (state.workflowGraph?.model === 'nodes') connectionStatus(message, bad);
+    else setLineStatus(message, bad);
   } catch (error) {
-    setLineStatus('Validation failed: ' + error.message, true);
+    if (state.workflowGraph?.model === 'nodes') connectionStatus('Validation failed: ' + error.message, true);
+    else setLineStatus('Validation failed: ' + error.message, true);
   }
 }
 
@@ -463,7 +626,7 @@ export function showWorkflowError(error) {
 async function refreshWorkflowEditorLocal(renderEditor = false) {
   state.workflows = await api.workflows();
   if (!state.selectedWorkflowId && state.workflows[0]) state.selectedWorkflowId = state.workflows[0].id;
-  state.workflowLines = await api.workflow(state.selectedWorkflowId);
+  setWorkflowGraph(await api.workflow(state.selectedWorkflowId));
   renderWorkflowCanvases();
   if (renderEditor) renderWorkflowTable();
 }
@@ -478,13 +641,17 @@ function bindWorkflowEditorFallback() {
     const element = event.target.closest?.('#workflowLineTable [data-action]');
     if (!element) return;
     const action = element.dataset.action;
-    if (!['createWorkflowConfig', 'deleteWorkflowConfig', 'newLineDraft', 'saveLineConfig', 'createLineConfig', 'deleteLineConfig', 'validateWorkflow'].includes(action)) return;
+    if (!['createWorkflowConfig', 'deleteWorkflowConfig', 'newLineDraft', 'saveLineConfig', 'createLineConfig', 'deleteLineConfig', 'validateWorkflow', 'createWorkflowNode', 'createWorkflowConnection', 'deleteWorkflowNode', 'deleteWorkflowConnection'].includes(action)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     if (action === 'createWorkflowConfig') return createWorkflowConfig();
     if (action === 'deleteWorkflowConfig') return deleteWorkflowConfig();
     if (action === 'newLineDraft') return newLineDraft();
     if (action === 'validateWorkflow') return validateWorkflow();
+    if (action === 'createWorkflowNode') return createWorkflowNode();
+    if (action === 'createWorkflowConnection') return createWorkflowConnection();
+    if (action === 'deleteWorkflowNode') return deleteWorkflowNode(element);
+    if (action === 'deleteWorkflowConnection') return deleteWorkflowConnection(element);
     if (action === 'saveLineConfig') {
       if (await saveLineConfig()) await refreshWorkflowEditorLocal(false);
       return;

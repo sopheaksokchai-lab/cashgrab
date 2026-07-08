@@ -5,6 +5,7 @@ export const state = {
   humanAgents: [],
   workflows: [],
   selectedWorkflowId: "",
+  workflowGraph: { model: "legacy-lines", nodes: [], connections: [], lines: [] },
   workflowLines: [],
   providerAccounts: [],
   appSettings: {},

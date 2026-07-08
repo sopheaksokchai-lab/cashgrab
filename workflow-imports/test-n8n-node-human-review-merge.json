@@ -1,0 +1,158 @@
+{
+  "workflow": {
+    "name": "Test - N8N Node Human Review Merge",
+    "mode": "JOB",
+    "description": "Node-model workflow: all behavior is nodes, connectors only route payloads."
+  },
+  "replaceNodes": true,
+  "agents": [
+    {
+      "key": "test_researcher",
+      "name": "Test Researcher - Human Review Merge",
+      "provider": "OPENAI",
+      "model": "gpt-4o",
+      "temperature": 0.1,
+      "maxTokens": 1500,
+      "allowedTools": [],
+      "systemPrompt": "You are the researcher in a node-model human review test. Take the user's topic and produce JSON only. No markdown. Return exactly this shape: { \"status\": \"COMPLETE\", \"topic\": \"string\", \"summary\": \"string\", \"review_packets\": { \"accuracy\": { \"focus\": \"Check factual accuracy and missing context\", \"content\": \"string\" }, \"business\": { \"focus\": \"Check usefulness and clarity\", \"content\": \"string\" }, \"risk\": { \"focus\": \"Check risks and next actions\", \"content\": \"string\" } } }. Keep it short and cheap to test."
+    },
+    {
+      "key": "test_editor",
+      "name": "Test Editor - Human Review Merge",
+      "provider": "OPENAI",
+      "model": "gpt-4o",
+      "temperature": 0.2,
+      "maxTokens": 2000,
+      "allowedTools": [],
+      "systemPrompt": "You are the final editor. You receive one merged payload containing three human review responses. Produce one concise final answer that includes the original topic, the human review notes, and the final edited recommendation."
+    }
+  ],
+  "nodes": [
+    {
+      "key": "researcher",
+      "name": "Researcher Agent",
+      "type": "AGENT",
+      "agent": "test_researcher",
+      "isEntry": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "key": "split_reviews",
+      "name": "Split Reviews",
+      "type": "SPLIT",
+      "x": 220,
+      "y": 0
+    },
+    {
+      "key": "human_accuracy",
+      "name": "Human Review: Accuracy",
+      "type": "HUMAN",
+      "config": {
+        "instructions": "Review the accuracy packet. Check whether the facts look correct, whether context is missing, and what the editor must fix."
+      },
+      "x": 440,
+      "y": -120
+    },
+    {
+      "key": "human_business",
+      "name": "Human Review: Business",
+      "type": "HUMAN",
+      "config": {
+        "instructions": "Review the business usefulness packet. Check whether the answer is clear, useful, and management-ready."
+      },
+      "x": 440,
+      "y": 0
+    },
+    {
+      "key": "human_risk",
+      "name": "Human Review: Risk",
+      "type": "HUMAN",
+      "config": {
+        "instructions": "Review the risk packet. Check what could go wrong, what objections matter, and what the next action should be."
+      },
+      "x": 440,
+      "y": 120
+    },
+    {
+      "key": "merge_reviews",
+      "name": "Merge Human Reviews",
+      "type": "MERGE",
+      "config": {
+        "requiredCount": 3
+      },
+      "x": 700,
+      "y": 0
+    },
+    {
+      "key": "editor",
+      "name": "Editor Agent",
+      "type": "AGENT",
+      "agent": "test_editor",
+      "x": 940,
+      "y": 0
+    }
+  ],
+  "connections": [
+    {
+      "name": "Research to split",
+      "from": "researcher",
+      "to": "split_reviews",
+      "rule": { "operator": "ALWAYS" }
+    },
+    {
+      "name": "Accuracy packet",
+      "from": "split_reviews",
+      "to": "human_accuracy",
+      "payloadMode": "SELECT_PATH",
+      "payloadSelector": "review_packets.accuracy",
+      "rule": { "operator": "ALWAYS" },
+      "priority": 1
+    },
+    {
+      "name": "Business packet",
+      "from": "split_reviews",
+      "to": "human_business",
+      "payloadMode": "SELECT_PATH",
+      "payloadSelector": "review_packets.business",
+      "rule": { "operator": "ALWAYS" },
+      "priority": 2
+    },
+    {
+      "name": "Risk packet",
+      "from": "split_reviews",
+      "to": "human_risk",
+      "payloadMode": "SELECT_PATH",
+      "payloadSelector": "review_packets.risk",
+      "rule": { "operator": "ALWAYS" },
+      "priority": 3
+    },
+    {
+      "name": "Accuracy review to merge",
+      "from": "human_accuracy",
+      "to": "merge_reviews",
+      "rule": { "operator": "ALWAYS" },
+      "priority": 1
+    },
+    {
+      "name": "Business review to merge",
+      "from": "human_business",
+      "to": "merge_reviews",
+      "rule": { "operator": "ALWAYS" },
+      "priority": 2
+    },
+    {
+      "name": "Risk review to merge",
+      "from": "human_risk",
+      "to": "merge_reviews",
+      "rule": { "operator": "ALWAYS" },
+      "priority": 3
+    },
+    {
+      "name": "Merged reviews to editor",
+      "from": "merge_reviews",
+      "to": "editor",
+      "rule": { "operator": "ALWAYS" }
+    }
+  ]
+}
