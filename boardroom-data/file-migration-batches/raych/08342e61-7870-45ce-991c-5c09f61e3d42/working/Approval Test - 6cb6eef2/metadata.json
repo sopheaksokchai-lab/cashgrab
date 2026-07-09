@@ -1,0 +1,21 @@
+{
+  "createdAt": "2026-07-08T09:14:47.635Z",
+  "sessionId": "6cb6eef2-a110-4939-9c3a-ee67f87c688e",
+  "workflowId": "8c06763f-9b61-4d5f-afa4-30f9451ad0ad",
+  "workflowName": "Approval Test",
+  "workflowMode": "JOB",
+  "entryAgentName": "Dog Research Agent",
+  "finalAgentId": "3aa563c7-56b9-45e1-8327-7334bd2afbf8",
+  "finalAgentName": "Turn Dog into Cat Magician",
+  "finalAgentProvider": "OPENAI",
+  "finalAgentModel": "gpt-4o",
+  "turns": 2,
+  "sourceLogFolder": "C:\\Users\\raych\\Claude\\Projects\\CashGrab\\logs\\sessions\\2026-07-08\\session_6cb6eef2",
+  "outputFolder": "C:\\Users\\raych\\OneDrive\\Documents\\Boardroom Reports\\2026-07-08\\Approval Test - 6cb6eef2",
+  "files": {
+    "finalReport": "C:\\Users\\raych\\OneDrive\\Documents\\Boardroom Reports\\2026-07-08\\Approval Test - 6cb6eef2\\final-report.md",
+    "combinedCsv": null,
+    "artifactCsv": null,
+    "metadata": "C:\\Users\\raych\\OneDrive\\Documents\\Boardroom Reports\\2026-07-08\\Approval Test - 6cb6eef2\\metadata.json"
+  }
+}

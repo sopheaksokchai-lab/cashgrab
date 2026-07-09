@@ -1,7 +1,28 @@
 import { Buffer } from "node:buffer";
+import { execFile } from "node:child_process";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { promisify } from "node:util";
 import { logSessionEvent } from "../logging/file-logger";
 import { saveSessionArtifact, SavedArtifact } from "../artifacts/artifact-runtime";
 import { boardroomToolById } from "./tool-registry";
+import { runFolderWorklistTool } from "./folder-inventory";
+import {
+  editDocxFile,
+  editDocxParagraphs,
+  editPptxFile,
+  editPptxText,
+  editXlsxFile,
+  editXlsxText,
+  isOfficeEditToolForExtension,
+  readDocxMetadata,
+  readDocxText,
+  readPptxText,
+  readXlsxText,
+  verifyOfficeFileChanged,
+} from "./office-edit";
+
+const execFileAsync = promisify(execFile);
 
 export interface ToolExecutionContext {
   sessionId: string;
@@ -42,6 +63,126 @@ function rowsToCsv(rows: Record<string, any>[], columns?: string[]) {
     headers.map(csvEscape).join(","),
     ...rows.map((row) => headers.map((header) => csvEscape(row?.[header])).join(",")),
   ].join("\n");
+}
+
+function firstJsonObject(text: string) {
+  const trimmed = String(text || "").trim();
+  const start = trimmed.indexOf("{");
+  const end = trimmed.lastIndexOf("}");
+  if (start < 0 || end < start) throw new Error("Python worker did not return JSON.");
+  return JSON.parse(trimmed.slice(start, end + 1));
+}
+
+async function readJsonFile(path: string) {
+  return JSON.parse(await readFile(path, "utf8"));
+}
+
+async function runFileMigrationIntakeWorker(args: any, context: ToolExecutionContext) {
+  const uploadPath = args?.uploadPath || args?.upload_path || args?.rootPath || args?.folderPath || args?.path;
+  const userId = args?.userId || args?.user_id || args?.customerId || "local_user";
+  if (!uploadPath) throw new Error("file_migration_intake_worker needs uploadPath.");
+
+  const pythonCommand = String(args?.pythonCommand || process.env.PYTHON || "python");
+  const scriptPath = resolve(process.cwd(), "workers", "file_migration_worker.py");
+  const batchId = String(args?.batchId || args?.batch_id || context.sessionId);
+  const workerArgs = [
+    scriptPath,
+    "--upload-path", String(uploadPath),
+    "--user-id", String(userId),
+    "--batch-id", batchId,
+    "--server-url", String(args?.serverUrl || process.env.BOARDROOM_SERVER_URL || "http://localhost:3002"),
+  ];
+
+  const optionalFlags: [string, any][] = [
+    ["--storage-root", args?.storageRoot || args?.storage_root],
+    ["--log-root", args?.logRoot || args?.log_root || process.env.BOARDROOM_LOG_DIR],
+    ["--worklist-id", args?.worklistId || args?.worklist_id],
+    ["--storage-uri-prefix", args?.storageUriPrefix || args?.storage_uri_prefix],
+    ["--stable-seconds", args?.stableSeconds || args?.stable_seconds],
+    ["--timeout-seconds", args?.timeoutSeconds || args?.timeout_seconds],
+    ["--poll-seconds", args?.pollSeconds || args?.poll_seconds],
+    ["--max-preview-bytes", args?.maxPreviewBytes || args?.max_preview_bytes],
+    ["--agent", args?.agent || args?.agentName],
+  ];
+  for (const [flag, value] of optionalFlags) {
+    if (value !== undefined && value !== null && value !== "") workerArgs.push(flag, String(value));
+  }
+
+  const timeoutSeconds = Number(args?.timeoutSeconds || args?.timeout_seconds || 1800);
+  const { stdout, stderr } = await execFileAsync(pythonCommand, workerArgs, {
+    cwd: process.cwd(),
+    timeout: Math.max(30, timeoutSeconds + 60) * 1000,
+    maxBuffer: 1024 * 1024 * 20,
+  });
+  const result = firstJsonObject(stdout);
+  const manifest = result.manifestPath ? await readJsonFile(result.manifestPath) : null;
+  const dispatchQueue = result.dispatchQueuePath ? await readJsonFile(result.dispatchQueuePath) : [];
+  const firstOfficeJob = Array.isArray(dispatchQueue) ? dispatchQueue[0] ?? null : null;
+  return {
+    ...result,
+    status: result.status || "BATCH_READY",
+    stderr: stderr ? String(stderr).slice(0, 4000) : "",
+    manifestSummary: manifest?.summary ?? null,
+    roots: manifest?.roots ?? [],
+    files: Array.isArray(manifest?.files) ? manifest.files.slice(0, 1000) : [],
+    dispatchQueue: Array.isArray(dispatchQueue) ? dispatchQueue : [],
+    firstOfficeJob,
+    firstFilePayload: firstOfficeJob?.message ?? null,
+  };
+}
+
+async function runPythonJsonWorker(scriptName: string, workerArgs: string[], args: any) {
+  const pythonCommand = String(args?.pythonCommand || process.env.PYTHON || "python");
+  const scriptPath = resolve(process.cwd(), "workers", scriptName);
+  const timeoutSeconds = Number(args?.timeoutSeconds || args?.timeout_seconds || 1800);
+  const { stdout, stderr } = await execFileAsync(pythonCommand, [scriptPath, ...workerArgs], {
+    cwd: resolve(process.cwd(), "workers"),
+    timeout: Math.max(30, timeoutSeconds + 60) * 1000,
+    maxBuffer: 1024 * 1024 * 50,
+  });
+  return {
+    ...firstJsonObject(stdout),
+    stderr: stderr ? String(stderr).slice(0, 4000) : "",
+  };
+}
+
+async function runFileBackupWorker(args: any) {
+  const sourceFolder = args?.sourceFolder || args?.source_folder || args?.uploadPath || args?.folderPath || args?.path;
+  const workingDirectory = args?.workingDirectory || args?.working_directory || args?.workingRoot || args?.storageRoot;
+  const workerArgs: string[] = [];
+  if (sourceFolder) workerArgs.push("--source-folder", String(sourceFolder));
+  if (workingDirectory) workerArgs.push("--working-directory", String(workingDirectory));
+  if (args?.batchId || args?.batch_id) workerArgs.push("--batch-id", String(args.batchId || args.batch_id));
+  if (args?.stableSeconds || args?.stable_seconds) workerArgs.push("--stable-seconds", String(args.stableSeconds || args.stable_seconds));
+  if (args?.timeoutSeconds || args?.timeout_seconds) workerArgs.push("--timeout-seconds", String(args.timeoutSeconds || args.timeout_seconds));
+  if (args?.pollSeconds || args?.poll_seconds) workerArgs.push("--poll-seconds", String(args.pollSeconds || args.poll_seconds));
+  if (args?.force === true) workerArgs.push("--force");
+  return runPythonJsonWorker("file_backup_worker.py", workerArgs, args);
+}
+
+async function runFileListGeneratorWorker(args: any) {
+  const inputPayload = args?.inputPayload && typeof args.inputPayload === "object" ? args.inputPayload : {};
+  const inputData = inputPayload.data && typeof inputPayload.data === "object" ? inputPayload.data : {};
+  const workingDirectory = args?.workingDirectory || args?.working_directory || inputData.workingDirectory;
+  const batchRoot = args?.batchRoot || args?.batch_root || inputData.batchRoot || inputPayload.batchRoot;
+  const workerArgs: string[] = [];
+  if (workingDirectory) workerArgs.push("--working-directory", String(workingDirectory));
+  if (batchRoot) workerArgs.push("--batch-root", String(batchRoot));
+  if (args?.maxFiles || args?.max_files) workerArgs.push("--max-files", String(args.maxFiles || args.max_files));
+  return runPythonJsonWorker("file_list_generator_worker.py", workerArgs, args);
+}
+
+async function runFileFeederWorker(args: any) {
+  const inputPayload = args?.inputPayload && typeof args.inputPayload === "object" ? args.inputPayload : {};
+  const inputData = inputPayload.data && typeof inputPayload.data === "object" ? inputPayload.data : {};
+  const workingDirectory = args?.workingDirectory || args?.working_directory || inputData.workingDirectory;
+  const listPath = args?.listPath || args?.list_path || inputData.listPath || inputPayload.listPath;
+  const workerArgs: string[] = [];
+  if (workingDirectory) workerArgs.push("--working-directory", String(workingDirectory));
+  if (listPath) workerArgs.push("--list-path", String(listPath));
+  workerArgs.push("--input-json", JSON.stringify(inputPayload));
+  if (args?.includeNonOffice === true || args?.include_non_office === true) workerArgs.push("--include-non-office");
+  return runPythonJsonWorker("file_feeder_worker.py", workerArgs, args);
 }
 
 function escXml(value: any) {
@@ -277,7 +418,173 @@ export async function executeBoardroomTool(toolName: string, args: any, context:
     let artifacts: SavedArtifact[] = [];
     let data: any = null;
 
-    if (toolName === "create_table_artifact") {
+    if (toolName === "file_backup_worker") {
+      const backup = await runFileBackupWorker(args || {});
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: title + "_backup_receipt.json",
+          content: JSON.stringify(backup, null, 2),
+          mimeType: "application/json",
+        },
+      ]);
+      data = backup;
+    } else if (toolName === "file_list_generator_worker") {
+      const list = await runFileListGeneratorWorker(args || {});
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: title + "_file_list.json",
+          content: JSON.stringify(list, null, 2),
+          mimeType: "application/json",
+        },
+      ]);
+      data = list;
+    } else if (toolName === "file_feeder_worker") {
+      const feeder = await runFileFeederWorker(args || {});
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: title + "_feeder_result.json",
+          content: JSON.stringify(feeder, null, 2),
+          mimeType: "application/json",
+        },
+      ]);
+      data = feeder;
+    } else if (toolName === "file_migration_intake_worker") {
+      const intake = await runFileMigrationIntakeWorker(args || {}, context);
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: title + "_intake_result.json",
+          content: JSON.stringify(intake, null, 2),
+          mimeType: "application/json",
+        },
+      ]);
+      data = intake;
+    } else if (toolName === "folder_inventory_parser") {
+      const manifest = await runFolderWorklistTool(args || {}, { sessionId: context.sessionId });
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: title + "_" + String(args?.action || "scan") + ".json",
+          content: JSON.stringify(manifest, null, 2),
+          mimeType: "application/json",
+        },
+      ]);
+      const files = Array.isArray(manifest.files) ? manifest.files : [];
+      const folders = Array.isArray(manifest.folders) ? manifest.folders : [];
+      data = {
+        status: manifest.status,
+        worklistId: manifest.worklistId,
+        worklistPath: manifest.worklistPath,
+        generatedAt: manifest.generatedAt ?? null,
+        updatedAt: manifest.updatedAt ?? null,
+        roots: manifest.roots,
+        summary: manifest.summary,
+        treeText: manifest.treeText,
+        folders: folders.slice(0, 500),
+        files: files.slice(0, 1000),
+        currentFile: manifest.currentFile ?? null,
+        fileId: manifest.fileId ?? manifest.currentFile?.fileId ?? null,
+        filePath: manifest.filePath ?? manifest.currentFile?.path ?? null,
+        relativePath: manifest.relativePath ?? manifest.currentFile?.relativePath ?? null,
+        fileType: manifest.fileType ?? manifest.currentFile?.fileType ?? null,
+        mimeType: manifest.mimeType ?? manifest.currentFile?.mimeType ?? null,
+        preview: manifest.preview ?? manifest.currentFile?.preview ?? null,
+        llmDelegationHints: manifest.llmDelegationHints,
+        manifestArtifact: artifacts[0] ?? null,
+        truncatedForPayload: folders.length > 500 || files.length > 1000,
+      };
+    } else if (toolName === "read_docx_metadata") {
+      if (!args?.filePath) throw new Error(toolName + " needs filePath.");
+      data = await readDocxMetadata(args);
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: title + "_metadata.json",
+          content: JSON.stringify(data, null, 2),
+          mimeType: "application/json",
+        },
+      ]);
+    } else if (["read_docx_text", "read_xlsx_text", "read_pptx_text"].includes(toolName)) {
+      if (!args?.filePath) throw new Error(toolName + " needs filePath.");
+      data =
+        toolName === "read_docx_text"
+          ? await readDocxText(args)
+          : toolName === "read_xlsx_text"
+            ? await readXlsxText(args)
+            : await readPptxText(args);
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: title + "_text.json",
+          content: JSON.stringify(data, null, 2),
+          mimeType: "application/json",
+        },
+      ]);
+    } else if (["verify_docx_changed", "verify_xlsx_changed", "verify_pptx_changed"].includes(toolName)) {
+      data = await verifyOfficeFileChanged(args || {});
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: title + "_verify.json",
+          content: JSON.stringify(data, null, 2),
+          mimeType: "application/json",
+        },
+      ]);
+    } else if (["edit_docx_file", "edit_xlsx_file", "edit_pptx_file", "edit_docx_paragraphs", "edit_xlsx_text", "edit_pptx_text"].includes(toolName)) {
+      if (!args?.filePath) throw new Error(toolName + " needs filePath.");
+      const extensionTool =
+        toolName === "edit_docx_paragraphs" ? "edit_docx_file" :
+        toolName === "edit_xlsx_text" ? "edit_xlsx_file" :
+        toolName === "edit_pptx_text" ? "edit_pptx_file" :
+        toolName;
+      if (!isOfficeEditToolForExtension(extensionTool, args.filePath)) {
+        throw new Error(toolName + " cannot edit this file extension.");
+      }
+
+      const edited =
+        toolName === "edit_docx_file"
+          ? await editDocxFile(args)
+          : toolName === "edit_docx_paragraphs"
+            ? await editDocxParagraphs(args)
+          : toolName === "edit_xlsx_file"
+            ? await editXlsxFile(args)
+            : toolName === "edit_xlsx_text"
+              ? await editXlsxText(args)
+              : toolName === "edit_pptx_text"
+                ? await editPptxText(args)
+                : await editPptxFile(args);
+
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: edited.fileName,
+          content: edited.buffer,
+          mimeType: edited.mimeType,
+        },
+      ]);
+      data = {
+        status: "OFFICE_FILE_EDITED",
+        originalPath: args.filePath,
+        outputPath: edited.outputPath,
+        fileName: edited.fileName,
+        bytes: edited.bytes,
+        sha256: edited.sha256,
+        changes: edited.changes,
+        artifact: artifacts[0] ?? null,
+      };
+    } else if (toolName === "create_table_artifact") {
       const rows = Array.isArray(args.rows) ? args.rows : [];
       const columns = Array.isArray(args.columns) ? args.columns : undefined;
       const csv = rowsToCsv(rows, columns);

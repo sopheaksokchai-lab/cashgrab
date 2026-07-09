@@ -9,6 +9,7 @@ import { logSessionEvent, writeSessionSummary, writeTaskOutputFile } from "./../
 import { exportFinalReport } from "../reports/final-report-exporter";
 import { applyArtifactOperation } from "../reports/artifact-operations";
 import { assertSessionNotCancelled } from "./signals";
+import { executeBoardroomTool } from "../tools/tool-executor";
 
 export interface WorkflowRunResult {
   sessionId: string;
@@ -114,6 +115,39 @@ function payloadForConnection(payload: OrchestrationPayload, connection: any): a
   }
 
   return payload;
+}
+
+function selectedConnectionPayloadIsEmpty(connection: any, selectedPayload: any) {
+  if (connection.payloadMode !== 'SELECT_PATH') return false;
+  if (connection.config?.allowEmptySelection === true) return false;
+  const content = selectedPayload?.content;
+  if (content === null || content === undefined) return true;
+  if (Array.isArray(content) && content.length === 0) return true;
+  if (typeof content === 'string' && !content.trim()) return true;
+  return false;
+}
+
+function childPayloadsForConnection(connection: any, selectedPayload: any) {
+  if (connection.config?.fanOut !== true || !Array.isArray(selectedPayload?.content)) {
+    return [{ payload: selectedPayload, branchSuffix: null }];
+  }
+
+  const payloadSelector = connection.config?.fanOutPayloadSelector || connection.config?.itemPayloadSelector || "message";
+  return selectedPayload.content.map((item: any, index: number) => {
+    const selectedItemPayload = getPath(item, payloadSelector) ?? item;
+    const itemKey = splitItemKey(selectedItemPayload || item, index);
+    return {
+      payload: {
+        status: selectedPayload.status ?? "COMPLETE",
+        selectedPath: connection.payloadSelector ?? null,
+        content: selectedItemPayload,
+        fanOutIndex: index,
+        fanOutCount: selectedPayload.content.length,
+        sourceItem: item,
+      },
+      branchSuffix: `${String(index + 1).padStart(4, "0")}_${itemKey}`,
+    };
+  });
 }
 
 function splitItemKey(item: any, index: number): string {
@@ -458,6 +492,7 @@ export class WorkflowRunner {
       if (node.nodeType === "AGENT") return this.processAgentNodeTask(task, node, workflowId);
       if (node.nodeType === "HUMAN") return this.processHumanNodeTask(task, node, workflowId);
       if (node.nodeType === "MERGE") return this.processMergeNodeTask(task, node, workflowId);
+      if (node.nodeType === "TOOL") return this.processToolNodeTask(task, node, workflowId);
       return this.processPassThroughNodeTask(task, node, workflowId);
     } catch (error: any) {
       await (prisma as any).workflowNodeTask.update({
@@ -574,6 +609,78 @@ export class WorkflowRunner {
     return { turnCount: 0, childTasks, terminal: !childTasks.length, finalAgentId: "merge:" + node.id, finalPayload, finalMessage: "Merge released." };
   }
 
+  private async processToolNodeTask(task: any, node: any, workflowId: string): Promise<ProcessedWorkflowNodeTask> {
+    const config = node.config && typeof node.config === "object" && !Array.isArray(node.config) ? node.config : {};
+    const inputPayload = task.inputPayload && typeof task.inputPayload === "object" && !Array.isArray(task.inputPayload) ? task.inputPayload : {};
+    const toolName = String(config.tool || config.toolId || node.connectorId || config.action || "").trim();
+    if (!toolName) throw new Error("Tool node '" + node.name + "' needs config.tool or config.toolId.");
+
+    const args: any = {
+      ...inputPayload,
+      ...config,
+      inputPayload,
+    };
+
+    if (!args.rootPath) {
+      args.rootPath =
+        config.rootPath ??
+        inputPayload.rootPath ??
+        inputPayload.folderPath ??
+        inputPayload.path ??
+        inputPayload.content?.rootPath ??
+        inputPayload.content?.folderPath ??
+        inputPayload.content?.path;
+    }
+
+    await logSessionEvent(this.sessionId, "NODE_TOOL_STARTED", {
+      nodeId: node.id,
+      nodeName: node.name,
+      toolName,
+      branchKey: task.branchKey ?? null,
+    });
+
+    const result = await executeBoardroomTool(toolName, args, {
+      sessionId: this.sessionId,
+      workflowId,
+      taskId: task.id,
+      branchKey: task.branchKey ?? null,
+    });
+    if (!result.ok) throw new Error(result.message || "Tool node failed: " + toolName);
+
+    const finalPayload: OrchestrationPayload = {
+      status: result.data?.status || "TOOL_COMPLETE",
+      nodeType: node.nodeType,
+      nodeName: node.name,
+      tool: toolName,
+      message: result.message,
+      data: result.data,
+      artifacts: result.artifacts,
+    };
+
+    const outputFile = await writeTaskOutputFile(this.sessionId, {
+      turn: 0,
+      taskId: task.id,
+      agentName: node.name,
+      branchKey: task.branchKey ?? null,
+      kind: "tool-output-json",
+      content: JSON.stringify(finalPayload, null, 2),
+    });
+    if (outputFile) (finalPayload as any).outputFile = outputFile;
+
+    await (prisma as any).workflowNodeTask.update({
+      where: { id: task.id },
+      data: { status: "COMPLETED", outputPayload: finalPayload as any, completedAt: new Date() },
+    });
+    await logSessionEvent(this.sessionId, "NODE_TOOL_COMPLETED", {
+      nodeId: node.id,
+      nodeName: node.name,
+      toolName,
+      artifactCount: result.artifacts.length,
+    });
+    const childTasks = await this.createNodeChildren(node, task, finalPayload, workflowId);
+    return { turnCount: 0, childTasks, terminal: !childTasks.length, finalAgentId: "tool:" + node.id, finalPayload, finalMessage: result.message };
+  }
+
   private async processPassThroughNodeTask(task: any, node: any, workflowId: string): Promise<ProcessedWorkflowNodeTask> {
     const finalPayload: OrchestrationPayload = {
       ...(task.inputPayload || {}),
@@ -599,20 +706,43 @@ export class WorkflowRunner {
     for (const connection of connections) {
       if (!RuleEngine.evaluate(payload, connection.conditionRule)) continue;
       const selectedPayload = payloadForConnection(payload, connection);
-      const branchKey = [parentTask.branchKey || node.id, connection.id].join(":");
-      const childTask = await (prisma as any).workflowNodeTask.create({
-        data: {
-          sessionId: this.sessionId,
-          workflowId,
-          nodeId: connection.targetNodeId,
+      if (selectedConnectionPayloadIsEmpty(connection, selectedPayload)) {
+        await logSessionEvent(this.sessionId, "NODE_CONNECTION_SKIPPED_EMPTY_SELECTION", {
           connectionId: connection.id,
-          parentNodeTaskId: parentTask.id,
-          branchKey,
-          status: "PENDING",
-          inputPayload: selectedPayload as any,
-        },
-      });
-      childTasks.push(childTask);
+          connectionName: connection.name,
+          sourceNodeId: node.id,
+          targetNodeId: connection.targetNodeId,
+          selector: connection.payloadSelector ?? null,
+        });
+        continue;
+      }
+      const connectionPayloads = childPayloadsForConnection(connection, selectedPayload);
+      if (connection.config?.fanOut === true) {
+        await logSessionEvent(this.sessionId, "NODE_CONNECTION_FAN_OUT", {
+          connectionId: connection.id,
+          connectionName: connection.name,
+          sourceNodeId: node.id,
+          targetNodeId: connection.targetNodeId,
+          selector: connection.payloadSelector ?? null,
+          itemCount: connectionPayloads.length,
+        });
+      }
+      for (const child of connectionPayloads) {
+        const branchKey = [parentTask.branchKey || node.id, connection.id, child.branchSuffix].filter(Boolean).join(":");
+        const childTask = await (prisma as any).workflowNodeTask.create({
+          data: {
+            sessionId: this.sessionId,
+            workflowId,
+            nodeId: connection.targetNodeId,
+            connectionId: connection.id,
+            parentNodeTaskId: parentTask.id,
+            branchKey,
+            status: "PENDING",
+            inputPayload: child.payload as any,
+          },
+        });
+        childTasks.push(childTask);
+      }
     }
     return childTasks;
   }

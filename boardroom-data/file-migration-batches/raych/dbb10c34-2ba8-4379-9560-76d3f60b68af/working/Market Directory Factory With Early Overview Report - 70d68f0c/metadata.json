@@ -1,0 +1,21 @@
+{
+  "createdAt": "2026-07-05T14:56:03.157Z",
+  "sessionId": "70d68f0c-6aef-4222-8cf0-b43e6941ac15",
+  "workflowId": "89d8f913-c2d1-4579-8224-f58b680d59cb",
+  "workflowName": "Market Directory Factory With Early Overview Report",
+  "workflowMode": "JOB",
+  "entryAgentName": "Macro Industry Mapper",
+  "finalAgentId": "1b19afd3-670c-4708-be91-66ef5b3ae0a0",
+  "finalAgentName": "Final Data Compiler",
+  "finalAgentProvider": "GOOGLE",
+  "finalAgentModel": "gemini-2.5-flash",
+  "turns": 20,
+  "sourceLogFolder": "C:\\Users\\raych\\Claude\\Projects\\boardroom2\\logs\\sessions\\2026-07-05\\session_70d68f0c",
+  "outputFolder": "C:\\Users\\raych\\OneDrive\\Documents\\Boardroom Reports\\2026-07-05\\Market Directory Factory With Early Overview Report - 70d68f0c",
+  "files": {
+    "finalReport": "C:\\Users\\raych\\OneDrive\\Documents\\Boardroom Reports\\2026-07-05\\Market Directory Factory With Early Overview Report - 70d68f0c\\final-report.md",
+    "combinedCsv": "C:\\Users\\raych\\OneDrive\\Documents\\Boardroom Reports\\2026-07-05\\Market Directory Factory With Early Overview Report - 70d68f0c\\artifacts\\full-market-directory.csv",
+    "artifactCsv": "C:\\Users\\raych\\OneDrive\\Documents\\Boardroom Reports\\2026-07-05\\Market Directory Factory With Early Overview Report - 70d68f0c\\artifacts\\full-market-directory.csv",
+    "metadata": "C:\\Users\\raych\\OneDrive\\Documents\\Boardroom Reports\\2026-07-05\\Market Directory Factory With Early Overview Report - 70d68f0c\\metadata.json"
+  }
+}

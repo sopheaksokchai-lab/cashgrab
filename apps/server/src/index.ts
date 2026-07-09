@@ -6,7 +6,7 @@ import { sessionsRouter } from "./routes/sessions";
 import { overviewRouter } from "./routes/overview";
 import { adminRouter } from "./routes/admin";
 import { providerAccountsRouter } from "./routes/provider-accounts";
-import { triggersRouter, runDueRandomTriggers } from "./routes/triggers";
+import { triggersRouter, runDueRandomTriggers, runUploadCompleteTriggers } from "./routes/triggers";
 import { factoryStatusRouter } from "./routes/factory-status";
 import { localModelsRouter } from "./routes/local-models";
 import { dataHubRouter, runDueDataHubSchedules } from "./routes/data-hub";
@@ -52,5 +52,6 @@ app.listen(port, () => {
   console.log(`[Boardroom] App run log id: ${APP_RUN_ID}`);
   logAppEvent("APP_STARTED", { port, url: `http://localhost:${port}` });
   startIntervalScheduler(runDueRandomTriggers, Number(process.env.BOARDROOM_TRIGGER_POLL_MS ?? 30_000));
+  startIntervalScheduler(runUploadCompleteTriggers, Number(process.env.BOARDROOM_UPLOAD_TRIGGER_POLL_MS ?? 5_000));
   startIntervalScheduler(runDueDataHubSchedules, Number(process.env.BOARDROOM_DATAHUB_POLL_MS ?? 60_000));
 });

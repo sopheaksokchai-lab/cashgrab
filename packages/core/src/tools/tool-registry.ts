@@ -14,6 +14,373 @@ const objectSchema = (properties: Record<string, any>, required: string[] = []) 
 
 export const BOARDROOM_TOOLS: BoardroomTool[] = [
   {
+    id: "file_backup_worker",
+    label: "File Backup Worker",
+    description: "Python worker 1: watch/wait for new files in the Filedump folder and immediately copy a protected backup plus editable working copy into filedumpworkingdirectory.",
+    parameters: objectSchema({
+      sourceFolder: { type: "string", description: "Folder to listen to for new files. Defaults to C:\\Users\\raych\\OneDrive\\Documents\\filedump." },
+      workingDirectory: { type: "string", description: "Where backup batches are written. Defaults to C:\\Users\\raych\\OneDrive\\Documents\\filedumpworkingdirectory." },
+      batchId: { type: "string", description: "Optional batch ID. Defaults to timestamp plus source signature." },
+      stableSeconds: { type: "number", description: "How briefly the folder must stop changing before copying." },
+      timeoutSeconds: { type: "number", description: "Maximum wait time for new files." },
+      pollSeconds: { type: "number", description: "Folder polling interval." },
+      force: { type: "boolean", description: "Back up current folder contents even if signature was already seen." },
+      pythonCommand: { type: "string", description: "Optional Python executable name/path. Defaults to python." },
+    }),
+  },
+  {
+    id: "file_list_generator_worker",
+    label: "File List Generator Worker",
+    description: "Python worker 2: scan a backed-up working copy, including subfolders, and create file IDs, file types, backup paths, working paths, and processing statuses.",
+    parameters: objectSchema({
+      workingDirectory: { type: "string", description: "Root filedumpworkingdirectory." },
+      batchRoot: { type: "string", description: "Specific backup batch folder. Defaults to latest backup batch." },
+      maxFiles: { type: "number", description: "Maximum files to list." },
+      pythonCommand: { type: "string", description: "Optional Python executable name/path. Defaults to python." },
+    }),
+  },
+  {
+    id: "file_feeder_worker",
+    label: "File Feeder Worker",
+    description: "Python worker 3: Boardroom-visible loop coordinator. It emits the next file payload, then later consumes the File Processor result, updates the list, and emits the next file.",
+    parameters: objectSchema({
+      workingDirectory: { type: "string", description: "Root filedumpworkingdirectory." },
+      listPath: { type: "string", description: "Specific file_list.json path. Defaults to latest list." },
+      includeNonOffice: { type: "boolean", description: "Also send non-Office files to the agent." },
+      pythonCommand: { type: "string", description: "Optional Python executable name/path. Defaults to python." },
+    }),
+  },
+  {
+    id: "file_migration_intake_worker",
+    label: "File Migration Intake Worker",
+    description: "Run the Python intake worker for a completed upload folder: wait for stability, back up originals, create a working copy, generate file IDs/types, and produce a dispatch queue for File Processor agents.",
+    parameters: objectSchema({
+      uploadPath: { type: "string", description: "Local or mounted path where the user's uploaded files/folders are visible." },
+      userId: { type: "string", description: "Stable user/customer identifier." },
+      storageRoot: { type: "string", description: "Where batch original/working/output folders should be stored." },
+      batchId: { type: "string", description: "Optional batch ID. Defaults to the current workflow session ID." },
+      worklistId: { type: "string", description: "Optional worklist ID. Defaults to userId + batchId." },
+      storageUriPrefix: { type: "string", description: "Optional online storage URI prefix for hosted file references." },
+      stableSeconds: { type: "number", description: "How long the upload folder must stop changing before backup begins." },
+      timeoutSeconds: { type: "number", description: "Maximum time to wait for upload stability." },
+      maxPreviewBytes: { type: "number", description: "Preview bytes to include for text-like files." },
+      pythonCommand: { type: "string", description: "Optional Python executable name/path. Defaults to python." },
+    }, ["uploadPath", "userId"]),
+  },
+  {
+    id: "folder_inventory_parser",
+    label: "Folder Inventory Parser",
+    description: "Scan a folder tree and create a compact manifest of new folders, files, file types, sizes, dates, hashes, and small text previews for LLM delegation planning.",
+    parameters: objectSchema({
+      action: { type: "string", enum: ["scan", "claim_next", "mark_processed", "mark_failed", "status", "reset"], description: "scan creates/updates the queue; claim_next returns one unprocessed file; mark_processed/mark_failed updates that file." },
+      worklistId: { type: "string", description: "Stable ID for this folder-processing queue." },
+      rootPath: { type: "string", description: "Absolute folder path to scan." },
+      rootPaths: { type: "array", items: { type: "string" }, description: "Multiple absolute folder paths to scan." },
+      fileId: { type: "string", description: "File ID returned by claim_next, used by mark_processed or mark_failed." },
+      outputPath: { type: "string", description: "Edited output file path to record when marking processed." },
+      outputSummary: { type: "string", description: "Short processing/edit summary to record when marking processed." },
+      error: { type: "string", description: "Failure reason to record when marking failed." },
+      newSince: { type: "string", description: "Optional ISO date. Files/folders modified after this are marked new." },
+      maxDepth: { type: "number" },
+      maxFiles: { type: "number" },
+      maxFolders: { type: "number" },
+      maxPreviewBytes: { type: "number" },
+      maxPreviewFiles: { type: "number" },
+      hashMode: { type: "string", enum: ["none", "small", "all"] },
+      includeHidden: { type: "boolean" },
+      includeExtensions: { type: "array", items: { type: "string" } },
+      excludeExtensions: { type: "array", items: { type: "string" } },
+      excludeNames: { type: "array", items: { type: "string" } },
+    }),
+  },
+  {
+    id: "read_docx_text",
+    label: "Read Word Text",
+    description: "Open a DOCX file and return indexed paragraphs so an agent can decide exact paragraph-level edits.",
+    parameters: objectSchema({
+      filePath: { type: "string", description: "Absolute path to the .docx file to read." },
+    }, ["filePath"]),
+  },
+  {
+    id: "read_docx_metadata",
+    label: "Read Word Metadata",
+    description: "Open a DOCX file and return document metadata such as creation date, modified date, creator, and last modified by.",
+    parameters: objectSchema({
+      filePath: { type: "string", description: "Absolute path to the .docx file to inspect." },
+    }, ["filePath"]),
+  },
+  {
+    id: "edit_docx_paragraphs",
+    label: "Edit Word Paragraphs",
+    description: "Edit a DOCX file by indexed paragraphs from read_docx_text, optionally prepend/append text, and save in place by default.",
+    parameters: objectSchema({
+      filePath: { type: "string", description: "Absolute path to the .docx file to edit." },
+      outputPath: { type: "string", description: "Optional output path only when saveInPlace is false. By default, saves over filePath." },
+      saveInPlace: { type: "boolean", description: "Overwrite filePath. Defaults to true for this tool." },
+      appendCreatedDateToFilename: { type: "boolean", description: "Rename final file by appending the DOCX created date as ddmmyy before .docx, removing the old working file." },
+      paragraphEdits: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            index: { type: "number" },
+            text: { type: "string" },
+          },
+          required: ["index", "text"],
+          additionalProperties: false,
+        },
+      },
+      prependText: { type: "string", description: "Optional paragraph to insert at the top of the document." },
+      appendText: { type: "string", description: "Optional paragraph to append near the end of the document." },
+      replacements: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            find: { type: "string" },
+            replace: { type: "string" },
+          },
+          required: ["find", "replace"],
+          additionalProperties: false,
+        },
+      },
+    }, ["filePath"]),
+  },
+  {
+    id: "verify_docx_changed",
+    label: "Verify Word Changed",
+    description: "Compare original/backup DOCX against edited DOCX and report whether file bytes and extracted text changed.",
+    parameters: objectSchema({
+      originalPath: { type: "string", description: "Original or backup .docx path." },
+      beforePath: { type: "string", description: "Alias for originalPath." },
+      outputPath: { type: "string", description: "Edited .docx path." },
+      afterPath: { type: "string", description: "Alias for outputPath." },
+      filePath: { type: "string", description: "Edited file path if outputPath is omitted." },
+    }),
+  },
+  {
+    id: "read_xlsx_text",
+    label: "Read Excel Text",
+    description: "Open an XLSX file and return indexed text items from shared strings and worksheets.",
+    parameters: objectSchema({
+      filePath: { type: "string", description: "Absolute path to the .xlsx file to read." },
+    }, ["filePath"]),
+  },
+  {
+    id: "edit_xlsx_text",
+    label: "Edit Excel Text",
+    description: "Edit XLSX indexed text items from read_xlsx_text, apply replacements/sheet renames, and save in place by default.",
+    parameters: objectSchema({
+      filePath: { type: "string", description: "Absolute path to the .xlsx file to edit." },
+      outputPath: { type: "string", description: "Optional output path. If omitted, saves over filePath." },
+      saveInPlace: { type: "boolean", description: "Overwrite filePath. Defaults to true for this tool." },
+      textEdits: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            index: { type: "number" },
+            text: { type: "string" },
+          },
+          required: ["index", "text"],
+          additionalProperties: false,
+        },
+      },
+      replacements: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            find: { type: "string" },
+            replace: { type: "string" },
+          },
+          required: ["find", "replace"],
+          additionalProperties: false,
+        },
+      },
+      sheetRenames: { type: "object", additionalProperties: { type: "string" } },
+    }, ["filePath"]),
+  },
+  {
+    id: "verify_xlsx_changed",
+    label: "Verify Excel Changed",
+    description: "Compare original/backup XLSX against edited XLSX and report whether file bytes and extracted text changed.",
+    parameters: objectSchema({
+      originalPath: { type: "string" },
+      beforePath: { type: "string" },
+      outputPath: { type: "string" },
+      afterPath: { type: "string" },
+      filePath: { type: "string" },
+    }),
+  },
+  {
+    id: "read_pptx_text",
+    label: "Read PowerPoint Text",
+    description: "Open a PPTX file and return indexed slide/notes text items.",
+    parameters: objectSchema({
+      filePath: { type: "string", description: "Absolute path to the .pptx file to read." },
+    }, ["filePath"]),
+  },
+  {
+    id: "edit_pptx_text",
+    label: "Edit PowerPoint Text",
+    description: "Edit PPTX indexed text items from read_pptx_text, apply replacements, and save in place by default.",
+    parameters: objectSchema({
+      filePath: { type: "string", description: "Absolute path to the .pptx file to edit." },
+      outputPath: { type: "string", description: "Optional output path. If omitted, saves over filePath." },
+      saveInPlace: { type: "boolean", description: "Overwrite filePath. Defaults to true for this tool." },
+      textEdits: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            index: { type: "number" },
+            text: { type: "string" },
+          },
+          required: ["index", "text"],
+          additionalProperties: false,
+        },
+      },
+      replacements: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            find: { type: "string" },
+            replace: { type: "string" },
+          },
+          required: ["find", "replace"],
+          additionalProperties: false,
+        },
+      },
+    }, ["filePath"]),
+  },
+  {
+    id: "verify_pptx_changed",
+    label: "Verify PowerPoint Changed",
+    description: "Compare original/backup PPTX against edited PPTX and report whether file bytes and extracted text changed.",
+    parameters: objectSchema({
+      originalPath: { type: "string" },
+      beforePath: { type: "string" },
+      outputPath: { type: "string" },
+      afterPath: { type: "string" },
+      filePath: { type: "string" },
+    }),
+  },
+  {
+    id: "edit_docx_file",
+    label: "Edit Word File",
+    description: "Open an existing DOCX file, apply explicit literal text replacements, paragraph edits, optional prepend/append text, then write an edited file.",
+    parameters: objectSchema({
+      filePath: { type: "string", description: "Absolute path to the .docx file to edit." },
+      outputPath: { type: "string", description: "Optional output path only when saveInPlace is false. By default, saves over filePath." },
+      title: { type: "string", description: "Optional artifact title." },
+      saveInPlace: { type: "boolean", description: "Overwrite filePath instead of writing filename.edited.docx." },
+      appendCreatedDateToFilename: { type: "boolean", description: "Rename final file by appending the DOCX created date as ddmmyy before .docx, removing the old working file." },
+      prependText: { type: "string", description: "Optional paragraph to insert at the top of the document." },
+      paragraphEdits: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            index: { type: "number" },
+            text: { type: "string" },
+          },
+          required: ["index", "text"],
+          additionalProperties: false,
+        },
+      },
+      replacements: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            find: { type: "string" },
+            replace: { type: "string" },
+          },
+          required: ["find", "replace"],
+          additionalProperties: false,
+        },
+      },
+      appendText: { type: "string", description: "Optional paragraph to append near the end of the document body." },
+    }, ["filePath"]),
+  },
+  {
+    id: "edit_xlsx_file",
+    label: "Edit Excel File",
+    description: "Open an existing XLSX file, apply indexed text edits, explicit text replacements, and optional sheet renames, then write an edited file.",
+    parameters: objectSchema({
+      filePath: { type: "string", description: "Absolute path to the .xlsx file to edit." },
+      outputPath: { type: "string", description: "Optional output path only when saveInPlace is false. By default, saves over filePath." },
+      title: { type: "string", description: "Optional artifact title." },
+      saveInPlace: { type: "boolean", description: "Overwrite filePath instead of writing filename.edited.xlsx." },
+      textEdits: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            index: { type: "number" },
+            text: { type: "string" },
+          },
+          required: ["index", "text"],
+          additionalProperties: false,
+        },
+      },
+      replacements: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            find: { type: "string" },
+            replace: { type: "string" },
+          },
+          required: ["find", "replace"],
+          additionalProperties: false,
+        },
+      },
+      sheetRenames: {
+        type: "object",
+        additionalProperties: { type: "string" },
+        description: "Map of existing sheet name to replacement sheet name.",
+      },
+    }, ["filePath"]),
+  },
+  {
+    id: "edit_pptx_file",
+    label: "Edit PowerPoint File",
+    description: "Open an existing PPTX file, apply indexed text edits or literal replacements in slides/notes, then write an edited file.",
+    parameters: objectSchema({
+      filePath: { type: "string", description: "Absolute path to the .pptx file to edit." },
+      outputPath: { type: "string", description: "Optional output path only when saveInPlace is false. By default, saves over filePath." },
+      title: { type: "string", description: "Optional artifact title." },
+      saveInPlace: { type: "boolean", description: "Overwrite filePath instead of writing filename.edited.pptx." },
+      textEdits: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            index: { type: "number" },
+            text: { type: "string" },
+          },
+          required: ["index", "text"],
+          additionalProperties: false,
+        },
+      },
+      replacements: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            find: { type: "string" },
+            replace: { type: "string" },
+          },
+          required: ["find", "replace"],
+          additionalProperties: false,
+        },
+      },
+    }, ["filePath"]),
+  },
+  {
     id: "create_chart_artifact",
     label: "Create Chart",
     description: "Create an SVG chart artifact for comparisons, trends, rankings, market share, forecasts, and financial metrics.",

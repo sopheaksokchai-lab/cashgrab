@@ -12,7 +12,7 @@ import { handleScriptImportFile, importScriptBlueprint, renderScriptImport } fro
 import { createProviderAccount, deleteProviderAccount, refreshProviderAccounts, renderHotkeys, resetHotkeys, saveAppSettings } from './views/settings.js';
 import { addHumanMobileDevice, approveHumanTask, bootstrapDataHub, createFileSource, createMappingRule, extractFileSource, registerLocalHumanDevice, renderDataHub, respondHumanTask, scanFileSource } from './views/data-hub.js';
 import { renderIntegrations, saveConnector, syncConnector, testConnector } from './views/integrations.js';
-import { createLineConfig, createWorkflowConfig, createWorkflowConnection, createWorkflowNode, createWorkflowTrigger, deleteLineConfig, deleteWorkflowConfig, deleteWorkflowConnection, deleteWorkflowNode, deleteWorkflowTrigger, drawWorkflowLines, fillLineEditor, fireWorkflowTrigger, newLineDraft, renderFactoryStatus, renderWorkflowCanvases, renderWorkflowTable, renderWorkflowTriggers, saveLineConfig, setSelectedWorkflow, showWorkflowError, syncLineRuleControls, validateWorkflow } from './views/workflows.js';
+import { createLineConfig, createWorkflowConfig, createWorkflowConnection, createWorkflowNode, createWorkflowTrigger, deleteLineConfig, deleteSelectedWorkflowNode, deleteWorkflowConfig, deleteWorkflowConnection, deleteWorkflowNode, deleteWorkflowTrigger, drawWorkflowLines, fillLineEditor, fireWorkflowTrigger, newLineDraft, newWorkflowNodeDraft, renderFactoryStatus, renderWorkflowCanvases, renderWorkflowTable, renderWorkflowTriggers, saveLineConfig, saveWorkflowNode, selectWorkflowNode, setSelectedWorkflow, showWorkflowError, syncLineRuleControls, validateWorkflow } from './views/workflows.js';
 import { addPromptFiles, addPromptFolder, closeAgentPicker, handlePromptAttachmentInput, openAgentPicker, openOutputFolder, sendOutputToAgent, sendWorkflowPrompt } from './components/prompt-console.js';
 import { addWorkflowLaunchFiles, addWorkflowLaunchFolder, closeWorkflowLauncher, handleWorkflowLaunchAttachmentInput, openWorkflowLauncher, selectWorkflowForLaunch, selectWorkflowLaunchAgent, startWorkflowLaunch } from './components/workflow-launcher.js';
 import { closeSessionKiller, killSelectedSession, openSessionKiller } from './components/session-killer.js';
@@ -147,6 +147,10 @@ function registerDashboardActions() {
     createWorkflowConfig: { label: 'Create Workflow', group: 'Workflow Editor', key: '', hotkey: false, run: async () => { if (await createWorkflowConfig()) await refreshWorkflow({ renderEditor: true }); } },
     deleteWorkflowConfig: { label: 'Delete Workflow', group: 'Workflow Editor', key: '', hotkey: false, run: async () => { if (await deleteWorkflowConfig()) await refreshWorkflow({ renderEditor: true }); } },
     createWorkflowNode: { label: 'Create Workflow Node', group: 'Workflow Editor', key: '', hotkey: false, run: async () => { await createWorkflowNode(); await refreshWorkflow({ renderEditor: true }); } },
+    saveWorkflowNode: { label: 'Save Workflow Node', group: 'Workflow Editor', key: '', hotkey: false, run: saveWorkflowNode },
+    selectWorkflowNode: { label: 'Select Workflow Node', group: 'Workflow Editor', key: '', hotkey: false, run: selectWorkflowNode },
+    newWorkflowNodeDraft: { label: 'New Workflow Node Draft', group: 'Workflow Editor', key: '', hotkey: false, run: newWorkflowNodeDraft },
+    deleteSelectedWorkflowNode: { label: 'Delete Selected Workflow Node', group: 'Workflow Editor', key: '', hotkey: false, run: deleteSelectedWorkflowNode },
     createWorkflowConnection: { label: 'Create Workflow Connector', group: 'Workflow Editor', key: '', hotkey: false, run: async () => { await createWorkflowConnection(); await refreshWorkflow({ renderEditor: true }); } },
     deleteWorkflowNode: { label: 'Delete Workflow Node', group: 'Workflow Editor', key: '', hotkey: false, run: async source => { await deleteWorkflowNode(source); await refreshWorkflow({ renderEditor: true }); } },
     deleteWorkflowConnection: { label: 'Delete Workflow Connector', group: 'Workflow Editor', key: '', hotkey: false, run: async source => { await deleteWorkflowConnection(source); await refreshWorkflow({ renderEditor: true }); } },
@@ -247,7 +251,6 @@ function boot() {
   initClock();
   refreshAll({ renderEditor: true });
   setInterval(refreshRuns, 4000);
-  setInterval(refreshAgentsAndWorkflow, 8000);
 }
 
 boot();

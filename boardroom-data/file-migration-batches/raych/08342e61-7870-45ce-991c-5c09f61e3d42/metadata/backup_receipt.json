@@ -1,0 +1,15 @@
+{
+  "status": "ORIGINAL_BACKED_UP",
+  "userId": "raych",
+  "batchId": "08342e61-7870-45ce-991c-5c09f61e3d42",
+  "createdAt": "2026-07-09T00:47:39.524561+00:00",
+  "sourceUploadPath": "C:\\Users\\raych\\OneDrive\\Documents\\Filedump",
+  "originalRoot": "C:\\Users\\raych\\Claude\\Projects\\CashGrab\\boardroom-data\\file-migration-batches\\raych\\08342e61-7870-45ce-991c-5c09f61e3d42\\original",
+  "workingRoot": "C:\\Users\\raych\\Claude\\Projects\\CashGrab\\boardroom-data\\file-migration-batches\\raych\\08342e61-7870-45ce-991c-5c09f61e3d42\\working",
+  "uploadScan": {
+    "fileCount": 4,
+    "totalBytes": 29623,
+    "newestMtime": 1783558019.0,
+    "tempFiles": []
+  }
+}
