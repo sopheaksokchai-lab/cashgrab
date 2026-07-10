@@ -1,0 +1,154 @@
+{
+  "replaceNodes": true,
+  "workflow": {
+    "name": "Filedump",
+    "description": "Process only paid filedump uploads copied by the website backend.",
+    "mode": "JOB",
+    "isActive": true
+  },
+  "agents": [
+    {
+      "name": "File Processor 1",
+      "provider": "OPENAI",
+      "model": "gpt-5.5",
+      "temperature": 0.5,
+      "maxCompletionTokens": 1600,
+      "allowedTools": [
+        "folder_inventory_parser",
+        "read_docx_text",
+        "edit_docx_paragraphs",
+        "verify_docx_changed",
+        "read_xlsx_text",
+        "edit_xlsx_text",
+        "verify_xlsx_changed",
+        "read_pptx_text",
+        "edit_pptx_text",
+        "verify_pptx_changed",
+        "read_plain_file",
+        "edit_plain_file",
+        "verify_plain_file_changed"
+      ],
+      "systemPrompt": "Find the item whose `fileId` matches the input `fileId`, then open and edit that item's `filePath`; if `filePath` is missing, use that item's `workingPath`.\n\nEdit the fileid file's content.\nPut title on top of everything in the document \"MY FUCKING EDIT\"\ntidy up the title.\nformat main body content into proper english in presentable reading format.\ncorrect spelling errors spacing errors punctuation errors.\nif sentences are systematically messy, restructure it\n\nCall `read_docx_metadata` on `content.filePath`, get the `created` value, convert it to `ddmmyy`, then rename the final edited file by appending that date to the original filename before `.docx`; return the same `content.fileId` and the renamed file path.\n\n\n{\n  \"status\": \"PROCESSED | SKIPPED | FAILED | NEEDS_MORE_CONTEXT\",\n  \"fileId\": \"<same fileId from input>\",\n  \"outputPath\": \"<final edited file path, or null>\",\n  \"fileType\": \"<same fileType from input>\",\n  \"toolUsed\": \"<tool used, or null>\",\n  \"changesMade\": [\"<short change summary>\"],\n  \"notes\": \"<short summary or reason>\"\n}"
+    }
+  ],
+  "nodes": [
+    {
+      "key": "python_backup_worker",
+      "name": "Python Backup Worker",
+      "nodeType": "TOOL",
+      "connectorId": "file_backup_worker",
+      "isEntry": true,
+      "isActive": true,
+      "positionX": 80,
+      "positionY": 120,
+      "config": {
+        "sourceFolder": "/var/lastminute/paid-ready",
+        "workingDirectory": "/var/lastminute/working",
+        "stableSeconds": 3,
+        "timeoutSeconds": 120,
+        "pollSeconds": 2
+      }
+    },
+    {
+      "key": "python_list_generator",
+      "name": "Python List Generator",
+      "nodeType": "TOOL",
+      "connectorId": "file_list_generator_worker",
+      "isEntry": false,
+      "isActive": true,
+      "positionX": 360,
+      "positionY": 120,
+      "config": {
+        "workingDirectory": "/var/lastminute/working",
+        "includeNonOffice": true
+      }
+    },
+    {
+      "key": "python_feeder",
+      "name": "Python Feeder",
+      "nodeType": "TOOL",
+      "connectorId": "file_feeder_worker",
+      "isEntry": false,
+      "isActive": true,
+      "positionX": 640,
+      "positionY": 120,
+      "config": {
+        "workingDirectory": "/var/lastminute/working"
+      }
+    },
+    {
+      "key": "file_processor_1",
+      "name": "File Processor 1",
+      "nodeType": "AGENT",
+      "agent": "File Processor 1",
+      "isEntry": false,
+      "isActive": true,
+      "positionX": 920,
+      "positionY": 120,
+      "config": {}
+    }
+  ],
+  "connections": [
+    {
+      "name": "backup to list",
+      "source": "python_backup_worker",
+      "target": "python_list_generator",
+      "conditionRule": {
+        "field": "status",
+        "operator": "EQUALS",
+        "value": "BACKUP_READY"
+      },
+      "payloadMode": "FULL_OUTPUT",
+      "priority": 1,
+      "isLoopClosing": false,
+      "isActive": true,
+      "config": {}
+    },
+    {
+      "name": "list to feeder",
+      "source": "python_list_generator",
+      "target": "python_feeder",
+      "conditionRule": {
+        "field": "output",
+        "operator": "ALWAYS",
+        "value": "ANY_OUTPUT"
+      },
+      "payloadMode": "FULL_OUTPUT",
+      "priority": 1,
+      "isLoopClosing": false,
+      "isActive": true,
+      "config": {}
+    },
+    {
+      "name": "feeder next file to processor",
+      "source": "python_feeder",
+      "target": "file_processor_1",
+      "conditionRule": {
+        "field": "status",
+        "operator": "EQUALS",
+        "value": "FILE_READY"
+      },
+      "payloadMode": "SELECT_PATH",
+      "payloadSelector": "data.filePayload",
+      "priority": 1,
+      "isLoopClosing": false,
+      "isActive": true,
+      "config": {}
+    },
+    {
+      "name": "processor result to feeder",
+      "source": "file_processor_1",
+      "target": "python_feeder",
+      "conditionRule": {
+        "field": "output",
+        "operator": "ALWAYS",
+        "value": "ANY_OUTPUT"
+      },
+      "payloadMode": "FULL_OUTPUT",
+      "priority": 1,
+      "isLoopClosing": true,
+      "isActive": true,
+      "config": {}
+    }
+  ]
+}

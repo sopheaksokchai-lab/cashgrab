@@ -110,6 +110,14 @@ export const BOARDROOM_TOOLS: BoardroomTool[] = [
     }, ["filePath"]),
   },
   {
+    id: "read_file_metadata",
+    label: "Read File Metadata",
+    description: "Read universal file metadata for any file: filesystem created/modified dates, plus internal Office metadata for DOCX, XLSX, and PPTX when available.",
+    parameters: objectSchema({
+      filePath: { type: "string", description: "Absolute path to the file to inspect." },
+    }, ["filePath"]),
+  },
+  {
     id: "edit_docx_paragraphs",
     label: "Edit Word Paragraphs",
     description: "Edit a DOCX file by indexed paragraphs from read_docx_text, optionally prepend/append text, and save in place by default.",
@@ -265,6 +273,53 @@ export const BOARDROOM_TOOLS: BoardroomTool[] = [
       outputPath: { type: "string" },
       afterPath: { type: "string" },
       filePath: { type: "string" },
+    }),
+  },
+  {
+    id: "read_plain_file",
+    label: "Read Plain File",
+    description: "Read editable plain-text style files such as TXT, Markdown, JSON, CSV, HTML, XML, and RTF.",
+    parameters: objectSchema({
+      filePath: { type: "string", description: "Absolute path to the file to read." },
+      maxBytes: { type: "number", description: "Maximum bytes to return in the tool payload. Defaults to 200000." },
+    }, ["filePath"]),
+  },
+  {
+    id: "edit_plain_file",
+    label: "Edit Plain File",
+    description: "Edit TXT, Markdown, JSON, CSV, HTML, XML, or RTF files by replacing full text, explicit replacements, prepend/append text, and save in place by default.",
+    parameters: objectSchema({
+      filePath: { type: "string", description: "Absolute path to the file to edit." },
+      outputPath: { type: "string", description: "Optional output path only when saveInPlace is false. By default, saves over filePath." },
+      saveInPlace: { type: "boolean", description: "Overwrite filePath. Defaults to true." },
+      text: { type: "string", description: "Optional full replacement text for the file." },
+      prependText: { type: "string", description: "Optional text to insert at the top." },
+      appendText: { type: "string", description: "Optional text to append at the end." },
+      renameTo: { type: "string", description: "Optional new filename when saving in place. Directory is kept the same." },
+      replacements: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            find: { type: "string" },
+            replace: { type: "string" },
+          },
+          required: ["find", "replace"],
+          additionalProperties: false,
+        },
+      },
+    }, ["filePath"]),
+  },
+  {
+    id: "verify_plain_file_changed",
+    label: "Verify Plain File Changed",
+    description: "Compare original/backup plain file against edited plain file and report whether file bytes changed.",
+    parameters: objectSchema({
+      originalPath: { type: "string", description: "Original or backup file path." },
+      beforePath: { type: "string", description: "Alias for originalPath." },
+      outputPath: { type: "string", description: "Edited file path." },
+      afterPath: { type: "string", description: "Alias for outputPath." },
+      filePath: { type: "string", description: "Edited file path if outputPath is omitted." },
     }),
   },
   {

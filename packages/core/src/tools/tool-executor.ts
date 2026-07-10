@@ -21,6 +21,8 @@ import {
   readXlsxText,
   verifyOfficeFileChanged,
 } from "./office-edit";
+import { readFileMetadata } from "./file-metadata";
+import { editPlainFile, readPlainFile, verifyPlainFileChanged } from "./plain-file-edit";
 
 const execFileAsync = promisify(execFile);
 
@@ -509,6 +511,55 @@ export async function executeBoardroomTool(toolName: string, args: any, context:
           kind: toolName,
           title,
           fileName: title + "_metadata.json",
+          content: JSON.stringify(data, null, 2),
+          mimeType: "application/json",
+        },
+      ]);
+    } else if (toolName === "read_file_metadata") {
+      if (!args?.filePath) throw new Error(toolName + " needs filePath.");
+      data = await readFileMetadata(args);
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: title + "_file_metadata.json",
+          content: JSON.stringify(data, null, 2),
+          mimeType: "application/json",
+        },
+      ]);
+    } else if (toolName === "read_plain_file") {
+      if (!args?.filePath) throw new Error(toolName + " needs filePath.");
+      data = await readPlainFile(args);
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: title + "_plain_text.json",
+          content: JSON.stringify(data, null, 2),
+          mimeType: "application/json",
+        },
+      ]);
+    } else if (toolName === "edit_plain_file") {
+      if (!args?.filePath) throw new Error(toolName + " needs filePath.");
+      const edited = await editPlainFile(args);
+      const buffer = await readFile(edited.outputPath);
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: safeName(edited.outputPath.split(/[\\/]/).pop() || title),
+          content: buffer,
+          mimeType: "text/plain",
+        },
+      ]);
+      data = { ...edited, artifact: artifacts[0] ?? null };
+    } else if (toolName === "verify_plain_file_changed") {
+      data = await verifyPlainFileChanged(args || {});
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: title + "_plain_verify.json",
           content: JSON.stringify(data, null, 2),
           mimeType: "application/json",
         },

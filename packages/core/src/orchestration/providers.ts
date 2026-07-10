@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { toOpenAiToolSchemas } from "../tools/tool-registry";
 import { executeBoardroomTool, ToolExecutionContext } from "../tools/tool-executor";
+import { getOpenAiMaxToolRounds } from "../settings/app-settings";
 
 /**
  * PROVIDER DISPATCH LAYER
@@ -258,7 +259,7 @@ async function runOpenAI(req: LlmTurnRequest): Promise<NormalizedLlmResult> {
     let modelName = req.model;
     let promptTokens = 0;
     let completionTokens = 0;
-    const maxToolRounds = toolSchemas.length ? 4 : 1;
+    const maxToolRounds = toolSchemas.length ? await getOpenAiMaxToolRounds() : 1;
 
     for (let round = 0; round < maxToolRounds; round++) {
       const requestBody = { ...body, messages };

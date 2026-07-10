@@ -31,6 +31,8 @@ from uuid import uuid4
 
 
 OFFICE_EXTENSIONS = {".docx", ".xlsx", ".pptx"}
+PLAIN_EDITABLE_EXTENSIONS = {".csv", ".html", ".json", ".md", ".rtf", ".txt", ".xml"}
+SUPPORTED_EDITABLE_EXTENSIONS = OFFICE_EXTENSIONS | PLAIN_EDITABLE_EXTENSIONS
 TEMP_SUFFIXES = {
     ".crdownload",
     ".download",
@@ -340,7 +342,7 @@ def write_json(path: Path, payload: dict[str, Any] | list[Any]) -> None:
 def build_dispatch_queue(manifest: dict[str, Any], agent_name: str) -> list[dict[str, Any]]:
     queue = []
     for item in manifest["files"]:
-        if item["extension"].lower() not in OFFICE_EXTENSIONS:
+        if item["extension"].lower() not in SUPPORTED_EDITABLE_EXTENSIONS:
             continue
         queue.append({
             "sessionId": manifest["batchId"],

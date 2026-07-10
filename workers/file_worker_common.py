@@ -15,6 +15,8 @@ DEFAULT_SOURCE_FOLDER = Path(r"C:\Users\raych\OneDrive\Documents\filedump")
 DEFAULT_WORKING_DIRECTORY = Path(r"C:\Users\raych\OneDrive\Documents\filedumpworkingdirectory")
 TEMP_SUFFIXES = {".crdownload", ".download", ".part", ".partial", ".tmp"}
 OFFICE_EXTENSIONS = {".docx", ".xlsx", ".pptx"}
+PLAIN_EDITABLE_EXTENSIONS = {".csv", ".html", ".json", ".md", ".rtf", ".txt", ".xml"}
+SUPPORTED_EDITABLE_EXTENSIONS = OFFICE_EXTENSIONS | PLAIN_EDITABLE_EXTENSIONS
 
 TYPE_BY_EXTENSION = {
     ".csv": ("table", "text/csv"),

@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { access, mkdir, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { prisma, ModelProvider, WorkflowMode, WorkflowNodeType } from "@repo/database";
-import { defaultReportOutputDir, getReportOutputDir, logAppEvent, sessionLogDir, setReportOutputDir } from "@repo/core";
+import { DEFAULT_OPENAI_MAX_TOOL_ROUNDS, defaultReportOutputDir, getOpenAiMaxToolRounds, getReportOutputDir, logAppEvent, sessionLogDir, setOpenAiMaxToolRounds, setReportOutputDir } from "@repo/core";
 
 export const adminRouter = Router();
 
@@ -563,10 +563,13 @@ function scriptConnectionPayload(connection: any, workflowId: string, nodeIds: M
 
 adminRouter.get("/settings", async (_req, res) => {
   const reportOutputDir = await getReportOutputDir();
+  const openAiMaxToolRounds = await getOpenAiMaxToolRounds();
   res.json({
     settings: {
       reportOutputDir,
       defaultReportOutputDir: defaultReportOutputDir(),
+      openAiMaxToolRounds,
+      defaultOpenAiMaxToolRounds: DEFAULT_OPENAI_MAX_TOOL_ROUNDS,
     },
   });
 });
@@ -574,11 +577,14 @@ adminRouter.get("/settings", async (_req, res) => {
 adminRouter.patch("/settings", async (req, res) => {
   try {
     const reportOutputDir = await setReportOutputDir(String(req.body.reportOutputDir ?? ""));
-    await logAppEvent("ADMIN_SETTINGS_UPDATED", { reportOutputDir });
+    const openAiMaxToolRounds = await setOpenAiMaxToolRounds(req.body.openAiMaxToolRounds ?? DEFAULT_OPENAI_MAX_TOOL_ROUNDS);
+    await logAppEvent("ADMIN_SETTINGS_UPDATED", { reportOutputDir, openAiMaxToolRounds });
     res.json({
       settings: {
         reportOutputDir,
         defaultReportOutputDir: defaultReportOutputDir(),
+        openAiMaxToolRounds,
+        defaultOpenAiMaxToolRounds: DEFAULT_OPENAI_MAX_TOOL_ROUNDS,
       },
     });
   } catch (error: any) {

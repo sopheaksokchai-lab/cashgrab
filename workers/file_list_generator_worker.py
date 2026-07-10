@@ -6,7 +6,7 @@ from pathlib import Path
 
 from file_worker_common import (
     DEFAULT_WORKING_DIRECTORY,
-    OFFICE_EXTENSIONS,
+    SUPPORTED_EDITABLE_EXTENSIONS,
     file_id_for,
     file_type_for,
     now_iso,
@@ -79,7 +79,7 @@ def main() -> int:
             "mimeType": mime_type,
             "sizeBytes": info.st_size,
             "sha256": digest,
-            "processable": extension in OFFICE_EXTENSIONS,
+            "processable": extension in SUPPORTED_EDITABLE_EXTENSIONS,
             "processingStatus": "UNPROCESSED",
             "claimedAt": None,
             "processedAt": None,

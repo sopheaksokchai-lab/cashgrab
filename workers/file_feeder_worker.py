@@ -78,9 +78,9 @@ def claim_next_file(state: dict[str, Any], include_non_office: bool) -> dict[str
     for file_entry in state.get("files", []):
         if file_entry.get("processingStatus") in {"PROCESSED", "SKIPPED", "FAILED"}:
             continue
-        if not include_non_office and not file_entry.get("processable"):
+        if not file_entry.get("processable"):
             file_entry["processingStatus"] = "SKIPPED"
-            file_entry["outputSummary"] = "Skipped by feeder: non-Office file."
+            file_entry["outputSummary"] = "Skipped by feeder: unsupported file type."
             continue
         file_entry["processingStatus"] = "CLAIMED"
         file_entry["claimedAt"] = now_iso()

@@ -33,7 +33,7 @@ export { AgentFactory } from "./agents/factory";
 
 // Logging
 export { APP_RUN_ID, logAppEvent, logSessionEvent, sessionLogDir, sessionOutputsDir, writeLlmExchangeLog, writeSessionSummary, writeTaskOutputFile } from "./logging/file-logger";
-export { defaultReportOutputDir, getAppSetting, getReportOutputDir, setAppSetting, setReportOutputDir } from "./settings/app-settings";
+export { DEFAULT_OPENAI_MAX_TOOL_ROUNDS, defaultReportOutputDir, getAppSetting, getOpenAiMaxToolRounds, getReportOutputDir, normalizeOpenAiMaxToolRounds, setAppSetting, setOpenAiMaxToolRounds, setReportOutputDir } from "./settings/app-settings";
 export { exportFinalReport } from "./reports/final-report-exporter";
 export { saveSessionArtifact } from "./artifacts/artifact-runtime";
 export type { SavedArtifact, SaveArtifactInput } from "./artifacts/artifact-runtime";

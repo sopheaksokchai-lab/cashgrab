@@ -23,9 +23,11 @@ export async function refreshProviderAccounts() {
 export function renderProviderAccounts() {
   const rows = state.providerAccounts.length ? state.providerAccounts.map(accountRow).join('') : '<tr><td colspan="9">No provider accounts configured. Defaults still read the normal .env keys.</td></tr>';
   const reportOutputDir = state.appSettings.reportOutputDir || state.appSettings.defaultReportOutputDir || '';
+  const openAiMaxToolRounds = state.appSettings.openAiMaxToolRounds || state.appSettings.defaultOpenAiMaxToolRounds || 8;
   const html = '<div class="dashboard-grid">'
     + '<div class="info-box bevel-in wide"><h4>Options</h4>'
     + '<label>Final Report Output Folder<input class="editor-input" id="reportOutputDir" value="' + esc(reportOutputDir) + '" placeholder="' + esc(state.appSettings.defaultReportOutputDir || '') + '"></label>'
+    + '<label>OpenAI Max Tool Rounds<input class="editor-input" id="openAiMaxToolRounds" type="number" min="1" max="50" step="1" value="' + esc(openAiMaxToolRounds) + '"></label>'
     + '<p>Completed workflow reports will be copied here as final-report.md, combined-output.csv, and metadata.json. Session logs stay in the logs folder.</p>'
     + '<button class="mini-btn" data-action="saveAppSettings">Save Options</button> <span id="appSettingsStatus" class="editor-status">Ready.</span>'
     + '</div>'
@@ -62,7 +64,10 @@ function optionalInt(id) { const v = value(id); return v ? Number(v) : null; }
 export async function saveAppSettings() {
   try {
     settingsStatus('Saving options...');
-    const data = await api.saveSettings({ reportOutputDir: value('reportOutputDir').trim() });
+    const data = await api.saveSettings({
+      reportOutputDir: value('reportOutputDir').trim(),
+      openAiMaxToolRounds: optionalInt('openAiMaxToolRounds') || 8
+    });
     state.appSettings = data.settings || {};
     renderProviderAccounts();
     settingsStatus('Saved.');
