@@ -19,6 +19,8 @@ export interface LaunchRunOptions {
   mode?: "workflow" | "direct";
   agent?: string;
   workflowId?: string;
+  entryNodeId?: string;
+  runtimeMemoryOverride?: Record<string, any>;
   triggerId?: string | null;
   runMode?: string;
 }
@@ -60,13 +62,25 @@ export function launchRun(options: LaunchRunOptions) {
     runMode: options.runMode ?? mode,
     agent: options.agent ?? null,
     workflowId: options.workflowId ?? null,
+    entryNodeId: options.entryNodeId ?? null,
+    runtimeMemory: options.runtimeMemoryOverride
+      ? {
+          source: options.runtimeMemoryOverride.source ?? null,
+          fileName: options.runtimeMemoryOverride.fileName ?? null,
+          fields: options.runtimeMemoryOverride.fields ?? null,
+          mergeMode: options.runtimeMemoryOverride.mergeMode ?? null,
+        }
+      : null,
     triggerId: options.triggerId ?? null,
   });
 
   const run =
     mode === "direct"
       ? runner.runDirectTurn(options.agent ?? "support-agent", options.message)
-      : runner.runWorkflow(options.message, options.agent ?? "router-agent", options.workflowId);
+      : runner.runWorkflow(options.message, options.agent ?? "router-agent", options.workflowId, {
+          entryNodeId: options.entryNodeId,
+          runtimeMemoryOverride: options.runtimeMemoryOverride,
+        });
 
   const tracked = run
     .catch(async (error: any) => {

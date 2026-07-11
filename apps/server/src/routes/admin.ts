@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { access, mkdir, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { prisma, ModelProvider, WorkflowMode, WorkflowNodeType } from "@repo/database";
-import { DEFAULT_OPENAI_MAX_TOOL_ROUNDS, defaultReportOutputDir, getOpenAiMaxToolRounds, getReportOutputDir, logAppEvent, logRoot, sessionLogDir, setOpenAiMaxToolRounds, setReportOutputDir } from "@repo/core";
+import { BOARDROOM_TOOLS, DEFAULT_OPENAI_MAX_TOOL_ROUNDS, defaultReportOutputDir, getOpenAiMaxToolRounds, getReportOutputDir, logAppEvent, logRoot, sessionLogDir, setOpenAiMaxToolRounds, setReportOutputDir } from "@repo/core";
 
 export const adminRouter = Router();
 
@@ -892,6 +892,17 @@ adminRouter.delete("/workflow-connections/:id", async (req, res) => {
 adminRouter.get("/agents", async (_req, res) => {
   const agents = await prisma.agentConfig.findMany({ include: { providerAccount: true, organizationUnit: true }, orderBy: { name: "asc" } });
   res.json({ agents });
+});
+
+adminRouter.get("/tools", async (_req, res) => {
+  res.json({
+    tools: BOARDROOM_TOOLS.map((tool) => ({
+      id: tool.id,
+      label: tool.label,
+      description: tool.description,
+      parameters: tool.parameters,
+    })),
+  });
 });
 
 adminRouter.post("/agents", async (req, res) => {

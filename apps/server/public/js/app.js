@@ -12,9 +12,9 @@ import { handleScriptImportFile, importScriptBlueprint, renderScriptImport } fro
 import { createProviderAccount, deleteProviderAccount, refreshProviderAccounts, renderHotkeys, resetHotkeys, saveAppSettings } from './views/settings.js';
 import { addHumanMobileDevice, approveHumanTask, bootstrapDataHub, createFileSource, createMappingRule, extractFileSource, registerLocalHumanDevice, renderDataHub, respondHumanTask, scanFileSource } from './views/data-hub.js';
 import { renderIntegrations, saveConnector, syncConnector, testConnector } from './views/integrations.js';
-import { createLineConfig, createWorkflowConfig, createWorkflowConnection, createWorkflowNode, createWorkflowTrigger, deleteLineConfig, deleteSelectedWorkflowNode, deleteWorkflowConfig, deleteWorkflowConnection, deleteWorkflowNode, deleteWorkflowTrigger, drawWorkflowLines, fillLineEditor, fireWorkflowTrigger, newLineDraft, newWorkflowNodeDraft, renderFactoryStatus, renderWorkflowCanvases, renderWorkflowTable, renderWorkflowTriggers, saveLineConfig, saveWorkflowNode, selectWorkflowNode, setSelectedWorkflow, showWorkflowError, syncLineRuleControls, syncWorkflowOptionalDisplays, validateWorkflow } from './views/workflows.js';
+import { createLineConfig, createWorkflowConfig, createWorkflowConnection, createWorkflowNode, createWorkflowTrigger, deleteLineConfig, deleteSelectedWorkflowNode, deleteWorkflowConfig, deleteWorkflowConnection, deleteWorkflowNode, deleteWorkflowTrigger, drawWorkflowLines, fillLineEditor, fireWorkflowTrigger, newLineDraft, newWorkflowConnectionDraft, newWorkflowNodeDraft, renderFactoryStatus, renderWorkflowCanvases, renderWorkflowTable, renderWorkflowTriggers, saveLineConfig, saveWorkflowConnection, saveWorkflowNode, selectWorkflowConnection, selectWorkflowNode, setSelectedWorkflow, showWorkflowError, syncLineRuleControls, syncWorkflowOptionalDisplays, validateWorkflow } from './views/workflows.js';
 import { addPromptFiles, addPromptFolder, closeAgentPicker, handlePromptAttachmentInput, openAgentPicker, openOutputFolder, sendOutputToAgent, sendWorkflowPrompt } from './components/prompt-console.js';
-import { addWorkflowLaunchFiles, addWorkflowLaunchFolder, closeWorkflowLauncher, handleWorkflowLaunchAttachmentInput, openWorkflowLauncher, selectWorkflowForLaunch, selectWorkflowLaunchAgent, startWorkflowLaunch } from './components/workflow-launcher.js';
+import { addWorkflowLaunchFiles, addWorkflowLaunchFolder, chooseWorkflowLaunchMemory, clearWorkflowLaunchMemory, closeWorkflowLauncher, handleWorkflowLaunchAttachmentInput, handleWorkflowLaunchMemoryInput, openWorkflowLauncher, selectWorkflowForLaunch, selectWorkflowLaunchAgent, startWorkflowLaunch, toggleWorkflowLaunchMemoryField } from './components/workflow-launcher.js';
 import { closeSessionKiller, killSelectedSession, openSessionKiller } from './components/session-killer.js';
 
 async function openFullPrompt(source) {
@@ -59,6 +59,7 @@ async function refreshWorkflow(options = {}) {
         : (state.workflows[0]?.id || '');
     }
     state.workflowGraph = normalizeWorkflowGraph(await api.workflow(state.selectedWorkflowId));
+    state.tools = (await api.adminTools()).tools || [];
     state.workflowLines = state.workflowGraph.model === 'nodes'
       ? (state.workflowGraph.connections || []).map(connection => ({ ...connection, lineType: 'CONNECTOR' }))
       : (state.workflowGraph.lines || []);
@@ -152,6 +153,9 @@ function registerDashboardActions() {
     newWorkflowNodeDraft: { label: 'New Workflow Node Draft', group: 'Workflow Editor', key: '', hotkey: false, run: newWorkflowNodeDraft },
     deleteSelectedWorkflowNode: { label: 'Delete Selected Workflow Node', group: 'Workflow Editor', key: '', hotkey: false, run: deleteSelectedWorkflowNode },
     createWorkflowConnection: { label: 'Create Workflow Connector', group: 'Workflow Editor', key: '', hotkey: false, run: async () => { await createWorkflowConnection(); await refreshWorkflow({ renderEditor: true }); } },
+    saveWorkflowConnection: { label: 'Save Workflow Connector', group: 'Workflow Editor', key: '', hotkey: false, run: saveWorkflowConnection },
+    selectWorkflowConnection: { label: 'Select Workflow Connector', group: 'Workflow Editor', key: '', hotkey: false, run: selectWorkflowConnection },
+    newWorkflowConnectionDraft: { label: 'New Workflow Connector Draft', group: 'Workflow Editor', key: '', hotkey: false, run: newWorkflowConnectionDraft },
     deleteWorkflowNode: { label: 'Delete Workflow Node', group: 'Workflow Editor', key: '', hotkey: false, run: async source => { await deleteWorkflowNode(source); await refreshWorkflow({ renderEditor: true }); } },
     deleteWorkflowConnection: { label: 'Delete Workflow Connector', group: 'Workflow Editor', key: '', hotkey: false, run: async source => { await deleteWorkflowConnection(source); await refreshWorkflow({ renderEditor: true }); } },
     newLineDraft: { label: 'New Workflow Line Draft', group: 'Workflow Editor', key: 'Alt+N', run: newLineDraft },
@@ -179,6 +183,8 @@ function registerDashboardActions() {
     addPromptFolder: { label: 'Prompt Add Folder', group: 'Prompt Console', key: 'Ctrl+Shift+F', run: addPromptFolder },
     addWorkflowLaunchFiles: { label: 'Workflow Prompt Add Files', group: 'Primary Actions', key: '', hotkey: false, run: addWorkflowLaunchFiles },
     addWorkflowLaunchFolder: { label: 'Workflow Prompt Add Folder', group: 'Primary Actions', key: '', hotkey: false, run: addWorkflowLaunchFolder },
+    chooseWorkflowLaunchMemory: { label: 'Workflow Choose Memory', group: 'Primary Actions', key: '', hotkey: false, run: chooseWorkflowLaunchMemory },
+    clearWorkflowLaunchMemory: { label: 'Workflow Clear Memory', group: 'Primary Actions', key: '', hotkey: false, run: clearWorkflowLaunchMemory },
     openOutputFolder: { label: 'Open Output Folder', group: 'Prompt Console', key: '', hotkey: false, run: openOutputFolder },
     sendWorkflowPrompt: { label: 'Send Prompt To Agent', group: 'Prompt Console', key: 'Ctrl+Enter', run: sendWorkflowPrompt },
     sendOutputToAgent: { label: 'Send Output To Agent', group: 'Prompt Console', key: 'Ctrl+Shift+Enter', run: openAgentPicker },
@@ -223,6 +229,8 @@ function bindEvents() {
     if (event.target.id === 'lineRuleOperator') { syncLineRuleControls(); return; }
     if (event.target.id === 'scriptImportFile') { handleScriptImportFile(event.target); return; }
     if (event.target.id === 'workflowLaunchFileInput' || event.target.id === 'workflowLaunchFolderInput') { handleWorkflowLaunchAttachmentInput(event.target); return; }
+    if (event.target.id === 'workflowLaunchMemoryInput') { handleWorkflowLaunchMemoryInput(event.target); return; }
+    if (event.target.matches('.workflow-memory-check')) { toggleWorkflowLaunchMemoryField(event.target); return; }
     if (event.target.matches('.hidden-file-input')) handlePromptAttachmentInput(event.target);
   });
   document.addEventListener('input', event => {

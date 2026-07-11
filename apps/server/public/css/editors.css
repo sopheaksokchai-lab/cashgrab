@@ -118,6 +118,15 @@
 .workflow-launch-plus { position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; align-items: center; }
 .workflow-launch-plus .mini-btn { margin-top: 0; min-width: 0; }
 .icon-mini { min-height: 24px; padding: 2px 6px; font-size: 10px; }
+.workflow-launch-memory { margin-top: 8px; padding: 8px; background: #171717; }
+.workflow-launch-memory-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.workflow-launch-memory-head b { color: var(--yellow); font-size: 11px; margin-right: auto; }
+.workflow-launch-memory-summary { margin-top: 6px; color: var(--muted); font-family: Consolas, monospace; font-size: 10px; }
+.workflow-launch-memory-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 5px; margin-top: 6px; max-height: 116px; overflow: auto; }
+.workflow-launch-memory-field { display: grid; grid-template-columns: 18px 1fr; gap: 6px; align-items: start; padding: 5px; background: #101010; border: 1px solid #333; color: #d7d7d7; font-size: 10px; }
+.workflow-launch-memory-field input { accent-color: #2ecc40; margin-top: 1px; }
+.workflow-launch-memory-field b { display: block; color: #c7e5df; font-size: 10px; overflow-wrap: anywhere; }
+.workflow-launch-memory-field small { display: block; color: var(--muted); font-size: 9px; }
 .workflow-launch-actions { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
 .workflow-launch-actions .mini-btn { margin-top: 0; min-width: 86px; }
 .workflow-launch-empty { color: var(--red); font-family: Consolas, monospace; padding: 8px; }

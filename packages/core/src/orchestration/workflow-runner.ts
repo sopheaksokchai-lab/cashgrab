@@ -39,6 +39,8 @@ interface ProcessedWorkflowNodeTask {
   finalAgentId: string;
   finalPayload: OrchestrationPayload;
   finalMessage: string;
+  nodeName?: string;
+  nodeType?: string;
   pausedForHuman?: boolean;
 }
 
@@ -46,6 +48,20 @@ interface NodeInputBuilderConfig {
   collectFields?: SessionFieldCollectorConfig | SessionFieldCollectorConfig[];
   mergeMode?: "merge_top_level" | "replace_payload" | "under_key";
   targetKey?: string;
+}
+
+interface RuntimeMemoryOverride {
+  source?: string;
+  fileName?: string;
+  fields?: string[];
+  mergeMode?: "merge_top_level" | "replace_payload" | "under_key";
+  targetKey?: string;
+  payload?: any;
+}
+
+interface WorkflowLaunchOptions {
+  entryNodeId?: string;
+  runtimeMemoryOverride?: RuntimeMemoryOverride;
 }
 
 export function extractPayload(content: string): OrchestrationPayload {
@@ -220,6 +236,25 @@ function humanPrompt(action: string, prompt?: string) {
   return cleanPrompt || "Human responded without extra instructions. Continue using the previous payload.";
 }
 
+function nodeCompletionSummary(results: ProcessedWorkflowNodeTask[]) {
+  return results
+    .filter((result) => result.terminal && !result.pausedForHuman)
+    .map((result) => ({
+      nodeName: result.nodeName || result.finalPayload?.nodeName || result.finalAgentId,
+      nodeType: result.nodeType || result.finalPayload?.nodeType || null,
+      status: result.finalPayload?.status || "COMPLETED",
+      message: result.finalMessage || "completed",
+      outputFile: (result.finalPayload as any)?.outputFile ?? null,
+    }));
+}
+
+function appendCompletionSummary(message: string, completions: any[]) {
+  if (!completions.length) return message;
+  const lines = completions.map((completion) => `${completion.nodeName}: completed`);
+  const base = String(message || "").trim();
+  return (base ? base + "\n\n" : "") + lines.join("\n");
+}
+
 export class WorkflowRunner {
   private readonly sessionId: string;
   private readonly orchestrator: MultiAgentOrchestrator;
@@ -235,12 +270,13 @@ export class WorkflowRunner {
   public async runWorkflow(
     userMessage: string,
     entryAgentName = "router-agent",
-    workflowId?: string
+    workflowId?: string,
+    options: WorkflowLaunchOptions = {}
   ): Promise<WorkflowRunResult> {
     await logSessionEvent(this.sessionId, "WORKFLOW_STARTED", { mode: "workflow", workflowId: workflowId ?? null, entryAgentName, userMessage });
     assertSessionNotCancelled(this.sessionId);
     if (workflowId && await this.hasNodeWorkflow(workflowId)) {
-      return this.runNodeWorkflow(userMessage, entryAgentName, workflowId);
+      return this.runNodeWorkflow(userMessage, entryAgentName, workflowId, options);
     }
     const entryAgent = await this.factory.createAgentContext(entryAgentName);
     await this.recordUserMessage(entryAgent.id, userMessage, workflowId);
@@ -357,8 +393,8 @@ export class WorkflowRunner {
     return count > 0;
   }
 
-  private async runNodeWorkflow(userMessage: string, entryAgentName: string, workflowId: string): Promise<WorkflowRunResult> {
-    const entryNode = await this.resolveEntryNode(workflowId, entryAgentName);
+  private async runNodeWorkflow(userMessage: string, entryAgentName: string, workflowId: string, options: WorkflowLaunchOptions = {}): Promise<WorkflowRunResult> {
+    const entryNode = await this.resolveEntryNode(workflowId, entryAgentName, options.entryNodeId);
     if (!entryNode) throw new Error("Node workflow has no entry node.");
     if (entryNode.nodeType === "AGENT" && entryNode.agentId) {
       await this.recordUserMessage(entryNode.agentId, userMessage, workflowId);
@@ -371,7 +407,11 @@ export class WorkflowRunner {
         nodeId: entryNode.id,
         branchKey: "root",
         status: "PENDING",
-        inputPayload: { userMessage, status: "USER_INPUT" } as any,
+        inputPayload: {
+          userMessage,
+          status: "USER_INPUT",
+          ...(options.runtimeMemoryOverride ? { runtimeMemoryOverride: options.runtimeMemoryOverride } : {}),
+        } as any,
       },
     });
 
@@ -441,13 +481,17 @@ export class WorkflowRunner {
     return result;
   }
 
-  private async resolveEntryNode(workflowId: string, entryAgentName: string) {
+  private async resolveEntryNode(workflowId: string, entryAgentName: string, entryNodeId?: string) {
     const nodes = await (prisma as any).workflowNode.findMany({
       where: { workflowId, isActive: true },
       include: { agent: true },
       orderBy: [{ isEntry: "desc" }, { positionY: "asc" }, { positionX: "asc" }, { name: "asc" }],
     });
     if (!nodes.length) return null;
+    if (entryNodeId) {
+      const byNodeId = nodes.find((node: any) => node.id === entryNodeId);
+      if (byNodeId) return byNodeId;
+    }
     const byAgentName = nodes.find((node: any) => node.nodeType === "AGENT" && node.agent?.name === entryAgentName);
     if (byAgentName) return byAgentName;
     const explicitEntry = nodes.find((node: any) => node.isEntry);
@@ -463,6 +507,7 @@ export class WorkflowRunner {
     let finalPayload: OrchestrationPayload = { status: "UNKNOWN" };
     let finalMessage = "";
     let pausedForHuman = false;
+    const terminalResults: ProcessedWorkflowNodeTask[] = [];
     const concurrency = workflowConcurrency();
     await logSessionEvent(this.sessionId, "NODE_WORKFLOW_CONCURRENCY_SET", { concurrency });
 
@@ -483,7 +528,21 @@ export class WorkflowRunner {
         finalPayload = result.finalPayload;
         finalMessage = result.finalMessage;
         if (result.pausedForHuman) pausedForHuman = true;
+        if (result.terminal) terminalResults.push(result);
         queue.push(...result.childTasks);
+      }
+    }
+
+    const completions = nodeCompletionSummary(terminalResults);
+    if (completions.length > 1) {
+      const finalCompletionName = terminalResults.at(-1)?.nodeName || terminalResults.at(-1)?.finalPayload?.nodeName || terminalResults.at(-1)?.finalAgentId;
+      const extraCompletions = completions.filter((completion) => completion.nodeName !== finalCompletionName);
+      if (extraCompletions.length) {
+        finalPayload = {
+          ...finalPayload,
+          completedNodes: completions,
+        };
+        finalMessage = appendCompletionSummary(finalMessage, extraCompletions);
       }
     }
 
@@ -520,30 +579,42 @@ export class WorkflowRunner {
   }
 
   private async prepareNodeTaskInput(task: any, node: any, workflowId: string) {
+    const runtimeMemory = task.inputPayload?.runtimeMemoryOverride as RuntimeMemoryOverride | undefined;
     const builder = node.config?.inputBuilder as NodeInputBuilderConfig | undefined;
-    if (!builder?.collectFields) return task;
+    if (!runtimeMemory?.payload && !builder?.collectFields) return task;
 
-    const collectors = Array.isArray(builder.collectFields) ? builder.collectFields : [builder.collectFields];
     let collected: any = {};
-    for (const collector of collectors) {
-      const result = await collectSessionFields(collector, {
-        sessionId: this.sessionId,
-        workflowId,
-        currentNodeId: node.id,
-        currentTaskId: task.id,
-        incomingPayload: task.inputPayload,
-      });
-      collected = { ...collected, ...result };
+    const collectors = builder?.collectFields
+      ? (Array.isArray(builder.collectFields) ? builder.collectFields : [builder.collectFields])
+      : [];
+    if (runtimeMemory?.payload && typeof runtimeMemory.payload === "object") {
+      collected = runtimeMemory.payload;
+    } else {
+      for (const collector of collectors) {
+        const result = await collectSessionFields(collector, {
+          sessionId: this.sessionId,
+          workflowId,
+          currentNodeId: node.id,
+          currentTaskId: task.id,
+          incomingPayload: task.inputPayload,
+        });
+        collected = { ...collected, ...result };
+      }
     }
 
-    const inputPayload = task.inputPayload && typeof task.inputPayload === "object" && !Array.isArray(task.inputPayload)
+    const rawInputPayload = task.inputPayload && typeof task.inputPayload === "object" && !Array.isArray(task.inputPayload)
       ? task.inputPayload
       : { content: task.inputPayload };
+    const { runtimeMemoryOverride: _runtimeMemoryOverride, ...inputPayload } = rawInputPayload;
+    const mergeMode = runtimeMemory?.payload
+      ? (runtimeMemory.mergeMode || "replace_payload")
+      : (builder?.mergeMode || "merge_top_level");
+    const targetKey = runtimeMemory?.targetKey || builder?.targetKey || "inputBuilder";
     const preparedPayload =
-      builder.mergeMode === "replace_payload"
+      mergeMode === "replace_payload"
         ? collected
-        : builder.mergeMode === "under_key"
-          ? { ...inputPayload, [builder.targetKey || "inputBuilder"]: collected }
+        : mergeMode === "under_key"
+          ? { ...inputPayload, [targetKey]: collected }
           : { ...inputPayload, ...collected };
 
     const inputBuilderLog = await writeTaskOutputFile(this.sessionId, {
@@ -558,8 +629,11 @@ export class WorkflowRunner {
           nodeName: node.name,
           taskId: task.id,
           workflowId,
-          mergeMode: builder.mergeMode || "merge_top_level",
-          targetKey: builder.targetKey || null,
+          source: runtimeMemory?.payload ? "runtime_memory_override" : "node_input_builder",
+          memoryFileName: runtimeMemory?.fileName || null,
+          selectedFields: runtimeMemory?.fields || null,
+          mergeMode,
+          targetKey: mergeMode === "under_key" ? targetKey : null,
           collectors,
           incomingPayload: inputPayload,
           collected,
@@ -578,11 +652,13 @@ export class WorkflowRunner {
       nodeId: node.id,
       nodeName: node.name,
       taskId: task.id,
-      mergeMode: builder.mergeMode || "merge_top_level",
+      source: runtimeMemory?.payload ? "runtime_memory_override" : "node_input_builder",
+      memoryFileName: runtimeMemory?.fileName || null,
+      mergeMode,
       collectedKeys: Object.keys(collected),
       payloadLogPath: inputBuilderLog?.logPath ?? null,
     });
-    return { ...task, inputPayload: preparedPayload };
+    return { ...task, inputPayload: preparedPayload, runtimeMemoryMergeMode: runtimeMemory?.payload ? mergeMode : null };
   }
 
   private async processAgentNodeTask(task: any, node: any, workflowId: string): Promise<ProcessedWorkflowNodeTask> {
@@ -590,7 +666,8 @@ export class WorkflowRunner {
     const agent = await this.factory.createAgentContextById(node.agentId);
     const memoryOptions = this.contextMemoryOptions(agent);
     const inputBuilder = node.config?.inputBuilder as NodeInputBuilderConfig | undefined;
-    if (inputBuilder?.mergeMode === "replace_payload") {
+    const runtimeMemoryMergeMode = task.runtimeMemoryMergeMode;
+    if (runtimeMemoryMergeMode === "replace_payload" || inputBuilder?.mergeMode === "replace_payload") {
       memoryOptions.contextMode = "TASK_ONLY";
       await logSessionEvent(this.sessionId, "NODE_CONTEXT_HISTORY_SUPPRESSED", {
         nodeId: node.id,
@@ -627,7 +704,7 @@ export class WorkflowRunner {
     });
 
     const childTasks = await this.createNodeChildren(node, task, finalPayload, workflowId);
-    return { turnCount: 1, childTasks, terminal: !childTasks.length, finalAgentId: agent.id, finalPayload, finalMessage };
+    return { turnCount: 1, childTasks, terminal: !childTasks.length, finalAgentId: agent.id, finalPayload, finalMessage, nodeName: node.name, nodeType: node.nodeType };
   }
 
   private async processHumanNodeTask(task: any, node: any, workflowId: string): Promise<ProcessedWorkflowNodeTask> {
@@ -644,7 +721,7 @@ export class WorkflowRunner {
         data: { status: "COMPLETED", outputPayload: finalPayload as any, completedAt: new Date() },
       });
       const childTasks = await this.createNodeChildren(node, task, finalPayload, workflowId);
-      return { turnCount: 0, childTasks, terminal: !childTasks.length, finalAgentId: "human:" + node.id, finalPayload, finalMessage: finalPayload.humanPrompt || "Human response received." };
+      return { turnCount: 0, childTasks, terminal: !childTasks.length, finalAgentId: "human:" + node.id, finalPayload, finalMessage: finalPayload.humanPrompt || "Human response received.", nodeName: node.name, nodeType: node.nodeType };
     }
 
     await this.createHumanNodeWaitTask({ node, task, workflowId, selectedPayload: task.inputPayload });
@@ -659,6 +736,8 @@ export class WorkflowRunner {
       finalAgentId: "human:" + node.id,
       finalPayload: { status: "WAITING_FOR_HUMAN", nodeId: node.id },
       finalMessage: "Waiting for human input.",
+      nodeName: node.name,
+      nodeType: node.nodeType,
       pausedForHuman: true,
     };
   }
@@ -681,14 +760,14 @@ export class WorkflowRunner {
     for (const input of completedInputs) distinctInputs.set(input.branchKey || input.connectionId || input.id, input);
     if (distinctInputs.size < requiredCount) {
       await logSessionEvent(this.sessionId, "NODE_MERGE_WAITING", { nodeId: node.id, mergeGroup, readyCount: distinctInputs.size, requiredCount });
-      return { turnCount: 0, childTasks: [], terminal: false, finalAgentId: "merge:" + node.id, finalPayload: { status: "MERGE_WAITING", readyCount: distinctInputs.size, requiredCount }, finalMessage: "Merge waiting." };
+      return { turnCount: 0, childTasks: [], terminal: false, finalAgentId: "merge:" + node.id, finalPayload: { status: "MERGE_WAITING", readyCount: distinctInputs.size, requiredCount }, finalMessage: "Merge waiting.", nodeName: node.name, nodeType: node.nodeType };
     }
 
     const releaseClaim = await (prisma as any).workflowNodeTask.count({
       where: { sessionId: this.sessionId, workflowId, nodeId: node.id, branchKey: mergeGroup + ":merged" },
     });
     if (releaseClaim) {
-      return { turnCount: 0, childTasks: [], terminal: false, finalAgentId: "merge:" + node.id, finalPayload: { status: "MERGE_ALREADY_RELEASED" }, finalMessage: "Merge already released." };
+      return { turnCount: 0, childTasks: [], terminal: false, finalAgentId: "merge:" + node.id, finalPayload: { status: "MERGE_ALREADY_RELEASED" }, finalMessage: "Merge already released.", nodeName: node.name, nodeType: node.nodeType };
     }
 
     const finalPayload: OrchestrationPayload = { status: "MERGED", mergeGroup, inputs: {}, inputList: [] };
@@ -699,7 +778,7 @@ export class WorkflowRunner {
     }
     await logSessionEvent(this.sessionId, "NODE_MERGE_RELEASED", { nodeId: node.id, mergeGroup, requiredCount, readyCount: distinctInputs.size });
     const childTasks = await this.createNodeChildren(node, { ...task, branchKey: mergeGroup + ":merged" }, finalPayload, workflowId);
-    return { turnCount: 0, childTasks, terminal: !childTasks.length, finalAgentId: "merge:" + node.id, finalPayload, finalMessage: "Merge released." };
+    return { turnCount: 0, childTasks, terminal: !childTasks.length, finalAgentId: "merge:" + node.id, finalPayload, finalMessage: "Merge released.", nodeName: node.name, nodeType: node.nodeType };
   }
 
   private async processToolNodeTask(task: any, node: any, workflowId: string): Promise<ProcessedWorkflowNodeTask> {
@@ -771,7 +850,7 @@ export class WorkflowRunner {
       artifactCount: result.artifacts.length,
     });
     const childTasks = await this.createNodeChildren(node, task, finalPayload, workflowId);
-    return { turnCount: 0, childTasks, terminal: !childTasks.length, finalAgentId: "tool:" + node.id, finalPayload, finalMessage: result.message };
+    return { turnCount: 0, childTasks, terminal: !childTasks.length, finalAgentId: "tool:" + node.id, finalPayload, finalMessage: result.message, nodeName: node.name, nodeType: node.nodeType };
   }
 
   private async processPassThroughNodeTask(task: any, node: any, workflowId: string): Promise<ProcessedWorkflowNodeTask> {
@@ -787,7 +866,7 @@ export class WorkflowRunner {
     });
     await logSessionEvent(this.sessionId, "NODE_PASSTHROUGH_COMPLETED", { nodeId: node.id, nodeType: node.nodeType, nodeName: node.name });
     const childTasks = await this.createNodeChildren(node, task, finalPayload, workflowId);
-    return { turnCount: 0, childTasks, terminal: !childTasks.length, finalAgentId: "node:" + node.id, finalPayload, finalMessage: "Node completed." };
+    return { turnCount: 0, childTasks, terminal: !childTasks.length, finalAgentId: "node:" + node.id, finalPayload, finalMessage: "Node completed.", nodeName: node.name, nodeType: node.nodeType };
   }
 
   private async createNodeChildren(node: any, parentTask: any, payload: OrchestrationPayload, workflowId: string) {

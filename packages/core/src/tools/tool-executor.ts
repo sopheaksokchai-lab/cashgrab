@@ -26,6 +26,14 @@ import { editPlainFile, readPlainFile, verifyPlainFileChanged } from "./plain-fi
 
 const execFileAsync = promisify(execFile);
 
+function pythonWorkerEnv() {
+  return {
+    ...process.env,
+    PYTHONIOENCODING: process.env.PYTHONIOENCODING || "utf-8",
+    PYTHONUTF8: process.env.PYTHONUTF8 || "1",
+  };
+}
+
 export interface ToolExecutionContext {
   sessionId: string;
   agentId?: string | null;
@@ -113,6 +121,7 @@ async function runFileMigrationIntakeWorker(args: any, context: ToolExecutionCon
   const timeoutSeconds = Number(args?.timeoutSeconds || args?.timeout_seconds || 1800);
   const { stdout, stderr } = await execFileAsync(pythonCommand, workerArgs, {
     cwd: process.cwd(),
+    env: pythonWorkerEnv(),
     timeout: Math.max(30, timeoutSeconds + 60) * 1000,
     maxBuffer: 1024 * 1024 * 20,
   });
@@ -139,6 +148,7 @@ async function runPythonJsonWorker(scriptName: string, workerArgs: string[], arg
   const timeoutSeconds = Number(args?.timeoutSeconds || args?.timeout_seconds || 1800);
   const { stdout, stderr } = await execFileAsync(pythonCommand, [scriptPath, ...workerArgs], {
     cwd: resolve(process.cwd(), "workers"),
+    env: pythonWorkerEnv(),
     timeout: Math.max(30, timeoutSeconds + 60) * 1000,
     maxBuffer: 1024 * 1024 * 50,
   });
@@ -252,6 +262,8 @@ function normalizeFootbMacPayload(args: any) {
     stringContentJson.Fixture,
     stringContentJson.matchfixture,
     stringContentJson.fixture,
+    typeof args?.content === "string" ? args.content : "",
+    typeof inputPayload.content === "string" ? inputPayload.content : "",
     inputPayload.userMessage,
     args?.userMessage
   );
@@ -309,6 +321,7 @@ async function runFootbMacAssetsCollectorWorker(args: any) {
   const timeoutSeconds = Number(args?.timeoutSeconds || args?.timeout_seconds || 1800);
   const { stdout, stderr } = await execFileAsync(pythonCommand, workerArgs, {
     cwd: workingDirectory,
+    env: pythonWorkerEnv(),
     timeout: Math.max(30, timeoutSeconds + 60) * 1000,
     maxBuffer: 1024 * 1024 * 50,
   });

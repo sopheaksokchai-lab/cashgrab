@@ -480,6 +480,23 @@ tr:nth-child(even) td {
   box-shadow: 0 24px 70px rgba(15, 23, 42, .24);
 }
 
+.workflow-launch-memory,
+.workflow-launch-memory-field {
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.workflow-launch-memory-head b,
+.workflow-launch-memory-field b {
+  color: #1f3b66;
+}
+
+.workflow-launch-memory-summary,
+.workflow-launch-memory-field small {
+  color: #667085;
+}
+
 .agent-picker-backdrop,
 .full-prompt-backdrop {
   background: rgba(15, 23, 42, .48);

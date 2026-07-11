@@ -11,6 +11,7 @@ export const state = {
   appSettings: {},
   localModels: [],
   workflowTriggers: [],
+  tools: [],
   factoryStatus: null,
   lastRuns: [],
   scriptImport: { fileName: "", script: null },

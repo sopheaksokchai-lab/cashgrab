@@ -17,6 +17,7 @@ export const api = {
   sessionOutputs: sessionId => fetchJSON('/api/sessions/' + encodeURIComponent(sessionId) + '/outputs'),
   sessionFileUrl: (sessionId, path) => '/api/sessions/' + encodeURIComponent(sessionId) + '/file?path=' + encodeURIComponent(path),
   adminAgents: () => fetchJSON('/api/admin/agents'),
+  adminTools: () => fetchJSON('/api/admin/tools'),
   adminWorkflows: () => fetchJSON('/api/admin/workflows'),
   createWorkflow: body => fetchJSON('/api/admin/workflows', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
   updateWorkflow: (id, body) => fetchJSON('/api/admin/workflows/' + encodeURIComponent(id), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),

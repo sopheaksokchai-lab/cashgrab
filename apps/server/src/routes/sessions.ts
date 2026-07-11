@@ -87,10 +87,10 @@ async function listFiles(folder: string, label: string, root: string): Promise<S
 
 /**
  * START A SESSION
- * body: { message: string, mode?: "workflow" | "direct", agent?: string, workflowId?: string }
+ * body: { message: string, mode?: "workflow" | "direct", agent?: string, workflowId?: string, entryNodeId?: string, runtimeMemoryOverride?: object }
  */
 sessionsRouter.post("/", (req, res) => {
-  const { message, mode = "workflow", agent, workflowId } = req.body ?? {};
+  const { message, mode = "workflow", agent, workflowId, entryNodeId, runtimeMemoryOverride } = req.body ?? {};
 
   if (!message || typeof message !== "string") {
     return res.status(400).json({ error: "Field 'message' (string) is required." });
@@ -104,6 +104,8 @@ sessionsRouter.post("/", (req, res) => {
     mode,
     agent,
     workflowId: typeof workflowId === "string" ? workflowId : undefined,
+    entryNodeId: typeof entryNodeId === "string" ? entryNodeId : undefined,
+    runtimeMemoryOverride: runtimeMemoryOverride && typeof runtimeMemoryOverride === "object" ? runtimeMemoryOverride : undefined,
     runMode: mode,
   });
 
@@ -112,11 +114,11 @@ sessionsRouter.post("/", (req, res) => {
 
 /**
  * CONTINUE A SESSION
- * body: { message: string, mode?: "workflow" | "direct", agent?: string, workflowId?: string }
+ * body: { message: string, mode?: "workflow" | "direct", agent?: string, workflowId?: string, entryNodeId?: string, runtimeMemoryOverride?: object }
  */
 sessionsRouter.post("/:sessionId/message", (req, res) => {
   const { sessionId } = req.params;
-  const { message, mode = "workflow", agent, workflowId } = req.body ?? {};
+  const { message, mode = "workflow", agent, workflowId, entryNodeId, runtimeMemoryOverride } = req.body ?? {};
 
   if (!message || typeof message !== "string") {
     return res.status(400).json({ error: "Field 'message' (string) is required." });
@@ -134,6 +136,8 @@ sessionsRouter.post("/:sessionId/message", (req, res) => {
     mode,
     agent,
     workflowId: typeof workflowId === "string" ? workflowId : undefined,
+    entryNodeId: typeof entryNodeId === "string" ? entryNodeId : undefined,
+    runtimeMemoryOverride: runtimeMemoryOverride && typeof runtimeMemoryOverride === "object" ? runtimeMemoryOverride : undefined,
     runMode: mode,
   });
 
