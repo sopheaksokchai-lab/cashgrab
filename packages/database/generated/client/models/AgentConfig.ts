@@ -36,6 +36,8 @@ export type AgentConfigAvgAggregateOutputType = {
   maxCompletionTokens: number | null
   choiceCount: number | null
   topLogprobs: number | null
+  contextMaxMessages: number | null
+  contextMaxWords: number | null
 }
 
 export type AgentConfigSumAggregateOutputType = {
@@ -48,6 +50,8 @@ export type AgentConfigSumAggregateOutputType = {
   maxCompletionTokens: number | null
   choiceCount: number | null
   topLogprobs: number | null
+  contextMaxMessages: number | null
+  contextMaxWords: number | null
 }
 
 export type AgentConfigMinAggregateOutputType = {
@@ -73,6 +77,9 @@ export type AgentConfigMinAggregateOutputType = {
   store: boolean | null
   user: string | null
   serviceTier: string | null
+  contextMode: string | null
+  contextMaxMessages: number | null
+  contextMaxWords: number | null
   systemPrompt: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -101,6 +108,9 @@ export type AgentConfigMaxAggregateOutputType = {
   store: boolean | null
   user: string | null
   serviceTier: string | null
+  contextMode: string | null
+  contextMaxMessages: number | null
+  contextMaxWords: number | null
   systemPrompt: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -137,6 +147,9 @@ export type AgentConfigCountAggregateOutputType = {
   metadata: number
   user: number
   serviceTier: number
+  contextMode: number
+  contextMaxMessages: number
+  contextMaxWords: number
   systemPrompt: number
   allowedTools: number
   createdAt: number
@@ -155,6 +168,8 @@ export type AgentConfigAvgAggregateInputType = {
   maxCompletionTokens?: true
   choiceCount?: true
   topLogprobs?: true
+  contextMaxMessages?: true
+  contextMaxWords?: true
 }
 
 export type AgentConfigSumAggregateInputType = {
@@ -167,6 +182,8 @@ export type AgentConfigSumAggregateInputType = {
   maxCompletionTokens?: true
   choiceCount?: true
   topLogprobs?: true
+  contextMaxMessages?: true
+  contextMaxWords?: true
 }
 
 export type AgentConfigMinAggregateInputType = {
@@ -192,6 +209,9 @@ export type AgentConfigMinAggregateInputType = {
   store?: true
   user?: true
   serviceTier?: true
+  contextMode?: true
+  contextMaxMessages?: true
+  contextMaxWords?: true
   systemPrompt?: true
   createdAt?: true
   updatedAt?: true
@@ -220,6 +240,9 @@ export type AgentConfigMaxAggregateInputType = {
   store?: true
   user?: true
   serviceTier?: true
+  contextMode?: true
+  contextMaxMessages?: true
+  contextMaxWords?: true
   systemPrompt?: true
   createdAt?: true
   updatedAt?: true
@@ -256,6 +279,9 @@ export type AgentConfigCountAggregateInputType = {
   metadata?: true
   user?: true
   serviceTier?: true
+  contextMode?: true
+  contextMaxMessages?: true
+  contextMaxWords?: true
   systemPrompt?: true
   allowedTools?: true
   createdAt?: true
@@ -380,6 +406,9 @@ export type AgentConfigGroupByOutputType = {
   metadata: runtime.JsonValue | null
   user: string | null
   serviceTier: string | null
+  contextMode: string | null
+  contextMaxMessages: number | null
+  contextMaxWords: number | null
   systemPrompt: string
   allowedTools: string[]
   createdAt: Date
@@ -440,6 +469,9 @@ export type AgentConfigWhereInput = {
   metadata?: Prisma.JsonNullableFilter<"AgentConfig">
   user?: Prisma.StringNullableFilter<"AgentConfig"> | string | null
   serviceTier?: Prisma.StringNullableFilter<"AgentConfig"> | string | null
+  contextMode?: Prisma.StringNullableFilter<"AgentConfig"> | string | null
+  contextMaxMessages?: Prisma.IntNullableFilter<"AgentConfig"> | number | null
+  contextMaxWords?: Prisma.IntNullableFilter<"AgentConfig"> | number | null
   systemPrompt?: Prisma.StringFilter<"AgentConfig"> | string
   allowedTools?: Prisma.StringNullableListFilter<"AgentConfig">
   createdAt?: Prisma.DateTimeFilter<"AgentConfig"> | Date | string
@@ -488,6 +520,9 @@ export type AgentConfigOrderByWithRelationInput = {
   metadata?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.SortOrderInput | Prisma.SortOrder
   serviceTier?: Prisma.SortOrderInput | Prisma.SortOrder
+  contextMode?: Prisma.SortOrderInput | Prisma.SortOrder
+  contextMaxMessages?: Prisma.SortOrderInput | Prisma.SortOrder
+  contextMaxWords?: Prisma.SortOrderInput | Prisma.SortOrder
   systemPrompt?: Prisma.SortOrder
   allowedTools?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -539,6 +574,9 @@ export type AgentConfigWhereUniqueInput = Prisma.AtLeast<{
   metadata?: Prisma.JsonNullableFilter<"AgentConfig">
   user?: Prisma.StringNullableFilter<"AgentConfig"> | string | null
   serviceTier?: Prisma.StringNullableFilter<"AgentConfig"> | string | null
+  contextMode?: Prisma.StringNullableFilter<"AgentConfig"> | string | null
+  contextMaxMessages?: Prisma.IntNullableFilter<"AgentConfig"> | number | null
+  contextMaxWords?: Prisma.IntNullableFilter<"AgentConfig"> | number | null
   systemPrompt?: Prisma.StringFilter<"AgentConfig"> | string
   allowedTools?: Prisma.StringNullableListFilter<"AgentConfig">
   createdAt?: Prisma.DateTimeFilter<"AgentConfig"> | Date | string
@@ -587,6 +625,9 @@ export type AgentConfigOrderByWithAggregationInput = {
   metadata?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.SortOrderInput | Prisma.SortOrder
   serviceTier?: Prisma.SortOrderInput | Prisma.SortOrder
+  contextMode?: Prisma.SortOrderInput | Prisma.SortOrder
+  contextMaxMessages?: Prisma.SortOrderInput | Prisma.SortOrder
+  contextMaxWords?: Prisma.SortOrderInput | Prisma.SortOrder
   systemPrompt?: Prisma.SortOrder
   allowedTools?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -632,6 +673,9 @@ export type AgentConfigScalarWhereWithAggregatesInput = {
   metadata?: Prisma.JsonNullableWithAggregatesFilter<"AgentConfig">
   user?: Prisma.StringNullableWithAggregatesFilter<"AgentConfig"> | string | null
   serviceTier?: Prisma.StringNullableWithAggregatesFilter<"AgentConfig"> | string | null
+  contextMode?: Prisma.StringNullableWithAggregatesFilter<"AgentConfig"> | string | null
+  contextMaxMessages?: Prisma.IntNullableWithAggregatesFilter<"AgentConfig"> | number | null
+  contextMaxWords?: Prisma.IntNullableWithAggregatesFilter<"AgentConfig"> | number | null
   systemPrompt?: Prisma.StringWithAggregatesFilter<"AgentConfig"> | string
   allowedTools?: Prisma.StringNullableListFilter<"AgentConfig">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AgentConfig"> | Date | string
@@ -667,6 +711,9 @@ export type AgentConfigCreateInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -715,6 +762,9 @@ export type AgentConfigUncheckedCreateInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -759,6 +809,9 @@ export type AgentConfigUpdateInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -807,6 +860,9 @@ export type AgentConfigUncheckedUpdateInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -853,6 +909,9 @@ export type AgentConfigCreateManyInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -888,6 +947,9 @@ export type AgentConfigUpdateManyMutationInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -925,6 +987,9 @@ export type AgentConfigUncheckedUpdateManyInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -970,6 +1035,9 @@ export type AgentConfigCountOrderByAggregateInput = {
   metadata?: Prisma.SortOrder
   user?: Prisma.SortOrder
   serviceTier?: Prisma.SortOrder
+  contextMode?: Prisma.SortOrder
+  contextMaxMessages?: Prisma.SortOrder
+  contextMaxWords?: Prisma.SortOrder
   systemPrompt?: Prisma.SortOrder
   allowedTools?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -986,6 +1054,8 @@ export type AgentConfigAvgOrderByAggregateInput = {
   maxCompletionTokens?: Prisma.SortOrder
   choiceCount?: Prisma.SortOrder
   topLogprobs?: Prisma.SortOrder
+  contextMaxMessages?: Prisma.SortOrder
+  contextMaxWords?: Prisma.SortOrder
 }
 
 export type AgentConfigMaxOrderByAggregateInput = {
@@ -1011,6 +1081,9 @@ export type AgentConfigMaxOrderByAggregateInput = {
   store?: Prisma.SortOrder
   user?: Prisma.SortOrder
   serviceTier?: Prisma.SortOrder
+  contextMode?: Prisma.SortOrder
+  contextMaxMessages?: Prisma.SortOrder
+  contextMaxWords?: Prisma.SortOrder
   systemPrompt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1039,6 +1112,9 @@ export type AgentConfigMinOrderByAggregateInput = {
   store?: Prisma.SortOrder
   user?: Prisma.SortOrder
   serviceTier?: Prisma.SortOrder
+  contextMode?: Prisma.SortOrder
+  contextMaxMessages?: Prisma.SortOrder
+  contextMaxWords?: Prisma.SortOrder
   systemPrompt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1054,6 +1130,8 @@ export type AgentConfigSumOrderByAggregateInput = {
   maxCompletionTokens?: Prisma.SortOrder
   choiceCount?: Prisma.SortOrder
   topLogprobs?: Prisma.SortOrder
+  contextMaxMessages?: Prisma.SortOrder
+  contextMaxWords?: Prisma.SortOrder
 }
 
 export type AgentConfigListRelationFilter = {
@@ -1392,6 +1470,9 @@ export type AgentConfigCreateWithoutOrganizationUnitInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -1438,6 +1519,9 @@ export type AgentConfigUncheckedCreateWithoutOrganizationUnitInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -1513,6 +1597,9 @@ export type AgentConfigScalarWhereInput = {
   metadata?: Prisma.JsonNullableFilter<"AgentConfig">
   user?: Prisma.StringNullableFilter<"AgentConfig"> | string | null
   serviceTier?: Prisma.StringNullableFilter<"AgentConfig"> | string | null
+  contextMode?: Prisma.StringNullableFilter<"AgentConfig"> | string | null
+  contextMaxMessages?: Prisma.IntNullableFilter<"AgentConfig"> | number | null
+  contextMaxWords?: Prisma.IntNullableFilter<"AgentConfig"> | number | null
   systemPrompt?: Prisma.StringFilter<"AgentConfig"> | string
   allowedTools?: Prisma.StringNullableListFilter<"AgentConfig">
   createdAt?: Prisma.DateTimeFilter<"AgentConfig"> | Date | string
@@ -1548,6 +1635,9 @@ export type AgentConfigCreateWithoutExternalPrincipalMapsInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -1595,6 +1685,9 @@ export type AgentConfigUncheckedCreateWithoutExternalPrincipalMapsInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -1654,6 +1747,9 @@ export type AgentConfigUpdateWithoutExternalPrincipalMapsInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1701,6 +1797,9 @@ export type AgentConfigUncheckedUpdateWithoutExternalPrincipalMapsInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1744,6 +1843,9 @@ export type AgentConfigCreateWithoutRequestedExternalActionsInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -1791,6 +1893,9 @@ export type AgentConfigUncheckedCreateWithoutRequestedExternalActionsInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -1850,6 +1955,9 @@ export type AgentConfigUpdateWithoutRequestedExternalActionsInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1897,6 +2005,9 @@ export type AgentConfigUncheckedUpdateWithoutRequestedExternalActionsInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1940,6 +2051,9 @@ export type AgentConfigCreateWithoutProviderAccountInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -1986,6 +2100,9 @@ export type AgentConfigUncheckedCreateWithoutProviderAccountInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -2056,6 +2173,9 @@ export type AgentConfigCreateWithoutSourceLinesInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -2103,6 +2223,9 @@ export type AgentConfigUncheckedCreateWithoutSourceLinesInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -2151,6 +2274,9 @@ export type AgentConfigCreateWithoutTargetLinesInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -2198,6 +2324,9 @@ export type AgentConfigUncheckedCreateWithoutTargetLinesInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -2257,6 +2386,9 @@ export type AgentConfigUpdateWithoutSourceLinesInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2304,6 +2436,9 @@ export type AgentConfigUncheckedUpdateWithoutSourceLinesInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2358,6 +2493,9 @@ export type AgentConfigUpdateWithoutTargetLinesInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2405,6 +2543,9 @@ export type AgentConfigUncheckedUpdateWithoutTargetLinesInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2448,6 +2589,9 @@ export type AgentConfigCreateWithoutWorkflowNodesInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -2495,6 +2639,9 @@ export type AgentConfigUncheckedCreateWithoutWorkflowNodesInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -2554,6 +2701,9 @@ export type AgentConfigUpdateWithoutWorkflowNodesInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2601,6 +2751,9 @@ export type AgentConfigUncheckedUpdateWithoutWorkflowNodesInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2644,6 +2797,9 @@ export type AgentConfigCreateWithoutTasksInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -2691,6 +2847,9 @@ export type AgentConfigUncheckedCreateWithoutTasksInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -2750,6 +2909,9 @@ export type AgentConfigUpdateWithoutTasksInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2797,6 +2959,9 @@ export type AgentConfigUncheckedUpdateWithoutTasksInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2840,6 +3005,9 @@ export type AgentConfigCreateWithoutRuntimeLeasesInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -2887,6 +3055,9 @@ export type AgentConfigUncheckedCreateWithoutRuntimeLeasesInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -2946,6 +3117,9 @@ export type AgentConfigUpdateWithoutRuntimeLeasesInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2993,6 +3167,9 @@ export type AgentConfigUncheckedUpdateWithoutRuntimeLeasesInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3036,6 +3213,9 @@ export type AgentConfigCreateWithoutLlmCallsInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -3083,6 +3263,9 @@ export type AgentConfigUncheckedCreateWithoutLlmCallsInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -3142,6 +3325,9 @@ export type AgentConfigUpdateWithoutLlmCallsInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3189,6 +3375,9 @@ export type AgentConfigUncheckedUpdateWithoutLlmCallsInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3232,6 +3421,9 @@ export type AgentConfigCreateWithoutMergeTargetsInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -3279,6 +3471,9 @@ export type AgentConfigUncheckedCreateWithoutMergeTargetsInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -3338,6 +3533,9 @@ export type AgentConfigUpdateWithoutMergeTargetsInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3385,6 +3583,9 @@ export type AgentConfigUncheckedUpdateWithoutMergeTargetsInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3429,6 +3630,9 @@ export type AgentConfigCreateManyOrganizationUnitInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -3464,6 +3668,9 @@ export type AgentConfigUpdateWithoutOrganizationUnitInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3510,6 +3717,9 @@ export type AgentConfigUncheckedUpdateWithoutOrganizationUnitInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3555,6 +3765,9 @@ export type AgentConfigUncheckedUpdateManyWithoutOrganizationUnitInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3591,6 +3804,9 @@ export type AgentConfigCreateManyProviderAccountInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: string | null
   serviceTier?: string | null
+  contextMode?: string | null
+  contextMaxMessages?: number | null
+  contextMaxWords?: number | null
   systemPrompt?: string
   allowedTools?: Prisma.AgentConfigCreateallowedToolsInput | string[]
   createdAt?: Date | string
@@ -3626,6 +3842,9 @@ export type AgentConfigUpdateWithoutProviderAccountInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3672,6 +3891,9 @@ export type AgentConfigUncheckedUpdateWithoutProviderAccountInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3717,6 +3939,9 @@ export type AgentConfigUncheckedUpdateManyWithoutProviderAccountInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   user?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serviceTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contextMaxMessages?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  contextMaxWords?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   systemPrompt?: Prisma.StringFieldUpdateOperationsInput | string
   allowedTools?: Prisma.AgentConfigUpdateallowedToolsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3857,6 +4082,9 @@ export type AgentConfigSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   metadata?: boolean
   user?: boolean
   serviceTier?: boolean
+  contextMode?: boolean
+  contextMaxMessages?: boolean
+  contextMaxWords?: boolean
   systemPrompt?: boolean
   allowedTools?: boolean
   createdAt?: boolean
@@ -3906,6 +4134,9 @@ export type AgentConfigSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   metadata?: boolean
   user?: boolean
   serviceTier?: boolean
+  contextMode?: boolean
+  contextMaxMessages?: boolean
+  contextMaxWords?: boolean
   systemPrompt?: boolean
   allowedTools?: boolean
   createdAt?: boolean
@@ -3945,6 +4176,9 @@ export type AgentConfigSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   metadata?: boolean
   user?: boolean
   serviceTier?: boolean
+  contextMode?: boolean
+  contextMaxMessages?: boolean
+  contextMaxWords?: boolean
   systemPrompt?: boolean
   allowedTools?: boolean
   createdAt?: boolean
@@ -3984,13 +4218,16 @@ export type AgentConfigSelectScalar = {
   metadata?: boolean
   user?: boolean
   serviceTier?: boolean
+  contextMode?: boolean
+  contextMaxMessages?: boolean
+  contextMaxWords?: boolean
   systemPrompt?: boolean
   allowedTools?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AgentConfigOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "provider" | "providerAccountId" | "organizationUnitId" | "model" | "temperature" | "topP" | "frequencyPenalty" | "presencePenalty" | "logitBias" | "seed" | "maxTokens" | "maxCompletionTokens" | "stopSequences" | "choiceCount" | "responseFormat" | "modalities" | "audio" | "stream" | "streamOptions" | "logprobs" | "topLogprobs" | "toolChoice" | "parallelToolCalls" | "reasoningEffort" | "store" | "metadata" | "user" | "serviceTier" | "systemPrompt" | "allowedTools" | "createdAt" | "updatedAt", ExtArgs["result"]["agentConfig"]>
+export type AgentConfigOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "provider" | "providerAccountId" | "organizationUnitId" | "model" | "temperature" | "topP" | "frequencyPenalty" | "presencePenalty" | "logitBias" | "seed" | "maxTokens" | "maxCompletionTokens" | "stopSequences" | "choiceCount" | "responseFormat" | "modalities" | "audio" | "stream" | "streamOptions" | "logprobs" | "topLogprobs" | "toolChoice" | "parallelToolCalls" | "reasoningEffort" | "store" | "metadata" | "user" | "serviceTier" | "contextMode" | "contextMaxMessages" | "contextMaxWords" | "systemPrompt" | "allowedTools" | "createdAt" | "updatedAt", ExtArgs["result"]["agentConfig"]>
 export type AgentConfigInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   providerAccount?: boolean | Prisma.AgentConfig$providerAccountArgs<ExtArgs>
   organizationUnit?: boolean | Prisma.AgentConfig$organizationUnitArgs<ExtArgs>
@@ -4060,6 +4297,9 @@ export type $AgentConfigPayload<ExtArgs extends runtime.Types.Extensions.Interna
     metadata: runtime.JsonValue | null
     user: string | null
     serviceTier: string | null
+    contextMode: string | null
+    contextMaxMessages: number | null
+    contextMaxWords: number | null
     systemPrompt: string
     allowedTools: string[]
     createdAt: Date
@@ -4528,6 +4768,9 @@ export interface AgentConfigFieldRefs {
   readonly metadata: Prisma.FieldRef<"AgentConfig", 'Json'>
   readonly user: Prisma.FieldRef<"AgentConfig", 'String'>
   readonly serviceTier: Prisma.FieldRef<"AgentConfig", 'String'>
+  readonly contextMode: Prisma.FieldRef<"AgentConfig", 'String'>
+  readonly contextMaxMessages: Prisma.FieldRef<"AgentConfig", 'Int'>
+  readonly contextMaxWords: Prisma.FieldRef<"AgentConfig", 'Int'>
   readonly systemPrompt: Prisma.FieldRef<"AgentConfig", 'String'>
   readonly allowedTools: Prisma.FieldRef<"AgentConfig", 'String[]'>
   readonly createdAt: Prisma.FieldRef<"AgentConfig", 'DateTime'>

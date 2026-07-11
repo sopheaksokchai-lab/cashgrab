@@ -211,6 +211,7 @@ function renderNodeWorkflowTable() {
     + '<label>Human<select class="editor-input" id="nodeHuman">' + humanOptions('') + '</select></label>'
     + '<label>Connector / Tool ID<input class="editor-input" id="nodeConnectorId" placeholder="file_migration_intake_worker, folder_inventory_parser, salesforce, microsoft365, powerbi"></label>'
     + '<label>Entry<select class="editor-input" id="nodeIsEntry"><option value="false">false</option><option value="true">true</option></select></label>'
+    + '<label class="wide">Input Builder JSON<textarea class="editor-textarea" id="nodeInputBuilder" placeholder="{ &quot;collectFields&quot;: { &quot;names&quot;: [&quot;ReportTimeline&quot;], &quot;source&quot;: { &quot;scope&quot;: &quot;specific_nodes&quot;, &quot;nodeKeys&quot;: [&quot;complete_researcher&quot;] }, &quot;merge&quot;: &quot;concat_arrays&quot;, &quot;outputKey&quot;: &quot;ReportTimeline&quot; } }"></textarea></label>'
     + '<label class="wide">Config JSON<textarea class="editor-textarea" id="nodeConfig" placeholder="{ &quot;action&quot;: &quot;create_row&quot; }"></textarea></label>'
     + '<div class="editor-actions wide"><button class="mini-btn" data-action="newWorkflowNodeDraft">New Node Draft</button><button class="mini-btn" data-action="createWorkflowNode">Create Node</button><button class="mini-btn" data-action="saveWorkflowNode">Save Node</button><button class="mini-btn danger" data-action="deleteSelectedWorkflowNode">Delete Selected Node</button><span id="nodeEditorStatus" class="editor-status">Node model ready.</span></div>'
     + '</div>'
@@ -448,6 +449,13 @@ function parseEditorJson(id) {
   return raw ? JSON.parse(raw) : {};
 }
 
+function nodeConfigWithoutInputBuilder(config) {
+  if (!config || typeof config !== 'object' || Array.isArray(config)) return {};
+  const copy = { ...config };
+  delete copy.inputBuilder;
+  return copy;
+}
+
 async function refreshNodeWorkflowEditor() {
   const graph = await api.workflow(state.selectedWorkflowId);
   setWorkflowGraph(graph);
@@ -494,7 +502,9 @@ export function fillNodeEditor(id) {
   setValue('nodeHuman', node?.humanAssigneeId || node?.humanAssignee?.id || '');
   setValue('nodeConnectorId', node?.connectorId || '');
   setValue('nodeIsEntry', node?.isEntry ? 'true' : 'false');
-  setValue('nodeConfig', node?.config ? JSON.stringify(node.config, null, 2) : '');
+  setValue('nodeInputBuilder', node?.config?.inputBuilder ? JSON.stringify(node.config.inputBuilder, null, 2) : '');
+  const visibleConfig = nodeConfigWithoutInputBuilder(node?.config);
+  setValue('nodeConfig', Object.keys(visibleConfig).length ? JSON.stringify(visibleConfig, null, 2) : '');
   nodeStatus(node ? 'Loaded workflow node.' : 'Draft ready.');
 }
 
@@ -502,6 +512,9 @@ function readNodeEditor() {
   const name = getValue('nodeName').trim();
   const key = (getValue('nodeKey').trim() || name).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
   const nodeType = getValue('nodeType') || 'AGENT';
+  const config = parseEditorJson('nodeConfig');
+  const inputBuilder = parseEditorJson('nodeInputBuilder');
+  if (Object.keys(inputBuilder).length) config.inputBuilder = inputBuilder;
   return {
     workflowId: state.selectedWorkflowId,
     key,
@@ -511,7 +524,7 @@ function readNodeEditor() {
     humanAssigneeId: nodeType === 'HUMAN' ? blankToNull(getValue('nodeHuman')) : null,
     connectorId: ['INTEGRATION', 'TOOL'].includes(nodeType) ? blankToNull(getValue('nodeConnectorId')) : null,
     isEntry: getValue('nodeIsEntry') === 'true',
-    config: parseEditorJson('nodeConfig')
+    config
   };
 }
 

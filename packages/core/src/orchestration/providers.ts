@@ -47,6 +47,9 @@ export interface LlmTurnRequest {
   metadata?: Record<string, string> | null;
   user?: string | null;
   serviceTier?: string | null;
+  contextMode?: string | null;
+  contextMaxMessages?: number | null;
+  contextMaxWords?: number | null;
   systemInstruction: string;
   /** Conversation history WITHOUT the system message (each adapter injects it natively). */
   messages: { role: string; content: string }[];

@@ -26,13 +26,15 @@ export { startIntervalScheduler } from "./triggers/scheduler";
 // Data
 export { accumulateSessionHistory } from "./data/session";
 export type { ChatMessage } from "./data/session";
+export { collectSessionFields } from "./data/session-field-collector";
+export type { SessionFieldCollectorConfig } from "./data/session-field-collector";
 
 // Agents
 export { BaseAgent } from "./agents/base-agent";
 export { AgentFactory } from "./agents/factory";
 
 // Logging
-export { APP_RUN_ID, logAppEvent, logSessionEvent, sessionLogDir, sessionOutputsDir, writeLlmExchangeLog, writeSessionSummary, writeTaskOutputFile } from "./logging/file-logger";
+export { APP_RUN_ID, DEFAULT_LOG_ROOT, logAppEvent, logRoot, logSessionEvent, sessionLogDir, sessionOutputsDir, writeLlmExchangeLog, writeSessionSummary, writeTaskOutputFile } from "./logging/file-logger";
 export { DEFAULT_OPENAI_MAX_TOOL_ROUNDS, defaultReportOutputDir, getAppSetting, getOpenAiMaxToolRounds, getReportOutputDir, normalizeOpenAiMaxToolRounds, setAppSetting, setOpenAiMaxToolRounds, setReportOutputDir } from "./settings/app-settings";
 export { exportFinalReport } from "./reports/final-report-exporter";
 export { saveSessionArtifact } from "./artifacts/artifact-runtime";

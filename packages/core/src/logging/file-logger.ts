@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { join, relative } from "node:path";
 
 export const APP_RUN_ID = makeRunId();
+export const DEFAULT_LOG_ROOT = "C:\\CashGrabData\\logs";
 
 function makeRunId() {
   return new Date().toISOString().replace(/[:.]/g, "-");
@@ -12,8 +13,8 @@ function datePart() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function logRoot() {
-  return process.env.BOARDROOM_LOG_DIR ?? join(process.cwd(), "logs");
+export function logRoot() {
+  return process.env.BOARDROOM_LOG_DIR ?? DEFAULT_LOG_ROOT;
 }
 
 function sessionDir(sessionId: string) {

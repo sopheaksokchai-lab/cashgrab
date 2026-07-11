@@ -111,6 +111,12 @@ const MODEL_CATALOG = {
 
 const SERVICE_TIERS = ['', 'auto', 'default', 'flex', 'scale', 'priority'];
 const REASONING_EFFORTS = ['', 'none', 'minimal', 'low', 'medium', 'high', 'xhigh'];
+const CONTEXT_MODES = [
+  { value: '', label: 'default / full session history' },
+  { value: 'FULL_SESSION', label: 'full session history' },
+  { value: 'RECENT_MESSAGES', label: 'recent history with caps below' },
+  { value: 'TASK_ONLY', label: 'task payload only' }
+];
 const BOOLEAN_CHOICES = ['', 'true', 'false'];
 const AUDIO_VOICES = ['', 'alloy', 'ash', 'ballad', 'coral', 'echo', 'sage', 'shimmer', 'verse'];
 const AUDIO_FORMATS = ['', 'wav', 'mp3', 'flac', 'opus', 'pcm16'];
@@ -135,6 +141,9 @@ function isReasoningModel(model) { return /^(o1|o3|o4)(-|$)/i.test(String(model 
 
 function renderSelectOptions(items, selected) {
   return items.map(item => '<option value="' + esc(item) + '"' + (item === (selected || '') ? ' selected' : '') + '>' + esc(item || 'none') + '</option>').join('');
+}
+function renderValueLabelOptions(items, selected) {
+  return items.map(item => '<option value="' + esc(item.value) + '"' + (item.value === (selected || '') ? ' selected' : '') + '>' + esc(item.label) + '</option>').join('');
 }
 function renderToolPicker(tools = []) {
   const selected = new Set(tools);
@@ -289,6 +298,10 @@ export function renderAgentDetailPanel() {
     '<label>User<input class="editor-input optional-param" id="agentUser" placeholder="internal user/session id"></label>' +
     '<label>Stream<select class="editor-input optional-param" id="agentStream"><option value="">none</option><option value="true">true</option><option value="false">false</option></select></label>' +
     '<label class="checkbox-row"><input type="checkbox" id="agentStreamIncludeUsage"> Include usage in final stream chunk</label>' +
+    '<label>Context Memory Mode<select class="editor-input optional-param" id="agentContextMode">' + renderValueLabelOptions(CONTEXT_MODES, '') + '</select></label>' +
+    '<label>Previous Messages To Send<input class="editor-input optional-param" id="agentContextMaxMessages" type="number" min="0" placeholder="blank = no message cap"></label>' +
+    '<label>Context Word Cap<input class="editor-input optional-param" id="agentContextMaxWords" type="number" min="1" placeholder="blank = no word cap"></label>' +
+    '<div class="param-note wide">Context Memory controls previous session memory only. The current task or user prompt is always sent. Blank keeps the existing full-history behavior.</div>' +
     '<div class="param-note wide" id="agentParamHint">Parameter hints load after model selection.</div>' +
     '<label class="wide">Response Format JSON<textarea class="editor-textarea optional-param" id="agentResponseFormatJson" placeholder="{ &quot;type&quot;: &quot;json_schema&quot;, &quot;json_schema&quot;: { ... } }"></textarea></label>' +
     '<label class="wide">Metadata JSON<textarea class="editor-textarea optional-param" id="agentMetadata" placeholder="{ &quot;employee&quot;: &quot;agent-1&quot;, &quot;workflow&quot;: &quot;video-factory&quot; }"></textarea></label>' +
@@ -312,6 +325,7 @@ export function fillAgentEditor(id) {
     setValue('agentResponseFormatPreset', ''); setValue('agentChoiceCount', ''); setValue('agentStopSequences', ''); setValue('agentServiceTier', '');
     setValue('agentModalities', ''); setValue('agentAudioVoice', ''); setValue('agentAudioFormat', ''); setValue('agentToolChoice', ''); setValue('agentParallelToolCalls', '');
     setValue('agentLogprobs', ''); setValue('agentTopLogprobs', ''); setValue('agentSeed', ''); setValue('agentStore', ''); setValue('agentUser', ''); setValue('agentStream', ''); setChecked('agentStreamIncludeUsage', false);
+    setValue('agentContextMode', ''); setValue('agentContextMaxMessages', ''); setValue('agentContextMaxWords', '');
     setValue('agentResponseFormatJson', ''); setValue('agentMetadata', ''); setValue('agentLogitBias', ''); setValue('agentSystemPrompt', '');
     const toolEl = $('#agentToolPicker'); if (toolEl) toolEl.outerHTML = renderToolPicker([]);
     syncAgentParamHints(); markNoneControls(); setAgentStatus('Draft ready.'); return;
@@ -327,6 +341,7 @@ export function fillAgentEditor(id) {
   setValue('agentAudioVoice', agent.audio?.voice || ''); setValue('agentAudioFormat', agent.audio?.format || ''); setValue('agentToolChoice', toolChoicePreset(agent));
   setValue('agentParallelToolCalls', agent.parallelToolCalls === null || agent.parallelToolCalls === undefined ? '' : String(agent.parallelToolCalls));
   setValue('agentLogprobs', boolSelectValue(agent.logprobs)); setValue('agentTopLogprobs', agent.topLogprobs ?? ''); setValue('agentSeed', agent.seed ?? ''); setValue('agentStore', boolSelectValue(agent.store)); setValue('agentUser', agent.user || ''); setValue('agentStream', boolSelectValue(agent.stream)); setChecked('agentStreamIncludeUsage', Boolean(agent.streamOptions?.include_usage));
+  setValue('agentContextMode', agent.contextMode || ''); setValue('agentContextMaxMessages', agent.contextMaxMessages ?? ''); setValue('agentContextMaxWords', agent.contextMaxWords ?? '');
   setValue('agentResponseFormatJson', jsonText(agent.responseFormat)); setValue('agentMetadata', jsonText(agent.metadata)); setValue('agentLogitBias', jsonText(agent.logitBias));
   const toolEl = $('#agentToolPicker'); if (toolEl) toolEl.outerHTML = renderToolPicker(agent?.allowedTools || agent?.tools || []);
   setValue('agentSystemPrompt', agent.systemPrompt ?? '');
@@ -365,6 +380,9 @@ function readAgentEditor() {
   addOptional(payload, 'store', boolFromSelect('agentStore'));
   addOptional(payload, 'user', $('#agentUser')?.value.trim() || undefined);
   addOptional(payload, 'stream', boolFromSelect('agentStream'));
+  addOptional(payload, 'contextMode', $('#agentContextMode')?.value || undefined);
+  addOptional(payload, 'contextMaxMessages', optionalNumber('agentContextMaxMessages'));
+  addOptional(payload, 'contextMaxWords', optionalNumber('agentContextMaxWords'));
 
   const modalities = selectedArray('agentModalities') || [];
   const audioVoice = $('#agentAudioVoice')?.value || '';

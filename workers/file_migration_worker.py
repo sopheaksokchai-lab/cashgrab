@@ -463,7 +463,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--upload-path", required=True, help="Local/mounted path where the completed user upload appears.")
     parser.add_argument("--user-id", required=True, help="Stable user/customer id.")
     parser.add_argument("--storage-root", default=os.environ.get("BOARDROOM_FILE_STORAGE_ROOT", "boardroom-data/file-migration-batches"))
-    parser.add_argument("--log-root", default=os.environ.get("BOARDROOM_LOG_DIR", "logs"))
+    parser.add_argument("--log-root", default=os.environ.get("BOARDROOM_LOG_DIR", r"C:\CashGrabData\logs"))
     parser.add_argument("--batch-id", default="")
     parser.add_argument("--worklist-id", default="")
     parser.add_argument("--storage-uri-prefix", default="", help="Optional online URI prefix, e.g. s3://bucket/uploads/user/batch/working")

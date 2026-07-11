@@ -7,6 +7,54 @@ export interface ChatMessage {
   name?: string;
 }
 
+export interface ContextMemoryOptions {
+  contextMode?: string | null;
+  contextMaxMessages?: number | null;
+  contextMaxWords?: number | null;
+}
+
+function wordCount(text: string): number {
+  return String(text || "").trim().split(/\s+/).filter(Boolean).length;
+}
+
+function truncateToLastWords(text: string, maxWords: number): string {
+  const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+  return words.length <= maxWords ? text : words.slice(words.length - maxWords).join(" ");
+}
+
+export function applyContextMemory(messages: ChatMessage[], options: ContextMemoryOptions = {}): ChatMessage[] {
+  const mode = String(options.contextMode || "").trim().toUpperCase();
+  if (mode === "TASK_ONLY") return [];
+
+  let filtered = [...messages];
+  const maxMessages = options.contextMaxMessages;
+  if (Number.isInteger(maxMessages) && Number(maxMessages) >= 0) {
+    filtered = filtered.slice(Math.max(0, filtered.length - Number(maxMessages)));
+  }
+
+  const maxWords = options.contextMaxWords;
+  if (!Number.isInteger(maxWords) || Number(maxWords) <= 0) return filtered;
+
+  const cap = Number(maxWords);
+  const kept: ChatMessage[] = [];
+  let used = 0;
+  for (let index = filtered.length - 1; index >= 0; index -= 1) {
+    const message = filtered[index];
+    const count = wordCount(message.content);
+    if (used + count <= cap) {
+      kept.unshift(message);
+      used += count;
+      continue;
+    }
+    const remaining = cap - used;
+    if (remaining > 0) {
+      kept.unshift({ ...message, content: truncateToLastWords(message.content, remaining) });
+    }
+    break;
+  }
+  return kept;
+}
+
 /**
  * THE DATA ACCUMULATOR
  * Reconstructs a clean, linear conversation history from raw database ledger events.
@@ -14,7 +62,7 @@ export interface ChatMessage {
  * @param sessionId The tracking string for the current active user pipeline.
  * @returns A promise that resolves to an array of formatted chat messages.
  */
-export async function accumulateSessionHistory(sessionId: string): Promise<ChatMessage[]> {
+export async function accumulateSessionHistory(sessionId: string, options: ContextMemoryOptions = {}): Promise<ChatMessage[]> {
   if (!sessionId) {
     throw new Error("Cannot accumulate history without a valid sessionId.");
   }
@@ -61,5 +109,5 @@ export async function accumulateSessionHistory(sessionId: string): Promise<ChatM
     // (Optional Tool outputs can be formatted and appended here in the future)
   }
 
-  return messageHistory;
+  return applyContextMemory(messageHistory, options);
 }

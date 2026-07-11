@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { access, readdir, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { accumulateSessionHistory, sessionLogDir, sessionOutputsDir } from "@repo/core";
+import { accumulateSessionHistory, logRoot, sessionLogDir, sessionOutputsDir } from "@repo/core";
 import { prisma } from "@repo/database";
 import { isSessionRunning, launchRun } from "../run-registry";
 
@@ -19,8 +19,7 @@ async function exists(path: string) {
 async function findSessionFolder(sessionId: string) {
   const direct = sessionLogDir(sessionId);
   if (await exists(direct)) return direct;
-  const logRoot = process.env.BOARDROOM_LOG_DIR ?? join(process.cwd(), "logs");
-  const sessionsRoot = join(logRoot, "sessions");
+  const sessionsRoot = join(logRoot(), "sessions");
   const prefix = "session_" + sessionId.slice(0, 8);
   try {
     const dayFolders = await readdir(sessionsRoot, { withFileTypes: true });

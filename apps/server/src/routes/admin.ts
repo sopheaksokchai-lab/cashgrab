@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { access, mkdir, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { prisma, ModelProvider, WorkflowMode, WorkflowNodeType } from "@repo/database";
-import { DEFAULT_OPENAI_MAX_TOOL_ROUNDS, defaultReportOutputDir, getOpenAiMaxToolRounds, getReportOutputDir, logAppEvent, sessionLogDir, setOpenAiMaxToolRounds, setReportOutputDir } from "@repo/core";
+import { DEFAULT_OPENAI_MAX_TOOL_ROUNDS, defaultReportOutputDir, getOpenAiMaxToolRounds, getReportOutputDir, logAppEvent, logRoot, sessionLogDir, setOpenAiMaxToolRounds, setReportOutputDir } from "@repo/core";
 
 export const adminRouter = Router();
 
@@ -47,8 +47,7 @@ async function findSessionLogFolder(sessionId: string) {
   const directPath = sessionLogDir(sessionId);
   if (await pathExists(directPath)) return directPath;
 
-  const logRoot = process.env.BOARDROOM_LOG_DIR ?? join(process.cwd(), "logs");
-  const sessionsRoot = join(logRoot, "sessions");
+  const sessionsRoot = join(logRoot(), "sessions");
   const sessionPrefix = "session_" + sessionId.slice(0, 8);
 
   try {
@@ -93,6 +92,14 @@ function parseOptionalInt(value: any, fieldName: string): number | null | undefi
   if (value === null || value === "") return null;
   const parsed = Number(value);
   if (!Number.isInteger(parsed) || parsed < 1) throw new Error(fieldName + " must be a positive integer.");
+  return parsed;
+}
+
+function parseOptionalNonNegativeInt(value: any, fieldName: string): number | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null || value === "") return null;
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 0) throw new Error(fieldName + " must be zero or a positive integer.");
   return parsed;
 }
 
@@ -188,7 +195,7 @@ function agentPayload(body: any, partial = false) {
     "name", "provider", "providerAccountId", "organizationUnitId", "model", "temperature", "topP", "frequencyPenalty", "presencePenalty", "logitBias", "seed",
     "maxTokens", "maxCompletionTokens", "stopSequences", "choiceCount", "responseFormat", "modalities", "audio",
     "stream", "streamOptions", "logprobs", "topLogprobs", "toolChoice", "parallelToolCalls", "reasoningEffort",
-    "store", "metadata", "user", "serviceTier", "systemPrompt", "allowedTools"
+    "store", "metadata", "user", "serviceTier", "contextMode", "contextMaxMessages", "contextMaxWords", "systemPrompt", "allowedTools"
   ];
   for (const key of allowed) {
     if (body[key] !== undefined) data[key] = body[key];
@@ -235,6 +242,13 @@ function agentPayload(body: any, partial = false) {
   if (data.store !== undefined) data.store = parseOptionalBoolean(data.store);
   if (data.reasoningEffort !== undefined) data.reasoningEffort = data.reasoningEffort ? String(data.reasoningEffort) : null;
   if (data.serviceTier !== undefined) data.serviceTier = data.serviceTier ? String(data.serviceTier) : null;
+  if (data.contextMode !== undefined) {
+    data.contextMode = data.contextMode ? String(data.contextMode).trim().toUpperCase() : null;
+    const modes = new Set(["FULL_SESSION", "RECENT_MESSAGES", "TASK_ONLY"]);
+    if (data.contextMode && !modes.has(data.contextMode)) throw new Error("Invalid context memory mode.");
+  }
+  if (data.contextMaxMessages !== undefined) data.contextMaxMessages = parseOptionalNonNegativeInt(data.contextMaxMessages, "Context previous messages");
+  if (data.contextMaxWords !== undefined) data.contextMaxWords = parseOptionalInt(data.contextMaxWords, "Context word cap");
   if (data.user !== undefined) data.user = data.user ? String(data.user) : null;
   if (data.systemPrompt !== undefined) data.systemPrompt = String(data.systemPrompt);
   if (data.allowedTools !== undefined) data.allowedTools = parseStringArray(data.allowedTools);

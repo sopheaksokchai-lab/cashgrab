@@ -88,6 +88,9 @@ export class AgentFactory {
     metadata?: any;
     user?: string | null;
     serviceTier?: string | null;
+    contextMode?: string | null;
+    contextMaxMessages?: number | null;
+    contextMaxWords?: number | null;
     systemPrompt: string;
     allowedTools: string[];
   }): AgentProfile {
@@ -122,6 +125,9 @@ export class AgentFactory {
       metadata: dbConfig.metadata,
       user: dbConfig.user,
       serviceTier: dbConfig.serviceTier,
+      contextMode: dbConfig.contextMode,
+      contextMaxMessages: dbConfig.contextMaxMessages,
+      contextMaxWords: dbConfig.contextMaxWords,
       systemInstruction: dbConfig.systemPrompt,
       allowedTools: dbConfig.allowedTools,
     };

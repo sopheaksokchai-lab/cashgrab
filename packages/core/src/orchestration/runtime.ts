@@ -48,6 +48,9 @@ export interface AgentProfile {
   metadata?: any;
   user?: string | null;
   serviceTier?: string | null;
+  contextMode?: string | null;
+  contextMaxMessages?: number | null;
+  contextMaxWords?: number | null;
   systemInstruction: string;
   allowedTools: string[];
 }
@@ -119,6 +122,9 @@ export class MultiAgentOrchestrator {
           metadata: agent.metadata,
           user: agent.user,
           serviceTier: agent.serviceTier,
+          contextMode: agent.contextMode,
+          contextMaxMessages: agent.contextMaxMessages,
+          contextMaxWords: agent.contextMaxWords,
           systemInstruction: agent.systemInstruction,
           messages: conversationHistory,
           allowedTools: agent.allowedTools,
@@ -139,6 +145,12 @@ export class MultiAgentOrchestrator {
                   allowedTools: agent.allowedTools,
                   toolChoice: agent.toolChoice ?? null,
                   parallelToolCalls: agent.parallelToolCalls ?? null,
+                },
+                contextMemory: {
+                  mode: agent.contextMode ?? null,
+                  maxMessages: agent.contextMaxMessages ?? null,
+                  maxWords: agent.contextMaxWords ?? null,
+                  sentMessages: Array.isArray(conversationHistory) ? conversationHistory.length : null,
                 },
                 agentId: agent.id,
                 workflowId: meta.workflowId ?? null,

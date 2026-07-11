@@ -1,7 +1,7 @@
 import { prisma, ExecutionEventType } from "@repo/database";
 import { MultiAgentOrchestrator } from "./runtime";
 import { AgentFactory } from "../agents/factory";
-import { accumulateSessionHistory, ChatMessage } from "../data/session";
+import { accumulateSessionHistory, ChatMessage, ContextMemoryOptions } from "../data/session";
 import { RuleEngine } from "./rule-engine";
 import type { OrchestrationPayload } from "./rule-engine";
 import type { NextTask } from "./line-manager";
@@ -10,6 +10,7 @@ import { exportFinalReport } from "../reports/final-report-exporter";
 import { applyArtifactOperation } from "../reports/artifact-operations";
 import { assertSessionNotCancelled } from "./signals";
 import { executeBoardroomTool } from "../tools/tool-executor";
+import { collectSessionFields, SessionFieldCollectorConfig } from "../data/session-field-collector";
 
 export interface WorkflowRunResult {
   sessionId: string;
@@ -39,6 +40,12 @@ interface ProcessedWorkflowNodeTask {
   finalPayload: OrchestrationPayload;
   finalMessage: string;
   pausedForHuman?: boolean;
+}
+
+interface NodeInputBuilderConfig {
+  collectFields?: SessionFieldCollectorConfig | SessionFieldCollectorConfig[];
+  mergeMode?: "merge_top_level" | "replace_payload" | "under_key";
+  targetKey?: string;
 }
 
 export function extractPayload(content: string): OrchestrationPayload {
@@ -489,11 +496,12 @@ export class WorkflowRunner {
     });
 
     try {
-      if (node.nodeType === "AGENT") return this.processAgentNodeTask(task, node, workflowId);
-      if (node.nodeType === "HUMAN") return this.processHumanNodeTask(task, node, workflowId);
-      if (node.nodeType === "MERGE") return this.processMergeNodeTask(task, node, workflowId);
-      if (node.nodeType === "TOOL") return this.processToolNodeTask(task, node, workflowId);
-      return this.processPassThroughNodeTask(task, node, workflowId);
+      const preparedTask = await this.prepareNodeTaskInput(task, node, workflowId);
+      if (node.nodeType === "AGENT") return this.processAgentNodeTask(preparedTask, node, workflowId);
+      if (node.nodeType === "HUMAN") return this.processHumanNodeTask(preparedTask, node, workflowId);
+      if (node.nodeType === "MERGE") return this.processMergeNodeTask(preparedTask, node, workflowId);
+      if (node.nodeType === "TOOL") return this.processToolNodeTask(preparedTask, node, workflowId);
+      return this.processPassThroughNodeTask(preparedTask, node, workflowId);
     } catch (error: any) {
       await (prisma as any).workflowNodeTask.update({
         where: { id: task.id },
@@ -503,10 +511,51 @@ export class WorkflowRunner {
     }
   }
 
+  private async prepareNodeTaskInput(task: any, node: any, workflowId: string) {
+    const builder = node.config?.inputBuilder as NodeInputBuilderConfig | undefined;
+    if (!builder?.collectFields) return task;
+
+    const collectors = Array.isArray(builder.collectFields) ? builder.collectFields : [builder.collectFields];
+    let collected: any = {};
+    for (const collector of collectors) {
+      const result = await collectSessionFields(collector, {
+        sessionId: this.sessionId,
+        workflowId,
+        currentNodeId: node.id,
+        currentTaskId: task.id,
+        incomingPayload: task.inputPayload,
+      });
+      collected = { ...collected, ...result };
+    }
+
+    const inputPayload = task.inputPayload && typeof task.inputPayload === "object" && !Array.isArray(task.inputPayload)
+      ? task.inputPayload
+      : { content: task.inputPayload };
+    const preparedPayload =
+      builder.mergeMode === "replace_payload"
+        ? collected
+        : builder.mergeMode === "under_key"
+          ? { ...inputPayload, [builder.targetKey || "inputBuilder"]: collected }
+          : { ...inputPayload, ...collected };
+
+    await (prisma as any).workflowNodeTask.update({
+      where: { id: task.id },
+      data: { inputPayload: preparedPayload as any },
+    });
+    await logSessionEvent(this.sessionId, "NODE_INPUT_BUILDER_APPLIED", {
+      nodeId: node.id,
+      nodeName: node.name,
+      taskId: task.id,
+      mergeMode: builder.mergeMode || "merge_top_level",
+      collectedKeys: Object.keys(collected),
+    });
+    return { ...task, inputPayload: preparedPayload };
+  }
+
   private async processAgentNodeTask(task: any, node: any, workflowId: string): Promise<ProcessedWorkflowNodeTask> {
     if (!node.agentId) throw new Error("Agent node '" + node.name + "' has no linked agent.");
     const agent = await this.factory.createAgentContextById(node.agentId);
-    const history: ChatMessage[] = await accumulateSessionHistory(this.sessionId);
+    const history: ChatMessage[] = await accumulateSessionHistory(this.sessionId, this.contextMemoryOptions(agent));
     const taskPrompt = payloadToPrompt(task.inputPayload);
     const conversation: ChatMessage[] = [...history, { role: "user", content: taskPrompt }];
 
@@ -824,7 +873,7 @@ export class WorkflowRunner {
     });
 
     try {
-      const history: ChatMessage[] = await accumulateSessionHistory(this.sessionId);
+      const history: ChatMessage[] = await accumulateSessionHistory(this.sessionId, this.contextMemoryOptions(agent));
       const taskPrompt = payloadToPrompt(task.inputPayload);
       const conversation: ChatMessage[] = [...history, { role: 'user', content: taskPrompt }];
 
@@ -1257,8 +1306,9 @@ export class WorkflowRunner {
     assertSessionNotCancelled(this.sessionId);
     const agent = await this.factory.createAgentContext(agentName);
 
+    const history = await accumulateSessionHistory(this.sessionId, this.contextMemoryOptions(agent));
+    const conversation = [...history, { role: "user", content: userMessage }];
     await this.recordUserMessage(agent.id, userMessage);
-    const conversation = await accumulateSessionHistory(this.sessionId);
 
     const reply = await this.orchestrator.executeAgentLlmTurn(agent, conversation);
 
@@ -1279,6 +1329,14 @@ export class WorkflowRunner {
     });
 
     return result;
+  }
+
+  private contextMemoryOptions(agent: { contextMode?: string | null; contextMaxMessages?: number | null; contextMaxWords?: number | null }): ContextMemoryOptions {
+    return {
+      contextMode: agent.contextMode ?? null,
+      contextMaxMessages: agent.contextMaxMessages ?? null,
+      contextMaxWords: agent.contextMaxWords ?? null,
+    };
   }
 
   private async recordUserMessage(agentId: string, userMessage: string, workflowId?: string): Promise<void> {

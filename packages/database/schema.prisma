@@ -126,6 +126,9 @@ model AgentConfig {
   metadata            Json?
   user                String?
   serviceTier         String?
+  contextMode         String?
+  contextMaxMessages  Int?
+  contextMaxWords     Int?
   systemPrompt        String        @default("You are a helpful specialist agent inside the Boardroom workflow.")
   allowedTools        String[] // Array of tool identifiers this agent can use
   createdAt           DateTime      @default(now())
