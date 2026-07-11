@@ -187,6 +187,138 @@ async function runFileFeederWorker(args: any) {
   return runPythonJsonWorker("file_feeder_worker.py", workerArgs, args);
 }
 
+function firstString(...values: any[]) {
+  for (const value of values) {
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return "";
+}
+
+function nestedValue(source: any, ...path: string[]) {
+  let cursor = source;
+  for (const part of path) {
+    if (!cursor || typeof cursor !== "object") return undefined;
+    cursor = cursor[part];
+  }
+  return cursor;
+}
+
+function parseJsonObject(value: any) {
+  if (value && typeof value === "object" && !Array.isArray(value)) return value;
+  if (typeof value !== "string" || !value.trim()) return {};
+  try {
+    const parsed = JSON.parse(value);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function normalizeFootbMacPayload(args: any) {
+  const inputPayload = args?.inputPayload && typeof args.inputPayload === "object" ? args.inputPayload : {};
+  const inputData = inputPayload.data && typeof inputPayload.data === "object" ? inputPayload.data : {};
+  const parsed = inputPayload.parsed && typeof inputPayload.parsed === "object" ? inputPayload.parsed : {};
+  const content = inputPayload.content && typeof inputPayload.content === "object" ? inputPayload.content : {};
+  const userMessageJson = parseJsonObject(inputPayload.userMessage || args?.userMessage);
+  const rawJson = parseJsonObject(inputPayload.raw || args?.raw);
+  const stringContentJson = parseJsonObject(typeof inputPayload.content === "string" ? inputPayload.content : "");
+
+  const fixture = firstString(
+    args?.Fixture,
+    args?.matchfixture,
+    args?.matchFixture,
+    args?.fixture,
+    args?.fixtureName,
+    inputPayload.Fixture,
+    inputPayload.matchfixture,
+    inputPayload.matchFixture,
+    inputPayload.fixture,
+    inputPayload.fixtureName,
+    inputData.Fixture,
+    inputData.matchfixture,
+    inputData.fixture,
+    parsed.Fixture,
+    parsed.matchfixture,
+    parsed.fixture,
+    content.Fixture,
+    content.matchfixture,
+    content.fixture,
+    userMessageJson.Fixture,
+    userMessageJson.matchfixture,
+    userMessageJson.fixture,
+    rawJson.Fixture,
+    rawJson.matchfixture,
+    rawJson.fixture,
+    stringContentJson.Fixture,
+    stringContentJson.matchfixture,
+    stringContentJson.fixture,
+    inputPayload.userMessage,
+    args?.userMessage
+  );
+
+  const homeTeamObject = args?.HomeTeam || inputPayload.HomeTeam || inputData.HomeTeam || parsed.HomeTeam || content.HomeTeam || userMessageJson.HomeTeam || rawJson.HomeTeam || stringContentJson.HomeTeam || {};
+  const awayTeamObject = args?.AwayTeam || inputPayload.AwayTeam || inputData.AwayTeam || parsed.AwayTeam || content.AwayTeam || userMessageJson.AwayTeam || rawJson.AwayTeam || stringContentJson.AwayTeam || {};
+
+  return {
+    ...userMessageJson,
+    ...rawJson,
+    ...stringContentJson,
+    ...inputPayload,
+    ...parsed,
+    ...content,
+    ...args,
+    matchfixture: fixture,
+    Fixture: fixture,
+    homeTeam: firstString(args?.homeTeam, args?.home_team, inputPayload.homeTeam, inputData.homeTeam, nestedValue(homeTeamObject, "Name")),
+    awayTeam: firstString(args?.awayTeam, args?.away_team, inputPayload.awayTeam, inputData.awayTeam, nestedValue(awayTeamObject, "Name")),
+    homePrimaryColor: firstString(args?.homePrimaryColor, args?.home_primary_color, inputPayload.homePrimaryColor, inputData.homePrimaryColor, nestedValue(homeTeamObject, "PrimaryColor")),
+    homeSecondaryColor: firstString(args?.homeSecondaryColor, args?.home_secondary_color, inputPayload.homeSecondaryColor, inputData.homeSecondaryColor, nestedValue(homeTeamObject, "SecondaryColor")),
+    awayPrimaryColor: firstString(args?.awayPrimaryColor, args?.away_primary_color, inputPayload.awayPrimaryColor, inputData.awayPrimaryColor, nestedValue(awayTeamObject, "PrimaryColor")),
+    awaySecondaryColor: firstString(args?.awaySecondaryColor, args?.away_secondary_color, inputPayload.awaySecondaryColor, inputData.awaySecondaryColor, nestedValue(awayTeamObject, "SecondaryColor")),
+    outputFolder: firstString(args?.outputFolder, args?.output_folder, inputPayload.outputFolder, inputData.outputFolder) || undefined,
+    boardBackground: firstString(args?.boardBackground, args?.board_background, inputPayload.boardBackground, inputData.boardBackground) || undefined,
+  };
+}
+
+async function runFootbMacAssetsCollectorWorker(args: any) {
+  const pythonCommand = String(args?.pythonCommand || process.env.PYTHON || "python");
+  const scriptPath = String(
+    args?.scriptPath ||
+    process.env.FOOTBMAC_WORKER_PATH ||
+    "C:\\Users\\raych\\OneDrive\\Documents\\FootbMac Working Dir\\footbmac_assets_collector_worker.py"
+  );
+  const workingDirectory = String(
+    args?.workingDirectory ||
+    args?.working_directory ||
+    process.env.FOOTBMAC_WORKING_DIR ||
+    "C:\\Users\\raych\\OneDrive\\Documents\\FootbMac Working Dir"
+  );
+  const payload = normalizeFootbMacPayload(args || {});
+  if (!payload.matchfixture && !payload.fixtureId && !payload.fixture_id) {
+    throw new Error("footbmac_assets_collector_worker needs a Fixture, matchfixture, fixture, userMessage, or fixtureId.");
+  }
+
+  const workerArgs = [
+    "-B",
+    scriptPath,
+    "--input-json",
+    JSON.stringify(payload),
+  ];
+  if (args?.cleanOutput === true || args?.clean_output === true) workerArgs.push("--clean-output");
+
+  const timeoutSeconds = Number(args?.timeoutSeconds || args?.timeout_seconds || 1800);
+  const { stdout, stderr } = await execFileAsync(pythonCommand, workerArgs, {
+    cwd: workingDirectory,
+    timeout: Math.max(30, timeoutSeconds + 60) * 1000,
+    maxBuffer: 1024 * 1024 * 50,
+  });
+  return {
+    ...firstJsonObject(stdout),
+    normalizedInput: payload,
+    stderr: stderr ? String(stderr).slice(0, 4000) : "",
+  };
+}
+
 function escXml(value: any) {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
@@ -456,6 +588,18 @@ export async function executeBoardroomTool(toolName: string, args: any, context:
         },
       ]);
       data = feeder;
+    } else if (toolName === "footbmac_assets_collector_worker") {
+      const footbmac = await runFootbMacAssetsCollectorWorker(args || {});
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: title + "_footbmac_assets_result.json",
+          content: JSON.stringify(footbmac, null, 2),
+          mimeType: "application/json",
+        },
+      ]);
+      data = footbmac;
     } else if (toolName === "file_migration_intake_worker") {
       const intake = await runFileMigrationIntakeWorker(args || {}, context);
       artifacts = await saveMany(context, [

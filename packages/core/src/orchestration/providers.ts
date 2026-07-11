@@ -5,7 +5,7 @@ import { GoogleGenAI } from "@google/genai";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { toOpenAiToolSchemas } from "../tools/tool-registry";
+import { selectedBoardroomTools, toOpenAiToolSchemas } from "../tools/tool-registry";
 import { executeBoardroomTool, ToolExecutionContext } from "../tools/tool-executor";
 import { getOpenAiMaxToolRounds } from "../settings/app-settings";
 
@@ -186,6 +186,67 @@ function serializeProviderError(error: any) {
   };
 }
 
+function uniqueToolIds(ids: string[] = []) {
+  return Array.from(new Set(ids.filter((id) => typeof id === "string" && id.trim()).map((id) => id.trim())));
+}
+
+function responseInputFromMessages(messages: { role: string; content: string }[]) {
+  return messages
+    .filter((message) => message.role === "user" || message.role === "assistant")
+    .map((message) => ({
+      role: message.role,
+      content: message.content,
+    }));
+}
+
+function responseFunctionTools(ids: string[] = []) {
+  return selectedBoardroomTools(ids).map((tool) => ({
+    type: "function",
+    name: tool.id,
+    description: tool.description,
+    parameters: tool.parameters,
+    strict: false,
+  }));
+}
+
+function toolChoiceMode(toolChoice: any) {
+  return typeof toolChoice === "string" ? toolChoice : toolChoice?.mode;
+}
+
+function openAiToolMapping(ids: string[] = []) {
+  const allowedTools = uniqueToolIds(ids);
+  const boardroomTools = selectedBoardroomTools(allowedTools);
+  const boardroomIds = new Set(boardroomTools.map((tool) => tool.id));
+  const nativeTools = allowedTools.includes("web_search")
+    ? [{ id: "web_search", providerTool: "web_search", api: "openai.responses" }]
+    : [];
+  const unsupported = allowedTools
+    .filter((id) => id !== "web_search" && !boardroomIds.has(id))
+    .map((id) => ({ id, reason: "No OpenAI adapter mapping or executable Boardroom tool is registered for this tool id." }));
+  return {
+    requested: allowedTools,
+    nativeTools,
+    boardroomFunctionTools: boardroomTools.map((tool) => tool.id),
+    unsupported,
+  };
+}
+
+function googleToolMapping(ids: string[] = []) {
+  const allowedTools = uniqueToolIds(ids);
+  const nativeTools = allowedTools.includes("web_search")
+    ? [{ id: "web_search", providerTool: "google_search", api: "google.interactions" }]
+    : [];
+  const unsupported = allowedTools
+    .filter((id) => id !== "web_search")
+    .map((id) => ({ id, reason: "Google adapter currently supports native web_search only; Boardroom function-tool execution is not wired for Gemini." }));
+  return {
+    requested: allowedTools,
+    nativeTools,
+    boardroomFunctionTools: [],
+    unsupported,
+  };
+}
+
 export async function generateLlmResponse(req: LlmTurnRequest): Promise<NormalizedLlmResult> {
   switch (req.provider) {
     case ModelProvider.OPENAI:
@@ -206,6 +267,11 @@ export async function generateLlmResponse(req: LlmTurnRequest): Promise<Normaliz
 
 async function runOpenAI(req: LlmTurnRequest): Promise<NormalizedLlmResult> {
   const reasoningModel = isOpenAIReasoningModel(req.model);
+  const mapping = openAiToolMapping(req.allowedTools || []);
+  if (mapping.nativeTools.some((tool) => tool.id === "web_search")) {
+    return runOpenAIResponses(req, mapping);
+  }
+
   const toolSchemas = toOpenAiToolSchemas(req.allowedTools || []) as any[];
   const body: any = {
     model: req.model,
@@ -259,6 +325,10 @@ async function runOpenAI(req: LlmTurnRequest): Promise<NormalizedLlmResult> {
     let modelName = req.model;
     let promptTokens = 0;
     let completionTokens = 0;
+    const mode = toolChoiceMode(req.toolChoice);
+    if (!toolSchemas.length && mode === "required" && (req.allowedTools || []).length) {
+      throw new Error("OpenAI tool_choice is required, but none of the configured tools are mapped for the Chat Completions adapter.");
+    }
     const maxToolRounds = toolSchemas.length ? await getOpenAiMaxToolRounds() : 1;
 
     for (let round = 0; round < maxToolRounds; round++) {
@@ -270,6 +340,7 @@ async function runOpenAI(req: LlmTurnRequest): Promise<NormalizedLlmResult> {
         providerAccount: req.providerAccount ? { id: req.providerAccount.id, label: req.providerAccount.label, envKeyName: req.providerAccount.envKeyName } : null,
         api: "openai.chat.completions.create",
         selectedTools: toolSchemas.map((tool) => tool.function?.name).filter(Boolean),
+        toolMapping: mapping,
         request: requestBody,
       });
 
@@ -340,6 +411,129 @@ async function runOpenAI(req: LlmTurnRequest): Promise<NormalizedLlmResult> {
   }
 }
 
+async function runOpenAIResponses(req: LlmTurnRequest, mapping = openAiToolMapping(req.allowedTools || [])): Promise<NormalizedLlmResult> {
+  const reasoningModel = isOpenAIReasoningModel(req.model);
+  const nativeTools = mapping.nativeTools.some((tool) => tool.id === "web_search")
+    ? [{ type: "web_search", search_context_size: "high" }]
+    : [];
+  const functionTools = responseFunctionTools(req.allowedTools || []) as any[];
+  const tools = [...nativeTools, ...functionTools];
+  const body: any = {
+    model: req.model,
+    instructions: req.systemInstruction,
+    input: responseInputFromMessages(req.messages),
+    tools,
+    include: nativeTools.length ? ["web_search_call.action.sources"] : undefined,
+  };
+
+  if (reasoningModel) {
+    if (hasValue(req.maxCompletionTokens)) body.max_output_tokens = req.maxCompletionTokens;
+    else if (hasValue(req.maxTokens)) body.max_output_tokens = req.maxTokens;
+    if (hasValue(req.reasoningEffort)) body.reasoning = { effort: req.reasoningEffort };
+  } else {
+    if (hasValue(req.maxTokens)) body.max_output_tokens = req.maxTokens;
+    if (hasValue(req.maxCompletionTokens)) body.max_output_tokens = req.maxCompletionTokens;
+    if (hasValue(req.topP)) body.top_p = req.topP;
+    else body.temperature = req.temperature;
+  }
+  if (hasValue(req.metadata) && isPlainObject(req.metadata)) body.metadata = req.metadata;
+  if (hasValue(req.user)) body.user = req.user;
+  if (hasValue(req.serviceTier)) body.service_tier = req.serviceTier;
+  if (hasValue(req.parallelToolCalls)) body.parallel_tool_calls = req.parallelToolCalls;
+
+  const mode = toolChoiceMode(req.toolChoice);
+  if (["auto", "required", "none"].includes(mode)) body.tool_choice = mode;
+  if (!tools.length && mode === "required" && (req.allowedTools || []).length) {
+    throw new Error("OpenAI tool_choice is required, but none of the configured tools are mapped for the Responses adapter.");
+  }
+
+  const id = exchangeId(req.provider, req.model);
+  try {
+    let requestBody = body;
+    let finalContent = "";
+    let modelName = req.model;
+    let promptTokens = 0;
+    let completionTokens = 0;
+    const maxToolRounds = functionTools.length ? await getOpenAiMaxToolRounds() : 1;
+
+    for (let round = 0; round < maxToolRounds; round++) {
+      await req.logProviderEvent?.("request", {
+        exchangeId: id + "_responses_round_" + (round + 1),
+        provider: req.provider,
+        model: req.model,
+        providerAccount: req.providerAccount ? { id: req.providerAccount.id, label: req.providerAccount.label, envKeyName: req.providerAccount.envKeyName } : null,
+        api: "openai.responses.create",
+        selectedTools: tools.map((tool: any) => tool.name || tool.type).filter(Boolean),
+        toolMapping: mapping,
+        request: requestBody,
+      });
+
+      const response: any = await getOpenAI(req).responses.create(requestBody, { signal: req.signal });
+      await req.logProviderEvent?.("response", {
+        exchangeId: id + "_responses_round_" + (round + 1),
+        provider: req.provider,
+        model: req.model,
+        api: "openai.responses.create",
+        response,
+      });
+
+      modelName = response.model ?? req.model;
+      promptTokens += response.usage?.input_tokens ?? 0;
+      completionTokens += response.usage?.output_tokens ?? 0;
+      finalContent = response.output_text ?? "";
+
+      const functionCalls = Array.isArray(response.output)
+        ? response.output.filter((item: any) => item?.type === "function_call")
+        : [];
+      if (!functionCalls.length || !req.toolContext) {
+        break;
+      }
+
+      const toolOutputs = [];
+      for (const call of functionCalls) {
+        let args: any = {};
+        try {
+          args = call.arguments ? JSON.parse(call.arguments) : {};
+        } catch (error: any) {
+          args = { parseError: error?.message ?? String(error), rawArguments: call.arguments ?? "" };
+        }
+        const toolResult = call.name
+          ? await executeBoardroomTool(call.name, args, req.toolContext)
+          : { ok: false, tool: "unknown", message: "OpenAI returned a function call without a name.", artifacts: [] };
+        toolOutputs.push({
+          type: "function_call_output",
+          call_id: call.call_id,
+          output: JSON.stringify(toolResult),
+        });
+      }
+
+      requestBody = {
+        ...body,
+        input: toolOutputs,
+        previous_response_id: response.id,
+      };
+    }
+
+    return {
+      role: "assistant",
+      content: finalContent,
+      modelName,
+      promptTokens,
+      completionTokens,
+      totalTokens: promptTokens + completionTokens,
+    };
+  } catch (error: any) {
+    await req.logProviderEvent?.("error", {
+      exchangeId: id,
+      provider: req.provider,
+      model: req.model,
+      api: "openai.responses.create",
+      error: serializeProviderError(error),
+    });
+    throw error;
+  }
+}
+
 async function runAnthropic(req: LlmTurnRequest): Promise<NormalizedLlmResult> {
   // Anthropic takes the system prompt as a dedicated field and only
   // accepts alternating user/assistant messages.
@@ -404,6 +598,11 @@ async function runAnthropic(req: LlmTurnRequest): Promise<NormalizedLlmResult> {
 }
 
 async function runGoogle(req: LlmTurnRequest): Promise<NormalizedLlmResult> {
+  const mapping = googleToolMapping(req.allowedTools || []);
+  if (mapping.nativeTools.some((tool) => tool.id === "web_search")) {
+    return runGoogleInteractions(req, mapping);
+  }
+
   // Gemini uses role names user/model and takes the system prompt in config.
   const contents = req.messages
     .filter((m) => m.role === "user" || m.role === "assistant")
@@ -422,7 +621,11 @@ async function runGoogle(req: LlmTurnRequest): Promise<NormalizedLlmResult> {
   };
   if (hasValue(req.topP)) body.config.topP = req.topP;
   if (hasValue(req.maxTokens)) body.config.maxOutputTokens = req.maxTokens;
-  if (hasValue(req.maxCompletionTokens)) body.config.maxCompletionTokens = req.maxCompletionTokens;
+  if (hasValue(req.maxCompletionTokens)) body.config.maxOutputTokens = req.maxCompletionTokens;
+  const mode = toolChoiceMode(req.toolChoice);
+  if (mode === "required" && (req.allowedTools || []).length) {
+    throw new Error("Google tool_choice is required, but none of the configured tools are mapped for the generateContent adapter.");
+  }
   const id = exchangeId(req.provider, req.model);
   await req.logProviderEvent?.("request", {
     exchangeId: id,
@@ -431,6 +634,7 @@ async function runGoogle(req: LlmTurnRequest): Promise<NormalizedLlmResult> {
     providerAccount: req.providerAccount ? { id: req.providerAccount.id, label: req.providerAccount.label, envKeyName: req.providerAccount.envKeyName } : null,
     api: "google.models.generateContent",
     auth: googleAuthMeta(),
+    toolMapping: mapping,
     request: body,
   });
 
@@ -462,6 +666,78 @@ async function runGoogle(req: LlmTurnRequest): Promise<NormalizedLlmResult> {
       provider: req.provider,
       model: req.model,
       api: "google.models.generateContent",
+      auth: googleAuthMeta(),
+      error: serializeProviderError(error),
+    });
+    throw error;
+  }
+}
+
+async function runGoogleInteractions(req: LlmTurnRequest, mapping = googleToolMapping(req.allowedTools || [])): Promise<NormalizedLlmResult> {
+  const input = [
+    req.systemInstruction,
+    ...req.messages
+      .filter((message) => message.role === "user" || message.role === "assistant")
+      .map((message) => `${message.role === "assistant" ? "Assistant" : "User"}: ${message.content}`),
+  ].join("\n\n");
+  const body: any = {
+    model: req.model,
+    input,
+    tools: [{ type: "google_search" }],
+  };
+  const generationConfig: any = {};
+  if (hasValue(req.maxTokens)) generationConfig.max_output_tokens = req.maxTokens;
+  if (hasValue(req.maxCompletionTokens)) generationConfig.max_output_tokens = req.maxCompletionTokens;
+  if (Object.keys(generationConfig).length) body.generation_config = generationConfig;
+
+  const id = exchangeId(req.provider, req.model);
+  await req.logProviderEvent?.("request", {
+    exchangeId: id,
+    provider: req.provider,
+    model: req.model,
+    providerAccount: req.providerAccount ? { id: req.providerAccount.id, label: req.providerAccount.label, envKeyName: req.providerAccount.envKeyName } : null,
+    api: "google.interactions.create",
+    auth: googleAuthMeta(),
+    toolMapping: mapping,
+    selectedTools: ["google_search"],
+    request: body,
+  });
+
+  try {
+    const interaction: any = await getGoogle(req).interactions.create(body);
+    await req.logProviderEvent?.("response", {
+      exchangeId: id,
+      provider: req.provider,
+      model: req.model,
+      api: "google.interactions.create",
+      auth: googleAuthMeta(),
+      response: interaction,
+    });
+
+    const content = typeof interaction.output_text === "string"
+      ? interaction.output_text
+      : typeof interaction.text === "string"
+        ? interaction.text
+      : Array.isArray(interaction.outputs)
+        ? interaction.outputs
+            .map((output: any) => output?.text ?? output?.content ?? "")
+            .filter(Boolean)
+            .join("")
+        : "";
+    return {
+      role: "assistant",
+      content,
+      modelName: req.model,
+      promptTokens: interaction.usageMetadata?.promptTokenCount ?? interaction.usage?.input_tokens ?? 0,
+      completionTokens: interaction.usageMetadata?.candidatesTokenCount ?? interaction.usage?.output_tokens ?? 0,
+      totalTokens: interaction.usageMetadata?.totalTokenCount ?? interaction.usage?.total_tokens ?? 0,
+    };
+  } catch (error: any) {
+    await req.logProviderEvent?.("error", {
+      exchangeId: id,
+      provider: req.provider,
+      model: req.model,
+      api: "google.interactions.create",
       auth: googleAuthMeta(),
       error: serializeProviderError(error),
     });

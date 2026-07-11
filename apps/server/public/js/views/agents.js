@@ -8,6 +8,7 @@ let selectedAgentId = "";
 
 const TOOL_CATALOG = [
   { id: 'web_search', label: 'Web Search', description: 'Search web/current information' },
+  { id: 'footbmac_assets_collector_worker', label: 'FootbMac Assets Collector', description: 'Collect Lineup Viewer match assets' },
   { id: 'data_analyzer', label: 'Data Analyzer', description: 'Inspect data, tables, files, and metrics' },
   { id: 'semantic_router', label: 'Semantic Router', description: 'Classify intent and route work' },
   { id: 'workspace_read', label: 'Workspace Read', description: 'Read project files and context' },

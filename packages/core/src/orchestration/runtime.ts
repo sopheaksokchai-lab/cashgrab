@@ -135,6 +135,11 @@ export class MultiAgentOrchestrator {
             try {
               await writeLlmExchangeLog(this.sessionId, kind, {
                 ...payload,
+                toolConfig: {
+                  allowedTools: agent.allowedTools,
+                  toolChoice: agent.toolChoice ?? null,
+                  parallelToolCalls: agent.parallelToolCalls ?? null,
+                },
                 agentId: agent.id,
                 workflowId: meta.workflowId ?? null,
                 lineId: meta.lineId ?? null,

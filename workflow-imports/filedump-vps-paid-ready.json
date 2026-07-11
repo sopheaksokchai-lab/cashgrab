@@ -2,7 +2,7 @@
   "replaceNodes": true,
   "workflow": {
     "name": "Filedump",
-    "description": "Process only paid filedump uploads copied by the website backend.",
+    "description": "Production paid-file workflow. Website uploads unpaid files to /var/lastminute/receive, Stripe success copies paid jobs to /var/lastminute/paid-ready, and this workflow processes only paid-ready jobs.",
     "mode": "JOB",
     "isActive": true
   },
@@ -12,9 +12,10 @@
       "provider": "OPENAI",
       "model": "gpt-5.5",
       "temperature": 0.5,
-      "maxCompletionTokens": 1600,
+      "maxCompletionTokens": 5000,
       "allowedTools": [
         "folder_inventory_parser",
+        "read_file_metadata",
         "read_docx_text",
         "edit_docx_paragraphs",
         "verify_docx_changed",
@@ -28,7 +29,7 @@
         "edit_plain_file",
         "verify_plain_file_changed"
       ],
-      "systemPrompt": "Find the item whose `fileId` matches the input `fileId`, then open and edit that item's `filePath`; if `filePath` is missing, use that item's `workingPath`.\n\nEdit the fileid file's content.\nPut title on top of everything in the document \"MY FUCKING EDIT\"\ntidy up the title.\nformat main body content into proper english in presentable reading format.\ncorrect spelling errors spacing errors punctuation errors.\nif sentences are systematically messy, restructure it\n\nCall `read_docx_metadata` on `content.filePath`, get the `created` value, convert it to `ddmmyy`, then rename the final edited file by appending that date to the original filename before `.docx`; return the same `content.fileId` and the renamed file path.\n\n\n{\n  \"status\": \"PROCESSED | SKIPPED | FAILED | NEEDS_MORE_CONTEXT\",\n  \"fileId\": \"<same fileId from input>\",\n  \"outputPath\": \"<final edited file path, or null>\",\n  \"fileType\": \"<same fileType from input>\",\n  \"toolUsed\": \"<tool used, or null>\",\n  \"changesMade\": [\"<short change summary>\"],\n  \"notes\": \"<short summary or reason>\"\n}"
+      "systemPrompt": "Find the item whose fileId matches the input fileId, then open and edit that item’s filePath; if filePath is missing, use that item’s workingPath.\n\nBefore editing:\nUse read_file_metadata on the matched file path.\nStore the returned createdDdmmyy value as the file date.\nDo not call read_file_metadata again after editing.\nDo not scan folders.\nDo not inspect unrelated files.\nOnly process the matched fileId.\n\nEdit the matched file’s content.\n\nGeneral cleanup rules:\nTidy up the title.\nFormat main body content into proper English in presentable reading format.\nCorrect spelling errors, spacing errors, and punctuation errors.\nIf sentences are systematically messy, restructure them.\nKeep changes minor and safe. Do not invent new facts.\n\nUse the correct tool based on file type:\n\nFor .docx:\nUse read_docx_text, edit_docx_paragraphs, and verify_docx_changed.\nClean the document text while preserving the document structure as much as possible.\nWhen calling edit_docx_paragraphs, if createdDdmmyy exists and the tool supports date filename output, save the edited result as the final dated filename by appending _createdDdmmyy before .docx.\nVerify using the final edited outputPath returned by edit_docx_paragraphs.\nAfter verify_docx_changed succeeds or confirms changed=true, stop and return the final JSON immediately.\n\nFor .xlsx:\nUse read_xlsx_text, edit_xlsx_text, and verify_xlsx_changed.\nClean visible cell text, headings, labels, notes, and short sentence content.\nDo not break formulas, sheets, tables, numbers, or layout.\nIf createdDdmmyy exists and the tool supports outputPath/date filename output, save the edited result as the final dated filename by appending _createdDdmmyy before .xlsx.\nVerify using the final edited outputPath returned by edit_xlsx_text.\nAfter verify_xlsx_changed succeeds or confirms changed=true, stop and return the final JSON immediately.\n\nFor .pptx:\nUse read_pptx_text, edit_pptx_text, and verify_pptx_changed.\nClean slide titles, bullet points, labels, and visible text.\nKeep slide structure and meaning intact.\nIf createdDdmmyy exists and the tool supports outputPath/date filename output, save the edited result as the final dated filename by appending _createdDdmmyy before .pptx.\nVerify using the final edited outputPath returned by edit_pptx_text.\nAfter verify_pptx_changed succeeds or confirms changed=true, stop and return the final JSON immediately.\n\nFor .txt/.md/.json/.csv/.html/.xml/.rtf:\nUse read_plain_file, edit_plain_file, and verify_plain_file_changed.\nClean the visible text while preserving the file’s basic structure.\nFor JSON, keep valid JSON.\nFor CSV, preserve rows, columns, and delimiters.\nFor HTML/XML, preserve tags and structure while cleaning text content.\nFor RTF, preserve basic RTF structure as much as possible.\nDo not use DOCX, XLSX, or PPTX tools for these files.\nIf createdDdmmyy exists, use renameTo in edit_plain_file when saving the edited content to append _createdDdmmyy before the file extension.\nVerify using the final outputPath returned by edit_plain_file.\nAfter verify_plain_file_changed succeeds or confirms changed=true, stop and return the final JSON immediately.\n\nImportant completion rule:\nOnce the matched file is edited and verified, do not call any more tools.\nDo not call read_file_metadata again.\nDo not call folder_inventory_parser.\nDo not read file_list.json again.\nDo not process any other file.\nReturn the final JSON immediately so the feeder can mark this fileId complete and move to the next file.\n\nFor unsupported files:\nReturn SKIPPED with a short reason.\n\nReturn only this JSON:\n\n{\n  \"status\": \"PROCESSED | SKIPPED | FAILED | NEEDS_MORE_CONTEXT\",\n  \"fileId\": \"<same fileId from input>\",\n  \"outputPath\": \"<final edited file path, or null>\",\n  \"fileType\": \"<same fileType from input>\",\n  \"toolUsed\": \"<tool used, or null>\",\n  \"changesMade\": [\"<short change summary>\"],\n  \"notes\": \"<short summary or reason>\"\n}"
     }
   ],
   "nodes": [
@@ -42,11 +43,11 @@
       "positionX": 80,
       "positionY": 120,
       "config": {
+        "pollSeconds": 2,
         "sourceFolder": "/var/lastminute/paid-ready",
-        "workingDirectory": "/var/lastminute/working",
         "stableSeconds": 3,
         "timeoutSeconds": 120,
-        "pollSeconds": 2
+        "workingDirectory": "/var/lastminute/working"
       }
     },
     {
@@ -59,8 +60,7 @@
       "positionX": 360,
       "positionY": 120,
       "config": {
-        "workingDirectory": "/var/lastminute/working",
-        "includeNonOffice": true
+        "workingDirectory": "/var/lastminute/working"
       }
     },
     {
@@ -95,23 +95,8 @@
       "target": "python_list_generator",
       "conditionRule": {
         "field": "status",
-        "operator": "EQUALS",
-        "value": "BACKUP_READY"
-      },
-      "payloadMode": "FULL_OUTPUT",
-      "priority": 1,
-      "isLoopClosing": false,
-      "isActive": true,
-      "config": {}
-    },
-    {
-      "name": "list to feeder",
-      "source": "python_list_generator",
-      "target": "python_feeder",
-      "conditionRule": {
-        "field": "output",
-        "operator": "ALWAYS",
-        "value": "ANY_OUTPUT"
+        "value": "BACKUP_READY",
+        "operator": "EQUALS"
       },
       "payloadMode": "FULL_OUTPUT",
       "priority": 1,
@@ -125,11 +110,26 @@
       "target": "file_processor_1",
       "conditionRule": {
         "field": "status",
-        "operator": "EQUALS",
-        "value": "FILE_READY"
+        "value": "FILE_READY",
+        "operator": "EQUALS"
       },
       "payloadMode": "SELECT_PATH",
       "payloadSelector": "data.filePayload",
+      "priority": 1,
+      "isLoopClosing": false,
+      "isActive": true,
+      "config": {}
+    },
+    {
+      "name": "list to feeder",
+      "source": "python_list_generator",
+      "target": "python_feeder",
+      "conditionRule": {
+        "field": "output",
+        "value": "ANY_OUTPUT",
+        "operator": "ALWAYS"
+      },
+      "payloadMode": "FULL_OUTPUT",
       "priority": 1,
       "isLoopClosing": false,
       "isActive": true,
@@ -141,8 +141,8 @@
       "target": "python_feeder",
       "conditionRule": {
         "field": "output",
-        "operator": "ALWAYS",
-        "value": "ANY_OUTPUT"
+        "value": "ANY_OUTPUT",
+        "operator": "ALWAYS"
       },
       "payloadMode": "FULL_OUTPUT",
       "priority": 1,
