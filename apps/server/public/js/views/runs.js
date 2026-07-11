@@ -98,6 +98,29 @@ function renderSessionOutputs(sessionId, outputs) {
     + "</div>";
 }
 
+function nodeTitle(message, index) {
+  if (message.role === "assistant") return "Node " + String(index + 1) + " - " + (message.name || "Assistant");
+  return String(message.role || "message").toUpperCase();
+}
+
+function renderSessionTranscript(history) {
+  const messages = (history.messages || []).filter(message => String(message.content || "").trim());
+  if (!messages.length) return '<div class="info-box bevel-in">No conversation output found yet.</div>';
+  const assistantMessages = messages.filter(message => message.role === "assistant");
+  const displayMessages = assistantMessages.length ? assistantMessages : messages;
+  return '<div class="session-transcript">'
+    + displayMessages.map((message, index) => {
+      const content = String(message.content || "").trim();
+      return '<section class="session-transcript-block bevel-in">'
+        + '<div class="session-transcript-title">' + esc(nodeTitle(message, index)) + '</div>'
+        + '<div class="session-transcript-rule"></div>'
+        + '<pre class="session-transcript-response">' + esc(content) + '</pre>'
+        + '<div class="session-transcript-rule"></div>'
+        + '</section>';
+    }).join("")
+    + "</div>";
+}
+
 export async function loadSessionDetail(sessionId) {
   selectedSessionId = sessionId;
   renderSessionList();
@@ -113,7 +136,9 @@ export async function loadSessionDetail(sessionId) {
     ]);
     statusEl.textContent = "Session " + sessionId.slice(0, 8) + (status.running ? " is running." : " is complete.");
     output.innerHTML = renderSessionOutputs(sessionId, outputs)
-      + '<h4>Conversation / Ledger History</h4><pre class="session-json">' + esc(JSON.stringify({ status, messages: history.messages || [] }, null, 2)) + "</pre>";
+      + '<h4>Conversation By Node</h4>'
+      + renderSessionTranscript(history)
+      + '<details class="session-raw-ledger"><summary>Raw Ledger JSON</summary><pre class="session-json">' + esc(JSON.stringify({ status, messages: history.messages || [] }, null, 2)) + "</pre></details>";
   } catch (error) {
     statusEl.textContent = "Session load failed: " + error.message;
     output.textContent = "";

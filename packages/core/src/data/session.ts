@@ -72,6 +72,14 @@ export async function accumulateSessionHistory(sessionId: string, options: Conte
     where: { sessionId },
     orderBy: { timestamp: 'asc' }, // Ensures chronological order
   });
+  const agentIds = Array.from(new Set(ledgerEntries.map((entry) => entry.agentId).filter(Boolean)));
+  const agents = agentIds.length
+    ? await prisma.agentConfig.findMany({
+        where: { id: { in: agentIds } },
+        select: { id: true, name: true },
+      })
+    : [];
+  const agentNames = new Map(agents.map((agent) => [agent.id, agent.name]));
 
   const messageHistory: ChatMessage[] = [];
 
@@ -86,7 +94,7 @@ export async function accumulateSessionHistory(sessionId: string, options: Conte
         messageHistory.push({
           role: 'assistant',
           content: payload.content,
-          name: entry.agentId // Identifies exactly which agent said this
+          name: agentNames.get(entry.agentId) || entry.agentId // Identifies exactly which agent said this
         });
       }
     }

@@ -99,6 +99,10 @@ function renderTemplate(template: string, payload: any): string {
 }
 
 function payloadForLine(payload: OrchestrationPayload, line: NextTask): any {
+  if (line.payloadMode === 'WAKE_ONLY') {
+    return { status: payload.status ?? 'COMPLETE', wakeOnly: true };
+  }
+
   if (line.payloadMode === 'SELECT_PATH') {
     const selected = getPath(payload, line.payloadSelector);
     return { status: payload.status ?? 'COMPLETE', selectedPath: line.payloadSelector ?? null, content: selected ?? null };
@@ -112,6 +116,10 @@ function payloadForLine(payload: OrchestrationPayload, line: NextTask): any {
 }
 
 function payloadForConnection(payload: OrchestrationPayload, connection: any): any {
+  if (connection.payloadMode === 'WAKE_ONLY') {
+    return { status: payload.status ?? 'COMPLETE', wakeOnly: true };
+  }
+
   if (connection.payloadMode === 'SELECT_PATH') {
     const selected = getPath(payload, connection.payloadSelector);
     return { status: payload.status ?? 'COMPLETE', selectedPath: connection.payloadSelector ?? null, content: selected ?? null };
@@ -538,6 +546,30 @@ export class WorkflowRunner {
           ? { ...inputPayload, [builder.targetKey || "inputBuilder"]: collected }
           : { ...inputPayload, ...collected };
 
+    const inputBuilderLog = await writeTaskOutputFile(this.sessionId, {
+      turn: 0,
+      taskId: task.id,
+      agentName: node.name + "-input-builder",
+      branchKey: task.branchKey ?? null,
+      kind: "node-input-builder-json",
+      content: JSON.stringify(
+        {
+          nodeId: node.id,
+          nodeName: node.name,
+          taskId: task.id,
+          workflowId,
+          mergeMode: builder.mergeMode || "merge_top_level",
+          targetKey: builder.targetKey || null,
+          collectors,
+          incomingPayload: inputPayload,
+          collected,
+          preparedPayload,
+        },
+        null,
+        2
+      ),
+    });
+
     await (prisma as any).workflowNodeTask.update({
       where: { id: task.id },
       data: { inputPayload: preparedPayload as any },
@@ -548,6 +580,7 @@ export class WorkflowRunner {
       taskId: task.id,
       mergeMode: builder.mergeMode || "merge_top_level",
       collectedKeys: Object.keys(collected),
+      payloadLogPath: inputBuilderLog?.logPath ?? null,
     });
     return { ...task, inputPayload: preparedPayload };
   }
@@ -555,7 +588,18 @@ export class WorkflowRunner {
   private async processAgentNodeTask(task: any, node: any, workflowId: string): Promise<ProcessedWorkflowNodeTask> {
     if (!node.agentId) throw new Error("Agent node '" + node.name + "' has no linked agent.");
     const agent = await this.factory.createAgentContextById(node.agentId);
-    const history: ChatMessage[] = await accumulateSessionHistory(this.sessionId, this.contextMemoryOptions(agent));
+    const memoryOptions = this.contextMemoryOptions(agent);
+    const inputBuilder = node.config?.inputBuilder as NodeInputBuilderConfig | undefined;
+    if (inputBuilder?.mergeMode === "replace_payload") {
+      memoryOptions.contextMode = "TASK_ONLY";
+      await logSessionEvent(this.sessionId, "NODE_CONTEXT_HISTORY_SUPPRESSED", {
+        nodeId: node.id,
+        nodeName: node.name,
+        taskId: task.id,
+        reason: "selected_memory_only",
+      });
+    }
+    const history: ChatMessage[] = await accumulateSessionHistory(this.sessionId, memoryOptions);
     const taskPrompt = payloadToPrompt(task.inputPayload);
     const conversation: ChatMessage[] = [...history, { role: "user", content: taskPrompt }];
 

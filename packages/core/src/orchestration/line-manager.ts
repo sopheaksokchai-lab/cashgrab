@@ -1,7 +1,7 @@
 import { RuleEngine, OrchestrationPayload } from './rule-engine';
 
 export type LineType = 'NORMAL' | 'SPLIT' | 'MERGE' | 'HUMAN_WAIT' | 'RETRY' | 'FALLBACK';
-export type PayloadMode = 'FULL_OUTPUT' | 'SELECT_PATH' | 'TEMPLATE';
+export type PayloadMode = 'FULL_OUTPUT' | 'SELECT_PATH' | 'TEMPLATE' | 'WAKE_ONLY';
 export type MergeStrategy = 'WAIT_FOR_ALL' | 'WAIT_FOR_ANY' | 'WAIT_FOR_N';
 
 export interface WorkflowEdge {
@@ -69,7 +69,7 @@ function normalizeLineType(value: any): LineType {
 }
 
 function normalizePayloadMode(value: any): PayloadMode {
-  return ['FULL_OUTPUT', 'SELECT_PATH', 'TEMPLATE'].includes(value) ? value : 'FULL_OUTPUT';
+  return ['FULL_OUTPUT', 'SELECT_PATH', 'TEMPLATE', 'WAKE_ONLY'].includes(value) ? value : 'FULL_OUTPUT';
 }
 
 function toNextTask(line: WorkflowEdge): NextTask {

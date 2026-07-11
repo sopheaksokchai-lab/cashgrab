@@ -57,6 +57,7 @@ enum PayloadMode {
   FULL_OUTPUT
   SELECT_PATH
   TEMPLATE
+  WAKE_ONLY
 }
 
 enum MergeStrategy {

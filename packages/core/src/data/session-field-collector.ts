@@ -239,7 +239,7 @@ async function currentTaskStartedAt(currentTaskId?: string | null) {
 async function collectFromDatabase(config: SessionFieldCollectorConfig, context: CollectorContext, wanted: Set<string>) {
   const matches: FieldMatch[] = [];
   const nodeIds = await sourceNodeIds(config, context);
-  const before = config.source?.beforeCurrentTask === false ? null : await currentTaskStartedAt(context.currentTaskId);
+  const before = config.source?.beforeCurrentTask === true ? await currentTaskStartedAt(context.currentTaskId) : null;
   const taskWhere: any = {
     sessionId: context.sessionId,
     status: "COMPLETED",

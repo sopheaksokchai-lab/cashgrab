@@ -76,7 +76,8 @@ export type WorkflowNodeType = (typeof WorkflowNodeType)[keyof typeof WorkflowNo
 export const PayloadMode = {
   FULL_OUTPUT: 'FULL_OUTPUT',
   SELECT_PATH: 'SELECT_PATH',
-  TEMPLATE: 'TEMPLATE'
+  TEMPLATE: 'TEMPLATE',
+  WAKE_ONLY: 'WAKE_ONLY'
 } as const
 
 export type PayloadMode = (typeof PayloadMode)[keyof typeof PayloadMode]

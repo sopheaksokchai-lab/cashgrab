@@ -151,11 +151,14 @@ function renderPromptOutputBlock(canvasId, text) {
 function formatSessionTranscript(history) {
   const messages = history?.messages || [];
   if (!messages.length) return 'No messages found in this session yet.';
-  return messages.map((message, index) => {
+  const assistantMessages = messages.filter(message => message.role === 'assistant' && String(message.content || '').trim());
+  const displayMessages = assistantMessages.length ? assistantMessages : messages.filter(message => String(message.content || '').trim());
+  const rule = '----------------------------------------------------------------------------------------------------------------------';
+  return displayMessages.map((message, index) => {
     const speaker = message.role === 'assistant'
-      ? 'ASSISTANT' + (message.name ? ' / ' + message.name : '')
+      ? 'Node ' + String(index + 1) + ' - ' + (message.name || 'Assistant')
       : String(message.role || 'message').toUpperCase();
-    return '[' + String(index + 1).padStart(2, '0') + '] ' + speaker + '\n' + (message.content || '');
+    return speaker + '\n' + rule + '\n' + (message.content || '').trim() + '\n' + rule;
   }).join('\n\n');
 }
 

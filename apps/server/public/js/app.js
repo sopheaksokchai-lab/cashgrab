@@ -12,7 +12,7 @@ import { handleScriptImportFile, importScriptBlueprint, renderScriptImport } fro
 import { createProviderAccount, deleteProviderAccount, refreshProviderAccounts, renderHotkeys, resetHotkeys, saveAppSettings } from './views/settings.js';
 import { addHumanMobileDevice, approveHumanTask, bootstrapDataHub, createFileSource, createMappingRule, extractFileSource, registerLocalHumanDevice, renderDataHub, respondHumanTask, scanFileSource } from './views/data-hub.js';
 import { renderIntegrations, saveConnector, syncConnector, testConnector } from './views/integrations.js';
-import { createLineConfig, createWorkflowConfig, createWorkflowConnection, createWorkflowNode, createWorkflowTrigger, deleteLineConfig, deleteSelectedWorkflowNode, deleteWorkflowConfig, deleteWorkflowConnection, deleteWorkflowNode, deleteWorkflowTrigger, drawWorkflowLines, fillLineEditor, fireWorkflowTrigger, newLineDraft, newWorkflowNodeDraft, renderFactoryStatus, renderWorkflowCanvases, renderWorkflowTable, renderWorkflowTriggers, saveLineConfig, saveWorkflowNode, selectWorkflowNode, setSelectedWorkflow, showWorkflowError, syncLineRuleControls, validateWorkflow } from './views/workflows.js';
+import { createLineConfig, createWorkflowConfig, createWorkflowConnection, createWorkflowNode, createWorkflowTrigger, deleteLineConfig, deleteSelectedWorkflowNode, deleteWorkflowConfig, deleteWorkflowConnection, deleteWorkflowNode, deleteWorkflowTrigger, drawWorkflowLines, fillLineEditor, fireWorkflowTrigger, newLineDraft, newWorkflowNodeDraft, renderFactoryStatus, renderWorkflowCanvases, renderWorkflowTable, renderWorkflowTriggers, saveLineConfig, saveWorkflowNode, selectWorkflowNode, setSelectedWorkflow, showWorkflowError, syncLineRuleControls, syncWorkflowOptionalDisplays, validateWorkflow } from './views/workflows.js';
 import { addPromptFiles, addPromptFolder, closeAgentPicker, handlePromptAttachmentInput, openAgentPicker, openOutputFolder, sendOutputToAgent, sendWorkflowPrompt } from './components/prompt-console.js';
 import { addWorkflowLaunchFiles, addWorkflowLaunchFolder, closeWorkflowLauncher, handleWorkflowLaunchAttachmentInput, openWorkflowLauncher, selectWorkflowForLaunch, selectWorkflowLaunchAgent, startWorkflowLaunch } from './components/workflow-launcher.js';
 import { closeSessionKiller, killSelectedSession, openSessionKiller } from './components/session-killer.js';
@@ -215,7 +215,7 @@ function bindEvents() {
   document.addEventListener('change', event => {
     if (event.target.id === 'agentEditorSelect') { fillAgentEditor(event.target.value); return; }
     if (event.target.id === 'agentProvider' || event.target.id === 'agentModel') { syncModelCatalog(); return; }
-    if (event.target.matches('.optional-param')) { syncAgentOptionalDisplays(); return; }
+    if (event.target.matches('.optional-param')) { syncAgentOptionalDisplays(); syncWorkflowOptionalDisplays(); return; }
     if (event.target.matches('.tool-check')) { syncToolPicker(); return; }
     if (event.target.id === 'workflowSelect') { setSelectedWorkflow(event.target.value); refreshWorkflow({ renderEditor: true }); return; }
     if (event.target.id === 'workflowLaunchSelect') { selectWorkflowForLaunch(event.target.value); return; }
@@ -224,6 +224,9 @@ function bindEvents() {
     if (event.target.id === 'scriptImportFile') { handleScriptImportFile(event.target); return; }
     if (event.target.id === 'workflowLaunchFileInput' || event.target.id === 'workflowLaunchFolderInput') { handleWorkflowLaunchAttachmentInput(event.target); return; }
     if (event.target.matches('.hidden-file-input')) handlePromptAttachmentInput(event.target);
+  });
+  document.addEventListener('input', event => {
+    if (event.target.matches('.optional-param')) { syncAgentOptionalDisplays(); syncWorkflowOptionalDisplays(); }
   });
   window.addEventListener('resize', () => {
     drawWorkflowLines('workflowCanvas');

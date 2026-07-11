@@ -24,6 +24,13 @@
 .info-box { flex: 1 1 240px; background: #1f1f1f; padding: 8px; }
 .info-box h4 { color: var(--yellow); font-size: 11px; padding-bottom: 6px; }
 .runsbox { max-height: 300px; overflow-y: auto; margin: 4px; }
+.session-transcript { display: grid; gap: 10px; margin: 4px; }
+.session-transcript-block { background: #101010; padding: 8px; }
+.session-transcript-title { color: var(--yellow); font-weight: bold; font-size: 12px; padding-bottom: 6px; }
+.session-transcript-rule { border-top: 1px solid #555; margin: 4px 0 7px; }
+.session-transcript-response { max-height: 520px; overflow: auto; white-space: pre-wrap; color: #c7e5df; font-family: Consolas, monospace; font-size: 11px; line-height: 1.45; margin: 0; }
+.session-raw-ledger { margin: 10px 4px; color: var(--muted); }
+.session-raw-ledger summary { cursor: pointer; color: var(--yellow); font-size: 11px; }
 .placeholder-page { min-height: 220px; display: grid; grid-template-columns: repeat(3, minmax(200px, 1fr)); gap: 8px; padding: 4px; }
 .placeholder-card { background: #1f1f1f; padding: 10px; min-height: 110px; }
 .placeholder-card h4 { color: var(--yellow); margin-bottom: 8px; }

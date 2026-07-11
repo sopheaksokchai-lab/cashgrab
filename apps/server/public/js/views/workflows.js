@@ -12,12 +12,51 @@ const RULE_OPERATORS = ["ALWAYS", "EQUALS", "GREATER_THAN", "CONTAINS"];
 const RULE_VALUES = ["", "ANY_OUTPUT", "SPLIT", "MERGED", "COMPLETE", "APPROVED", "REJECTED", "READY_FOR_REVIEW", "CODE_TASK", "SUPPORT_TASK", "USER_INPUT", "UNKNOWN", "SUCCESS", "FAILED", "true", "false"];
 const LINE_TYPES = ["NORMAL", "SPLIT", "MERGE", "HUMAN_WAIT", "RETRY", "FALLBACK"];
 const NODE_TYPES = ["AGENT", "HUMAN", "SPLIT", "MERGE", "INTEGRATION", "TOOL", "CONDITION"];
-const PAYLOAD_MODES = ["FULL_OUTPUT", "SELECT_PATH", "TEMPLATE"];
+const PAYLOAD_MODE_OPTIONS = [
+  ["FULL_OUTPUT", "Full previous output"],
+  ["SELECT_PATH", "Selected field"],
+  ["TEMPLATE", "Template"],
+  ["WAKE_ONLY", "Wake only"]
+];
 const MERGE_STRATEGIES = ["WAIT_FOR_ALL", "WAIT_FOR_ANY", "WAIT_FOR_N"];
 const ARTIFACT_OPERATIONS = ["", "EXTRACT_ROWS_CSV", "MERGE_ROWS_CSV", "RENDER_REPORT_PDF"];
 const ARTIFACT_INPUT_TYPES = ["", "AUTO", "CSV_BLOCKS", "JSON_ARRAY", "TEXT"];
 const ARTIFACT_SCHEMAS = ["", "market_directory", "custom"];
 const TRIGGER_TYPES = ["MANUAL", "TELEGRAM", "WEBHOOK", "UPLOAD_COMPLETE", "RANDOM_INTERVAL", "SCHEDULED"];
+const MEMORY_RECIPES = [
+  ["", "none"],
+  ["PLAY_BY_PLAY_TIMELINE", "Use Play-by-Play Timeline"],
+  ["REPORT_TIMELINE", "Use Report Timeline"],
+  ["BOTH_TIMELINES", "Use Both Timelines"],
+  ["SOURCES", "Use Sources"],
+  ["FORMATIONS", "Use Formation Data"],
+  ["CUSTOM", "Custom Field Names"]
+];
+const MEMORY_SOURCES = [
+  ["", "none"],
+  ["previous_node", "previous node"],
+  ["upstream_nodes", "all upstream nodes"],
+  ["specific_nodes", "specific node"],
+  ["current_session", "whole current run"],
+  ["incoming_payload", "incoming payload only"]
+];
+const MEMORY_MERGES = [
+  ["", "none"],
+  ["concat_arrays", "merge into one list"],
+  ["group_by_field", "keep grouped by field"],
+  ["first", "first match only"]
+];
+const MEMORY_DEDUPE = [
+  ["", "none"],
+  ["timeline", "timeline duplicates"],
+  ["report_timeline", "report timeline duplicates"],
+  ["both_timelines", "timeline + report duplicates"],
+  ["hash_object", "exact object duplicates"]
+];
+const MEMORY_INPUT_MODES = [
+  ["", "default"],
+  ["memory_only", "selected memory only"]
+];
 
 function optionTags(values, selected) {
   const current = selected === undefined || selected === null ? "" : String(selected);
@@ -25,8 +64,13 @@ function optionTags(values, selected) {
   return allValues.map(value => '<option value="' + esc(value) + '"' + (String(value) === current ? ' selected' : '') + '>' + esc(value || 'none') + '</option>').join('');
 }
 
-function selectInput(id, values, selected) {
-  return '<select class="editor-input" id="' + id + '">' + optionTags(values, selected) + '</select>';
+function selectInput(id, values, selected, optional = false) {
+  return '<select class="editor-input' + (optional ? ' optional-param' : '') + '" id="' + id + '">' + optionTags(values, selected) + '</select>';
+}
+
+function selectPairs(id, pairs, selected, optional = false) {
+  const current = selected === undefined || selected === null ? "" : String(selected);
+  return '<select class="editor-input' + (optional ? ' optional-param' : '') + '" id="' + id + '">' + pairs.map(pair => '<option value="' + esc(pair[0]) + '"' + (String(pair[0]) === current ? ' selected' : '') + '>' + esc(pair[1]) + '</option>').join('') + '</select>';
 }
 
 function currentWorkflow() {
@@ -58,6 +102,10 @@ function nodeOptions(selected) {
   return nodes.map(node => '<option value="' + esc(node.id) + '"' + (String(node.id) === String(selected) ? ' selected' : '') + '>' + esc(node.name + ' / ' + node.nodeType) + '</option>').join('');
 }
 
+function optionalNodeOptions(selected) {
+  return '<option value="">choose when source is specific node</option>' + nodeOptions(selected);
+}
+
 function selectedNode() {
   const nodes = state.workflowGraph?.nodes || [];
   if (!selectedNodeId) return null;
@@ -72,6 +120,15 @@ function selectedLine() {
   if (!selectedLineId) return null;
   return state.workflowLines.find((line, index) => String(line.id || index) === String(selectedLineId)) || null;
 }
+
+function markWorkflowNoneControls() {
+  document.querySelectorAll('#workflowLineTable .optional-param, #workflowTriggerPanel .optional-param').forEach(el => {
+    const value = el.value === undefined || el.value === null ? '' : String(el.value).trim();
+    el.classList.toggle('is-none', value === '');
+  });
+}
+
+export function syncWorkflowOptionalDisplays() { markWorkflowNoneControls(); }
 
 function firstRule(line) {
   const raw = line?.rule || {};
@@ -153,32 +210,32 @@ export function renderWorkflowTable() {
   setHTML('workflowLineTable', renderWorkflowSwitcher()
     + '<div class="editor-grid"><div class="editor-list bevel-in"><div class="workflow-section-title">Workflow Lines</div><select class="editor-select" id="lineEditorSelect">' + lineOptions + '</select><button class="mini-btn" data-action="newLineDraft">New Line Draft</button><button class="mini-btn" data-action="validateWorkflow">Validate Graph</button><div class="editor-status">' + esc(lineCountText) + '</div></div>'
     + '<div class="editor-form bevel-in">'
-    + '<label>Name<input class="editor-input" id="lineName"></label>'
+    + '<label>Name<input class="editor-input optional-param" id="lineName"></label>'
     + '<label>Source Agent<select class="editor-input" id="lineSource"></select></label>'
     + '<label>Target Agent<select class="editor-input" id="lineTarget"></select></label>'
     + '<label>Line Behavior' + selectInput('lineType', LINE_TYPES, 'NORMAL') + '</label>'
-    + '<label>Rule Field' + selectInput('lineRuleField', RULE_FIELDS, '') + '</label>'
+    + '<label>Rule Field' + selectInput('lineRuleField', RULE_FIELDS, '', true) + '</label>'
     + '<label>Operator' + selectInput('lineRuleOperator', RULE_OPERATORS, 'ALWAYS') + '</label>'
     + '<label>Rule Value' + selectInput('lineRuleValue', RULE_VALUES, '') + '</label>'
     + '<label>Priority<input class="editor-input" id="linePriority" type="number" min="0" value="0"></label>'
-    + '<label>Payload Mode' + selectInput('payloadMode', PAYLOAD_MODES, 'FULL_OUTPUT') + '</label>'
-    + '<label>Payload Selector<input class="editor-input" id="payloadSelector" placeholder="worker_payloads or $.worker_payloads"></label>'
-    + '<label>Payload Template<input class="editor-input" id="payloadTemplate" placeholder="Write from {{tasks.script}}"></label>'
-    + '<label>Split Group<input class="editor-input" id="splitGroup" placeholder="industry_segments: same value distributes across targets"></label>'
-    + '<label>Merge Group<input class="editor-input" id="mergeGroup" placeholder="same as split group"></label>'
-    + '<label>Merge Strategy' + selectInput('mergeStrategy', ['', ...MERGE_STRATEGIES], '') + '</label>'
-    + '<label>Required Count<input class="editor-input" id="requiredCount" type="number" min="0" placeholder="blank = all split items"></label>'
-    + '<label>Artifact Operation' + selectInput('artifactOperation', ARTIFACT_OPERATIONS, '') + '</label>'
-    + '<label>Artifact Input' + selectInput('artifactInputType', ARTIFACT_INPUT_TYPES, '') + '</label>'
-    + '<label>Artifact Schema' + selectInput('artifactSchema', ARTIFACT_SCHEMAS, '') + '</label>'
-    + '<label>Output Formats<input class="editor-input" id="artifactOutputFormats" placeholder="csv"></label>'
-    + '<label>Dedupe Keys<input class="editor-input" id="artifactDedupeKeys" placeholder="company_name, website"></label>'
-    + '<label>Artifact File Name<input class="editor-input" id="artifactFileName" placeholder="market-directory.csv"></label>'
-    + '<label>Retry Limit<input class="editor-input" id="retryLimit" type="number" min="0" placeholder="3"></label>'
-    + '<label>Retry Prompt<input class="editor-input" id="retryPrompt" placeholder="Fix previous output because {{reasons}}"></label>'
-    + '<label>Fallback Order<input class="editor-input" id="fallbackOrder" type="number" min="0" placeholder="99"></label>'
-    + '<label>Human Assignee<select class="editor-input" id="humanAssigneeId"></select></label>'
-    + '<label class="wide">Human Instructions<textarea class="editor-textarea" id="humanInstructions" placeholder="Tell the human what to approve, review, or answer before the next AI worker continues."></textarea></label>'
+    + '<label>Payload Mode' + selectPairs('payloadMode', PAYLOAD_MODE_OPTIONS, 'FULL_OUTPUT') + '</label>'
+    + '<label>Payload Selector<input class="editor-input optional-param" id="payloadSelector" placeholder="worker_payloads or $.worker_payloads"></label>'
+    + '<label>Payload Template<input class="editor-input optional-param" id="payloadTemplate" placeholder="Write from {{tasks.script}}"></label>'
+    + '<label>Split Group<input class="editor-input optional-param" id="splitGroup" placeholder="industry_segments: same value distributes across targets"></label>'
+    + '<label>Merge Group<input class="editor-input optional-param" id="mergeGroup" placeholder="same as split group"></label>'
+    + '<label>Merge Strategy' + selectInput('mergeStrategy', ['', ...MERGE_STRATEGIES], '', true) + '</label>'
+    + '<label>Required Count<input class="editor-input optional-param" id="requiredCount" type="number" min="0" placeholder="blank = all split items"></label>'
+    + '<label>Artifact Operation' + selectInput('artifactOperation', ARTIFACT_OPERATIONS, '', true) + '</label>'
+    + '<label>Artifact Input' + selectInput('artifactInputType', ARTIFACT_INPUT_TYPES, '', true) + '</label>'
+    + '<label>Artifact Schema' + selectInput('artifactSchema', ARTIFACT_SCHEMAS, '', true) + '</label>'
+    + '<label>Output Formats<input class="editor-input optional-param" id="artifactOutputFormats" placeholder="csv"></label>'
+    + '<label>Dedupe Keys<input class="editor-input optional-param" id="artifactDedupeKeys" placeholder="company_name, website"></label>'
+    + '<label>Artifact File Name<input class="editor-input optional-param" id="artifactFileName" placeholder="market-directory.csv"></label>'
+    + '<label>Retry Limit<input class="editor-input optional-param" id="retryLimit" type="number" min="0" placeholder="3"></label>'
+    + '<label>Retry Prompt<input class="editor-input optional-param" id="retryPrompt" placeholder="Fix previous output because {{reasons}}"></label>'
+    + '<label>Fallback Order<input class="editor-input optional-param" id="fallbackOrder" type="number" min="0" placeholder="99"></label>'
+    + '<label>Human Assignee<select class="editor-input optional-param" id="humanAssigneeId"></select></label>'
+    + '<label class="wide">Human Instructions<textarea class="editor-textarea optional-param" id="humanInstructions" placeholder="Tell the human what to approve, review, or answer before the next AI worker continues."></textarea></label>'
     + '<label>Active<select class="editor-input" id="lineActive"><option value="true">true</option><option value="false">false</option></select></label>'
     + '<label>Loop Closing<select class="editor-input" id="lineLoopClosing"><option value="false">false</option><option value="true">true</option></select></label>'
     + '<div class="editor-actions wide"><button class="mini-btn" data-action="saveLineConfig">Save Line</button><button class="mini-btn" data-action="createLineConfig">Create As New</button><button class="mini-btn danger" data-action="deleteLineConfig">Delete Line</button><span id="lineEditorStatus" class="editor-status">Ready.</span></div>'
@@ -207,22 +264,33 @@ function renderNodeWorkflowTable() {
     + '<label>Name<input class="editor-input" id="nodeName" placeholder="Human Review: Accuracy"></label>'
     + '<label>Key<input class="editor-input" id="nodeKey" placeholder="human_review_accuracy"></label>'
     + '<label>Node Type<select class="editor-input" id="nodeType">' + nodeTypeOptions('AGENT') + '</select></label>'
-    + '<label>Agent<select class="editor-input" id="nodeAgent">' + agentOptions('') + '</select></label>'
-    + '<label>Human<select class="editor-input" id="nodeHuman">' + humanOptions('') + '</select></label>'
-    + '<label>Connector / Tool ID<input class="editor-input" id="nodeConnectorId" placeholder="file_migration_intake_worker, folder_inventory_parser, salesforce, microsoft365, powerbi"></label>'
+    + '<label>Agent<select class="editor-input optional-param" id="nodeAgent">' + agentOptions('') + '</select></label>'
+    + '<label>Human<select class="editor-input optional-param" id="nodeHuman">' + humanOptions('') + '</select></label>'
+    + '<label>Connector / Tool ID<input class="editor-input optional-param" id="nodeConnectorId" placeholder="file_migration_intake_worker, folder_inventory_parser, salesforce, microsoft365, powerbi"></label>'
     + '<label>Entry<select class="editor-input" id="nodeIsEntry"><option value="false">false</option><option value="true">true</option></select></label>'
-    + '<label class="wide">Input Builder JSON<textarea class="editor-textarea" id="nodeInputBuilder" placeholder="{ &quot;collectFields&quot;: { &quot;names&quot;: [&quot;ReportTimeline&quot;], &quot;source&quot;: { &quot;scope&quot;: &quot;specific_nodes&quot;, &quot;nodeKeys&quot;: [&quot;complete_researcher&quot;] }, &quot;merge&quot;: &quot;concat_arrays&quot;, &quot;outputKey&quot;: &quot;ReportTimeline&quot; } }"></textarea></label>'
-    + '<label class="wide">Config JSON<textarea class="editor-textarea" id="nodeConfig" placeholder="{ &quot;action&quot;: &quot;create_row&quot; }"></textarea></label>'
+    + '<div class="workflow-section-title wide">Memory Recipe</div>'
+    + '<label>Collect' + selectPairs('nodeMemoryRecipe', MEMORY_RECIPES, '', true) + '</label>'
+    + '<label>From' + selectPairs('nodeMemorySource', MEMORY_SOURCES, '', true) + '</label>'
+    + '<label>Specific Node<select class="editor-input optional-param" id="nodeMemorySourceNode">' + optionalNodeOptions('') + '</select></label>'
+    + '<label>Only Earlier Outputs<select class="editor-input optional-param" id="nodeMemoryBeforeTask"><option value="">none</option><option value="true">true</option><option value="false">false</option></select></label>'
+    + '<label>Node Input' + selectPairs('nodeMemoryInputMode', MEMORY_INPUT_MODES, '', true) + '</label>'
+    + '<label>Combine' + selectPairs('nodeMemoryMerge', MEMORY_MERGES, '', true) + '</label>'
+    + '<label>Duplicates' + selectPairs('nodeMemoryDedupe', MEMORY_DEDUPE, '', true) + '</label>'
+    + '<label>Output Name<input class="editor-input optional-param" id="nodeMemoryOutputKey" placeholder="ReportTimeline, Timeline, researchContext"></label>'
+    + '<label>Custom Fields<input class="editor-input optional-param" id="nodeMemoryCustomFields" placeholder="ReportTimeline, TimelineReport"></label>'
+    + '<label>Include Source<select class="editor-input optional-param" id="nodeMemoryIncludeSource"><option value="">none</option><option value="true">true</option><option value="false">false</option></select></label>'
+    + '<details class="wide"><summary>Advanced Input Builder JSON</summary><textarea class="editor-textarea optional-param" id="nodeInputBuilder" placeholder="Optional. Used only when Memory Recipe is none."></textarea></details>'
+    + '<label class="wide">Config JSON<textarea class="editor-textarea optional-param" id="nodeConfig" placeholder="{ &quot;action&quot;: &quot;create_row&quot; }"></textarea></label>'
     + '<div class="editor-actions wide"><button class="mini-btn" data-action="newWorkflowNodeDraft">New Node Draft</button><button class="mini-btn" data-action="createWorkflowNode">Create Node</button><button class="mini-btn" data-action="saveWorkflowNode">Save Node</button><button class="mini-btn danger" data-action="deleteSelectedWorkflowNode">Delete Selected Node</button><span id="nodeEditorStatus" class="editor-status">Node model ready.</span></div>'
     + '</div>'
     + '<div class="editor-list bevel-in"><div class="workflow-section-title">Connectors</div><div class="runsbox bevel-in"><table><thead><tr><th>Name</th><th>Source</th><th>Target</th><th>Rule</th><th></th></tr></thead><tbody>' + connectionRows + '</tbody></table></div></div>'
     + '<div class="editor-form bevel-in">'
     + '<div class="workflow-section-title wide">Create Connector</div>'
-    + '<label>Name<input class="editor-input" id="connectionName" placeholder="research-to-split"></label>'
+    + '<label>Name<input class="editor-input optional-param" id="connectionName" placeholder="research-to-split"></label>'
     + '<label>Source Node<select class="editor-input" id="connectionSource">' + nodeOptions('') + '</select></label>'
     + '<label>Target Node<select class="editor-input" id="connectionTarget">' + nodeOptions('') + '</select></label>'
-    + '<label>Payload Mode' + selectInput('connectionPayloadMode', PAYLOAD_MODES, 'FULL_OUTPUT') + '</label>'
-    + '<label>Payload Selector<input class="editor-input" id="connectionPayloadSelector" placeholder="review_packets.accuracy"></label>'
+    + '<label>Payload Mode' + selectPairs('connectionPayloadMode', PAYLOAD_MODE_OPTIONS, 'FULL_OUTPUT') + '</label>'
+    + '<label>Payload Selector<input class="editor-input optional-param" id="connectionPayloadSelector" placeholder="review_packets.accuracy"></label>'
     + '<label>Rule Value' + selectInput('connectionRuleValue', RULE_VALUES, 'ANY_OUTPUT') + '</label>'
     + '<label>Priority<input class="editor-input" id="connectionPriority" type="number" min="0" value="1"></label>'
     + '<div class="editor-actions wide"><button class="mini-btn" data-action="createWorkflowConnection">Create Connector</button><button class="mini-btn" data-action="validateWorkflow">Validate Graph</button><span id="connectionEditorStatus" class="editor-status">Connectors are routing only.</span></div>'
@@ -250,14 +318,15 @@ export function renderWorkflowTriggers() {
     + '<label>Label<input class="editor-input" id="triggerLabel" placeholder="Telegram TikTok Factory"></label>'
     + '<label>Type<select class="editor-input" id="triggerType">' + triggerTypeOptions('MANUAL') + '</select></label>'
     + '<label>Status<select class="editor-input" id="triggerStatus"><option value="DISABLED">DISABLED</option><option value="ENABLED">ENABLED</option></select></label>'
-    + '<label>Entry Agent<select class="editor-input" id="triggerEntryAgent">' + agentOptions('') + '</select></label>'
-    + '<label class="wide">Prompt Template<textarea class="editor-textarea" id="triggerPrompt" placeholder="{{message}} or {{payload}}"></textarea></label>'
-    + '<label>Min Minutes<input class="editor-input" id="triggerMinMinutes" type="number" min="1" placeholder="120"></label>'
-    + '<label>Max Minutes<input class="editor-input" id="triggerMaxMinutes" type="number" min="1" placeholder="240"></label>'
-    + '<label class="wide">Config JSON<textarea class="editor-textarea" id="triggerConfig" placeholder="{ &quot;secret&quot;: &quot;optional-webhook-secret&quot; }"></textarea></label>'
+    + '<label>Entry Agent<select class="editor-input optional-param" id="triggerEntryAgent">' + agentOptions('') + '</select></label>'
+    + '<label class="wide">Prompt Template<textarea class="editor-textarea optional-param" id="triggerPrompt" placeholder="{{message}} or {{payload}}"></textarea></label>'
+    + '<label>Min Minutes<input class="editor-input optional-param" id="triggerMinMinutes" type="number" min="1" placeholder="120"></label>'
+    + '<label>Max Minutes<input class="editor-input optional-param" id="triggerMaxMinutes" type="number" min="1" placeholder="240"></label>'
+    + '<label class="wide">Config JSON<textarea class="editor-textarea optional-param" id="triggerConfig" placeholder="{ &quot;secret&quot;: &quot;optional-webhook-secret&quot; }"></textarea></label>'
     + '<div class="editor-actions wide"><button class="mini-btn" data-action="createWorkflowTrigger">Create Trigger</button><span id="triggerEditorStatus" class="editor-status">Ready.</span></div>'
     + '</div></div>';
   setHTML('workflowTriggerPanel', html);
+  markWorkflowNoneControls();
 }
 
 export function renderFactoryStatus() {
@@ -366,6 +435,7 @@ export function fillLineEditor(id) {
   set('lineActive', line?.isActive === false ? 'false' : 'true');
   set('lineLoopClosing', line?.isLoopClosing ? 'true' : 'false');
   syncLineRuleControls();
+  markWorkflowNoneControls();
   setLineStatus(line ? 'Loaded workflow line.' : 'Draft ready.');
 }
 
@@ -456,6 +526,121 @@ function nodeConfigWithoutInputBuilder(config) {
   return copy;
 }
 
+function fieldNamesForRecipe(recipe) {
+  if (recipe === 'PLAY_BY_PLAY_TIMELINE') return ['Timeline'];
+  if (recipe === 'REPORT_TIMELINE') return ['ReportTimeline', 'TimelineReport', 'timelinereport'];
+  if (recipe === 'BOTH_TIMELINES') return ['Timeline', 'ReportTimeline', 'TimelineReport', 'timelinereport'];
+  if (recipe === 'SOURCES') return ['SourcesAccessed', 'SourcesUnaccessed'];
+  if (recipe === 'FORMATIONS') return ['HomeTeam', 'AwayTeam'];
+  if (recipe === 'CUSTOM') return parseCsv(getValue('nodeMemoryCustomFields'));
+  return [];
+}
+
+function parseCsv(value) {
+  return String(value || '').split(',').map(item => item.trim()).filter(Boolean);
+}
+
+function dedupeConfig(kind) {
+  if (kind === 'timeline') return { enabled: true, keys: ['minute', 'eventType', 'player', 'description'], mode: 'exact' };
+  if (kind === 'report_timeline') return { enabled: true, keys: ['minute', 'theme', 'team', 'description'], mode: 'exact' };
+  if (kind === 'hash_object') return { enabled: true, mode: 'hash_object' };
+  return undefined;
+}
+
+function sourceConfigFromEditor() {
+  const scope = getValue('nodeMemorySource');
+  if (!scope) return undefined;
+  const source = { scope };
+  const beforeCurrentTask = getValue('nodeMemoryBeforeTask');
+  if (beforeCurrentTask !== '') source.beforeCurrentTask = beforeCurrentTask === 'true';
+  const nodeId = getValue('nodeMemorySourceNode');
+  if (scope === 'specific_nodes' && nodeId) source.nodeIds = [nodeId];
+  return source;
+}
+
+function buildInputBuilderFromRecipe() {
+  const recipe = getValue('nodeMemoryRecipe');
+  if (!recipe) return parseEditorJson('nodeInputBuilder');
+  const merge = getValue('nodeMemoryMerge');
+  const names = fieldNamesForRecipe(recipe);
+  if (!names.length) return {};
+  const includeSource = getValue('nodeMemoryIncludeSource');
+  const inputMode = getValue('nodeMemoryInputMode');
+  const source = sourceConfigFromEditor();
+  const dedupeKind = getValue('nodeMemoryDedupe');
+  if (recipe === 'BOTH_TIMELINES' && dedupeKind === 'both_timelines') {
+    const reportCollector = {
+      names: ['ReportTimeline', 'TimelineReport', 'timelinereport'],
+      source,
+      merge: merge || undefined,
+      outputKey: 'ReportTimeline',
+      includeSource: includeSource === '' ? undefined : includeSource === 'true',
+      dedupe: dedupeConfig('report_timeline')
+    };
+    const timelineCollector = {
+      names: ['Timeline'],
+      source,
+      merge: merge || undefined,
+      outputKey: 'Timeline',
+      includeSource: includeSource === '' ? undefined : includeSource === 'true',
+      dedupe: dedupeConfig('timeline')
+    };
+    [reportCollector, timelineCollector].forEach(collector => Object.keys(collector).forEach(key => collector[key] === undefined && delete collector[key]));
+    const builder = { collectFields: [reportCollector, timelineCollector] };
+    if (inputMode === 'memory_only') builder.mergeMode = 'replace_payload';
+    return builder;
+  }
+  const collector = {
+    names,
+    source,
+    merge: merge || undefined,
+    outputKey: getValue('nodeMemoryOutputKey').trim() || undefined,
+    includeSource: includeSource === '' ? undefined : includeSource === 'true',
+    dedupe: dedupeConfig(dedupeKind)
+  };
+  Object.keys(collector).forEach(key => collector[key] === undefined && delete collector[key]);
+  const builder = { collectFields: collector };
+  if (inputMode === 'memory_only') builder.mergeMode = 'replace_payload';
+  return builder;
+}
+
+function recipeForInputBuilder(builder) {
+  const collectors = Array.isArray(builder?.collectFields) ? builder.collectFields : (builder?.collectFields ? [builder.collectFields] : []);
+  const names = collectors.flatMap(collector => collector?.names || collector?.fields || []).map(name => String(name).toLowerCase());
+  const hasTimeline = names.includes('timeline');
+  const hasReport = names.some(name => ['reporttimeline', 'timelinereport'].includes(name));
+  if (hasTimeline && hasReport) return 'BOTH_TIMELINES';
+  if (hasTimeline) return 'PLAY_BY_PLAY_TIMELINE';
+  if (hasReport) return 'REPORT_TIMELINE';
+  if (names.includes('sourcesaccessed') || names.includes('sourcesunaccessed')) return 'SOURCES';
+  if (names.includes('hometeam') || names.includes('awayteam')) return 'FORMATIONS';
+  return names.length ? 'CUSTOM' : '';
+}
+
+function fillMemoryRecipeControls(builder) {
+  const collectors = Array.isArray(builder?.collectFields) ? builder.collectFields : (builder?.collectFields ? [builder.collectFields] : []);
+  const collector = collectors[0];
+  const recipe = recipeForInputBuilder(builder);
+  setValue('nodeMemoryRecipe', recipe);
+  setValue('nodeMemorySource', collector?.source?.scope || '');
+  setValue('nodeMemorySourceNode', collector?.source?.nodeIds?.[0] || '');
+  setValue('nodeMemoryBeforeTask', collector?.source?.beforeCurrentTask === true ? 'true' : collector?.source?.beforeCurrentTask === false ? 'false' : '');
+  setValue('nodeMemoryInputMode', builder?.mergeMode === 'replace_payload' ? 'memory_only' : '');
+  setValue('nodeMemoryMerge', collector?.merge || '');
+  const dedupeModes = collectors.map(item => {
+    const dedupe = item?.dedupe;
+    if (dedupe?.mode === 'hash_object') return 'hash_object';
+    if ((dedupe?.keys || []).includes('theme')) return 'report_timeline';
+    return dedupe?.enabled ? 'timeline' : '';
+  }).filter(Boolean);
+  const dedupeMode = dedupeModes.includes('timeline') && dedupeModes.includes('report_timeline') ? 'both_timelines' : (dedupeModes[0] || '');
+  setValue('nodeMemoryDedupe', dedupeMode);
+  setValue('nodeMemoryOutputKey', collector?.outputKey || '');
+  setValue('nodeMemoryCustomFields', recipe === 'CUSTOM' ? (collector?.names || collector?.fields || []).join(', ') : '');
+  setValue('nodeMemoryIncludeSource', collector?.includeSource === true ? 'true' : collector?.includeSource === false ? 'false' : '');
+  setValue('nodeInputBuilder', recipe ? '' : (builder ? JSON.stringify(builder, null, 2) : ''));
+}
+
 async function refreshNodeWorkflowEditor() {
   const graph = await api.workflow(state.selectedWorkflowId);
   setWorkflowGraph(graph);
@@ -502,9 +687,10 @@ export function fillNodeEditor(id) {
   setValue('nodeHuman', node?.humanAssigneeId || node?.humanAssignee?.id || '');
   setValue('nodeConnectorId', node?.connectorId || '');
   setValue('nodeIsEntry', node?.isEntry ? 'true' : 'false');
-  setValue('nodeInputBuilder', node?.config?.inputBuilder ? JSON.stringify(node.config.inputBuilder, null, 2) : '');
+  fillMemoryRecipeControls(node?.config?.inputBuilder || null);
   const visibleConfig = nodeConfigWithoutInputBuilder(node?.config);
   setValue('nodeConfig', Object.keys(visibleConfig).length ? JSON.stringify(visibleConfig, null, 2) : '');
+  markWorkflowNoneControls();
   nodeStatus(node ? 'Loaded workflow node.' : 'Draft ready.');
 }
 
@@ -513,7 +699,7 @@ function readNodeEditor() {
   const key = (getValue('nodeKey').trim() || name).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
   const nodeType = getValue('nodeType') || 'AGENT';
   const config = parseEditorJson('nodeConfig');
-  const inputBuilder = parseEditorJson('nodeInputBuilder');
+  const inputBuilder = buildInputBuilderFromRecipe();
   if (Object.keys(inputBuilder).length) config.inputBuilder = inputBuilder;
   return {
     workflowId: state.selectedWorkflowId,
