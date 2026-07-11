@@ -1,6 +1,6 @@
 import { api } from "../core/api.js";
 import { state } from "../core/state.js";
-import { esc, prettyName, setHTML } from "../core/dom.js";
+import { colorFor, esc, initials, prettyName, setHTML } from "../core/dom.js";
 import { renderWorkflowInto, drawWorkflowLines, ruleLabel } from "../components/workflow-graph.js";
 export { drawWorkflowLines, renderWorkflowInto };
 
@@ -130,6 +130,42 @@ function selectedConnection() {
   const connections = state.workflowGraph?.connections || [];
   if (!selectedConnectionId) return null;
   return connections.find(connection => String(connection.id) === String(selectedConnectionId)) || null;
+}
+
+function agentById(agentId) {
+  return (state.agents || []).find(agent => String(agent.id) === String(agentId)) || null;
+}
+
+function nodeKeyFromName(name) {
+  return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+}
+
+function defaultAgentNodeName(agentId, excludeNodeId = '') {
+  const agent = agentById(agentId);
+  const base = agent?.name || '';
+  if (!base) return '';
+  const existing = new Set((state.workflowGraph?.nodes || [])
+    .filter(node => String(node.id) !== String(excludeNodeId || ''))
+    .map(node => String(node.name || '')));
+  if (!existing.has(base)) return base;
+  for (let index = 2; index < 10000; index += 1) {
+    const candidate = base + index;
+    if (!existing.has(candidate)) return candidate;
+  }
+  return base + Date.now();
+}
+
+function findConnectionByNodes(sourceNodeId, targetNodeId) {
+  const connections = state.workflowGraph?.connections || [];
+  return connections.find(connection =>
+    String(connection.sourceNodeId) === String(sourceNodeId)
+    && String(connection.targetNodeId) === String(targetNodeId)
+  ) || null;
+}
+
+function nextConnectionPriority() {
+  const priorities = (state.workflowGraph?.connections || []).map(connection => Number(connection.priority || 0));
+  return Math.max(0, ...priorities) + 1;
 }
 
 function toolLabel(id) {
@@ -708,6 +744,77 @@ export function newWorkflowNodeDraft() {
   });
 }
 
+function applyAgentNodeDefaults(force = false) {
+  if (getValue('nodeType') !== 'AGENT') return;
+  const agentId = getValue('nodeAgent');
+  if (!agentId) return;
+  const nameInput = document.getElementById('nodeName');
+  const keyInput = document.getElementById('nodeKey');
+  const currentName = getValue('nodeName').trim();
+  const previousDefault = nameInput?.dataset.defaultAgentNodeName || '';
+  if (!force && selectedNodeId && currentName) return;
+  if (!force && currentName && currentName !== previousDefault) return;
+  const name = defaultAgentNodeName(agentId, selectedNodeId);
+  if (!name) return;
+  setValue('nodeName', name);
+  if (nameInput) nameInput.dataset.defaultAgentNodeName = name;
+  if (keyInput && (!getValue('nodeKey').trim() || getValue('nodeKey').trim() === nodeKeyFromName(previousDefault))) {
+    setValue('nodeKey', nodeKeyFromName(name));
+  }
+  markWorkflowNoneControls();
+}
+
+export function openWorkflowAgentNodePicker() {
+  if (!state.selectedWorkflowId) return nodeStatus('Select a workflow first.', true);
+  if (!state.agents.length) return nodeStatus('No agents loaded yet.', true);
+  const backdrop = document.getElementById('agentPickerBackdrop');
+  const title = document.getElementById('agentPickerTitle');
+  const grid = document.getElementById('agentPickerGrid');
+  if (!backdrop || !grid) return nodeStatus('Agent picker is not available.', true);
+  backdrop.dataset.pickerPurpose = 'workflow-node';
+  if (title) title.textContent = 'Add Agent Node';
+  grid.innerHTML = state.agents.map(agent =>
+    '<button class="agent-choice" data-agent-id="' + esc(agent.id) + '" data-agent-name="' + esc(agent.name) + '">'
+    + '<span class="avatar bevel-in" style="background:' + colorFor(agent.name) + '">' + esc(initials(agent.name)) + '</span>'
+    + '<span><b>' + esc(prettyName(agent.name)) + '</b><br><small>' + esc(agent.provider || '') + ' / ' + esc(agent.status || '') + '</small></span>'
+    + '</button>'
+  ).join('');
+  nodeStatus('Choose an agent to add as a workflow node.');
+  backdrop.classList.add('on');
+}
+
+export async function chooseWorkflowAgentNode(source) {
+  const agentId = source?.dataset?.agentId || '';
+  const agent = agentById(agentId);
+  const backdrop = document.getElementById('agentPickerBackdrop');
+  if (backdrop) {
+    backdrop.classList.remove('on');
+    delete backdrop.dataset.pickerPurpose;
+  }
+  if (!agent) return nodeStatus('Agent choice was not found.', true);
+  const name = defaultAgentNodeName(agent.id);
+  const body = {
+    workflowId: state.selectedWorkflowId,
+    key: nodeKeyFromName(name),
+    name,
+    nodeType: 'AGENT',
+    agentId: agent.id,
+    humanAssigneeId: null,
+    connectorId: null,
+    isEntry: !(state.workflowGraph?.nodes || []).length,
+    config: {}
+  };
+  try {
+    nodeStatus('Adding ' + agent.name + '...');
+    const result = await api.createWorkflowNode(body);
+    selectedNodeId = result.node?.id || '';
+    await refreshNodeWorkflowEditor();
+    nodeStatus('Added agent node: ' + name + '.');
+  } catch (error) {
+    nodeStatus('Add agent failed: ' + error.message, true);
+  }
+}
+
 export function newWorkflowConnectionDraft() {
   selectedConnectionId = '';
   fillConnectionEditor('');
@@ -722,6 +829,8 @@ export function newWorkflowConnectionDraft() {
 export function fillNodeEditor(id) {
   selectedNodeId = id || '';
   const node = selectedNode();
+  const nameInput = document.getElementById('nodeName');
+  if (nameInput) nameInput.dataset.defaultAgentNodeName = '';
   setValue('nodeName', node?.name || '');
   setValue('nodeKey', node?.key || '');
   setValue('nodeType', node?.nodeType || 'AGENT');
@@ -770,6 +879,58 @@ function fillConnectionEditor(id) {
   connectionStatus(connection ? 'Loaded connector.' : 'Connector draft ready.');
 }
 
+function focusConnectionEditor() {
+}
+
+function beginGraphConnectorDraft(detail) {
+  if (!document.getElementById('connectionSource')) return;
+  selectedConnectionId = '';
+  fillConnectionEditor('');
+  setValue('connectionSource', detail?.sourceNodeId || '');
+  setValue('connectionTarget', '');
+  setValue('connectionPayloadMode', 'FULL_OUTPUT');
+  setValue('connectionPayloadSelector', '');
+  setValue('connectionRuleValue', 'ANY_OUTPUT');
+  if (!getValue('connectionPriority')) setValue('connectionPriority', '1');
+  connectionStatus('Connector source selected: ' + (detail?.sourceNodeName || 'source') + '. Click the next node.');
+  markWorkflowNoneControls();
+}
+
+async function completeGraphConnectorDraft(detail) {
+  if (!document.getElementById('connectionSource')) return;
+  selectedConnectionId = '';
+  const sourceNodeId = detail?.sourceNodeId || getValue('connectionSource');
+  const targetNodeId = detail?.targetNodeId || '';
+  setValue('connectionSource', sourceNodeId);
+  setValue('connectionTarget', targetNodeId);
+  if (!getValue('connectionPayloadMode')) setValue('connectionPayloadMode', 'FULL_OUTPUT');
+  if (!getValue('connectionRuleValue')) setValue('connectionRuleValue', 'ANY_OUTPUT');
+  if (!getValue('connectionPriority')) setValue('connectionPriority', String(nextConnectionPriority()));
+  markWorkflowNoneControls();
+  const sourceName = detail?.sourceNodeName || 'source';
+  const targetName = detail?.targetNodeName || 'target';
+  const existing = findConnectionByNodes(sourceNodeId, targetNodeId);
+  if (existing) {
+    selectedConnectionId = existing.id;
+    fillConnectionEditor(existing.id);
+    connectionStatus('Existing connector selected: ' + sourceName + ' -> ' + targetName + '.');
+    return;
+  }
+  if (!state.selectedWorkflowId || !sourceNodeId || !targetNodeId) {
+    connectionStatus('Connector target could not be saved. Choose source and target nodes.', true);
+    return;
+  }
+  try {
+    connectionStatus('Creating connector: ' + sourceName + ' -> ' + targetName + '...');
+    const result = await api.createWorkflowConnection(readConnectionEditor());
+    selectedConnectionId = result.connection?.id || '';
+    await refreshNodeWorkflowEditor();
+    connectionStatus('Connector created: ' + sourceName + ' -> ' + targetName + '.');
+  } catch (error) {
+    connectionStatus('Create failed: ' + error.message, true);
+  }
+}
+
 function readConnectionEditor() {
   const sourceNodeId = getValue('connectionSource');
   const targetNodeId = getValue('connectionTarget');
@@ -791,9 +952,10 @@ function readConnectionEditor() {
 }
 
 function readNodeEditor() {
-  const name = getValue('nodeName').trim();
-  const key = (getValue('nodeKey').trim() || name).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
   const nodeType = getValue('nodeType') || 'AGENT';
+  const agentId = getValue('nodeAgent');
+  const name = getValue('nodeName').trim() || (nodeType === 'AGENT' ? defaultAgentNodeName(agentId, selectedNodeId) : '');
+  const key = nodeKeyFromName(getValue('nodeKey').trim() || name);
   const config = parseEditorJson('nodeConfig');
   const inputBuilder = buildInputBuilderFromRecipe();
   if (Object.keys(inputBuilder).length) config.inputBuilder = inputBuilder;
@@ -802,7 +964,7 @@ function readNodeEditor() {
     key,
     name,
     nodeType,
-    agentId: nodeType === 'AGENT' ? blankToNull(getValue('nodeAgent')) : null,
+    agentId: nodeType === 'AGENT' ? blankToNull(agentId) : null,
     humanAssigneeId: nodeType === 'HUMAN' ? blankToNull(getValue('nodeHuman')) : null,
     connectorId: ['INTEGRATION', 'TOOL'].includes(nodeType) ? blankToNull(getValue('nodeConnectorId')) : null,
     isEntry: getValue('nodeIsEntry') === 'true',
@@ -1022,10 +1184,25 @@ async function refreshWorkflowEditorLocal(renderEditor = false) {
 function bindWorkflowEditorFallback() {
   if (window.__boardroomWorkflowEditorFallbackBound) return;
   window.__boardroomWorkflowEditorFallbackBound = true;
+  window.addEventListener('workflowGraphConnectStart', event => beginGraphConnectorDraft(event.detail || {}));
+  window.addEventListener('workflowGraphConnectComplete', event => {
+    completeGraphConnectorDraft(event.detail || {}).catch(error => connectionStatus('Create failed: ' + error.message, true));
+  });
+  window.addEventListener('workflowGraphAddAgent', () => openWorkflowAgentNodePicker());
   document.addEventListener('change', event => {
+    if (event.target.closest?.('#workflowLineTable') && ['nodeAgent', 'nodeType'].includes(event.target.id)) {
+      applyAgentNodeDefaults();
+    }
     if (event.target.closest?.('#workflowLineTable') && ['lineType', 'lineRuleOperator', 'payloadMode'].includes(event.target.id)) syncLineRuleControls();
   }, true);
   document.addEventListener('click', async event => {
+    const workflowAgentChoice = event.target.closest?.('#agentPickerBackdrop[data-picker-purpose="workflow-node"] .agent-choice');
+    if (workflowAgentChoice) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      await chooseWorkflowAgentNode(workflowAgentChoice);
+      return;
+    }
     const element = event.target.closest?.('#workflowLineTable [data-action]');
     if (!element) return;
     const action = element.dataset.action;

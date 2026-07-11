@@ -195,5 +195,13 @@ function pickerTitle(mode) { return mode === 'prompt' ? 'Send Prompt To Agent' :
 
 export function sendWorkflowPrompt(source) { return openAgentPicker(source, 'prompt'); }
 export function openAgentPicker(source, mode = 'output') { const canvasId = source?.dataset.canvas || 'workflowCanvas'; const text = pickerMessage(canvasId, mode); if (!text.trim()) return status(canvasId, pickerEmptyMessage(mode)); if (!state.agents.length) return status(canvasId, 'No agents loaded yet. Refresh agents first.'); pendingCanvasId = canvasId; pendingPickerMode = mode; const title = $('#agentPickerTitle'); if (title) title.textContent = pickerTitle(mode); const grid = $('#agentPickerGrid'); if (!grid) return; grid.innerHTML = state.agents.map(agent => '<button class="agent-choice" data-agent-name="' + esc(agent.name) + '"><span class="avatar bevel-in" style="background:' + colorFor(agent.name) + '">' + esc(initials(agent.name)) + '</span><span><b>' + esc(prettyName(agent.name)) + '</b><br><small>' + esc(agent.provider) + ' / ' + esc(agent.status) + '</small></span></button>').join(''); status(canvasId, 'Choose an agent for: ' + pickerTitle(mode) + '.'); $('#agentPickerBackdrop')?.classList.add('on'); }
-export function closeAgentPicker() { $('#agentPickerBackdrop')?.classList.remove('on'); pendingCanvasId = null; pendingPickerMode = 'output'; }
+export function closeAgentPicker() {
+  const backdrop = $('#agentPickerBackdrop');
+  if (backdrop) {
+    backdrop.classList.remove('on');
+    delete backdrop.dataset.pickerPurpose;
+  }
+  pendingCanvasId = null;
+  pendingPickerMode = 'output';
+}
 export async function sendOutputToAgent(agentName) { const canvasId = pendingCanvasId || 'workflowCanvas'; const mode = pendingPickerMode; const message = pickerMessage(canvasId, mode); const sessionId = continuationSessions[canvasId]; closeAgentPicker(); if (!message.trim()) return status(canvasId, pickerEmptyMessage(mode)); try { status(canvasId, (sessionId ? 'Continuing session with ' : (mode === 'prompt' ? 'Sending prompt to ' : 'Sending output to ')) + agentName + '...'); const started = sessionId ? await api.continueSession(sessionId, { message, mode: 'direct', agent: agentName }) : await api.startSession({ message, mode: 'direct', agent: agentName }); await pollSessionOutput(started.sessionId, canvasId); if (sessionId) { const history = await api.sessionHistory(sessionId); output(canvasId, formatSessionTranscript(history)); status(canvasId, 'Session ' + sessionId.slice(0, 8) + ' continued.'); } } catch (error) { status(canvasId, (sessionId ? 'Session continue failed: ' : mode === 'prompt' ? 'Prompt send failed: ' : 'Agent handoff failed: ') + error.message); } }

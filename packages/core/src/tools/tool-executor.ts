@@ -332,6 +332,40 @@ async function runFootbMacAssetsCollectorWorker(args: any) {
   };
 }
 
+async function runFootbMacAfterFxImportWorker(args: any) {
+  const inputPayload = args?.inputPayload && typeof args.inputPayload === "object" ? args.inputPayload : {};
+  const inputData = inputPayload.data && typeof inputPayload.data === "object" ? inputPayload.data : {};
+  const workerArgs: string[] = [];
+  const workingDirectory = firstString(
+    args?.workingDirectory,
+    args?.working_directory,
+    inputData.workingDirectory,
+    inputData.working_directory,
+    inputData.outputFolder,
+    inputPayload.workingDirectory,
+    inputPayload.outputFolder,
+  );
+  const optionPairs: [string, any][] = [
+    ["--working-directory", workingDirectory],
+    ["--after-effects-exe", args?.afterEffectsExe || args?.after_effects_exe || inputData.afterEffectsExe],
+    ["--layout-mode", args?.layoutMode || args?.layout_mode || inputData.layoutMode],
+    ["--layout", args?.layout || args?.layoutPath || inputData.layout || inputData.layoutPath],
+    ["--second-layout", args?.secondLayout || args?.second_layout || args?.secondLayoutPath || inputData.secondLayout || inputData.secondLayoutPath],
+    ["--jsx-output", args?.jsxOutput || args?.jsx_output],
+    ["--project-output", args?.projectOutput || args?.project_output],
+    ["--result-output", args?.resultOutput || args?.result_output],
+    ["--timeout-seconds", args?.timeoutSeconds || args?.timeout_seconds],
+  ];
+  for (const [flag, value] of optionPairs) {
+    if (value !== undefined && value !== null && value !== "") workerArgs.push(flag, String(value));
+  }
+  if (args?.showAlert === true || args?.show_alert === true) workerArgs.push("--show-alert");
+  if (args?.wait === true) workerArgs.push("--wait");
+  if (args?.dryRun === true || args?.dry_run === true) workerArgs.push("--dry-run");
+  workerArgs.push("--input-json", JSON.stringify({ ...inputPayload, ...args }));
+  return runPythonJsonWorker("footbmac_afterfx_import_worker.py", workerArgs, args);
+}
+
 function escXml(value: any) {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
@@ -613,6 +647,18 @@ export async function executeBoardroomTool(toolName: string, args: any, context:
         },
       ]);
       data = footbmac;
+    } else if (toolName === "footbmac_afterfx_import_worker") {
+      const afterfx = await runFootbMacAfterFxImportWorker(args || {});
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: title + "_footbmac_afterfx_import_result.json",
+          content: JSON.stringify(afterfx, null, 2),
+          mimeType: "application/json",
+        },
+      ]);
+      data = afterfx;
     } else if (toolName === "file_migration_intake_worker") {
       const intake = await runFileMigrationIntakeWorker(args || {}, context);
       artifacts = await saveMany(context, [

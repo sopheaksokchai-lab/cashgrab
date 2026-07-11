@@ -19,6 +19,7 @@ const TYPE_CLASSES = {
 
 let mermaidReady = false;
 const renderSerials = new Map();
+let connectDraft = null;
 
 function ensureMermaid() {
   const mermaid = window.mermaid;
@@ -129,6 +130,15 @@ function stableNodeIds(lines) {
 
 function stableWorkflowNodeIds(nodes) {
   return new Map(nodes.map((node, index) => [node.id, `wn${index}`]));
+}
+
+function renderedNodeElement(svg, renderId) {
+  const matcher = new RegExp("(^|[-_])" + renderId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[-_])");
+  return Array.from(svg.querySelectorAll("g.node")).find(element => matcher.test(element.id || ""));
+}
+
+function dispatchWorkflowGraphEvent(name, detail) {
+  window.dispatchEvent(new CustomEvent(name, { detail }));
 }
 
 function mermaidSource(lines) {
@@ -243,6 +253,21 @@ function restorePrompt(canvas, promptNode, selection) {
   if (selection) textarea.setSelectionRange(selection.start, selection.end, selection.direction || "none");
 }
 
+function addAgentButtonHtml(workflowGraph) {
+  return workflowGraph.model === "nodes"
+    ? '<button type="button" class="workflow-graph-add-agent" data-workflow-add-agent>Add Agent</button>'
+    : "";
+}
+
+function installAddAgentButton(canvas, canvasId) {
+  const addAgentButton = canvas.querySelector("[data-workflow-add-agent]");
+  if (!addAgentButton) return;
+  addAgentButton.addEventListener("click", event => {
+    event.preventDefault();
+    dispatchWorkflowGraphEvent("workflowGraphAddAgent", { canvasId });
+  });
+}
+
 async function renderMermaid(canvasId, diagram, serial) {
   const canvas = document.getElementById(canvasId);
   const target = canvas?.querySelector("[data-workflow-mermaid-output]");
@@ -259,9 +284,118 @@ async function renderMermaid(canvasId, diagram, serial) {
     if (serial !== renderSerials.get(canvasId)) return;
     target.innerHTML = result.svg;
     result.bindFunctions?.(target);
+    installGraphConnectHandles(canvasId, target);
   } catch (error) {
     target.innerHTML = '<div class="workflow-error">Diagram render failed: ' + esc(error.message || String(error)) + '</div>'
       + '<pre class="workflow-source">' + esc(diagram) + '</pre>';
+  }
+}
+
+function setGraphConnectMode(target, sourceNodeId) {
+  target.dataset.connectSourceNodeId = sourceNodeId || "";
+  target.classList.toggle("workflow-connect-mode", !!sourceNodeId);
+  const sourceName = connectDraft?.sourceNodeName || "source";
+  target.querySelector(".workflow-connect-status")?.remove();
+  if (sourceNodeId) {
+    const status = document.createElement("div");
+    status.className = "workflow-connect-status";
+    status.textContent = "Connecting from " + sourceName + " - click target node";
+    target.appendChild(status);
+  }
+  target.querySelectorAll(".workflow-connect-handle").forEach(handle => {
+    handle.classList.toggle("active", !!sourceNodeId && handle.dataset.nodeId === sourceNodeId);
+  });
+  target.querySelectorAll(".workflow-node-hitbox").forEach(hitbox => {
+    hitbox.classList.toggle("active", !!sourceNodeId && hitbox.dataset.nodeId !== sourceNodeId);
+  });
+}
+
+function completeGraphConnection(canvasId, target, targetNode) {
+  if (!connectDraft?.sourceNodeId || !targetNode?.id || connectDraft.sourceNodeId === targetNode.id) return;
+  dispatchWorkflowGraphEvent("workflowGraphConnectComplete", {
+    canvasId,
+    sourceNodeId: connectDraft.sourceNodeId,
+    sourceNodeName: connectDraft.sourceNodeName,
+    targetNodeId: targetNode.id,
+    targetNodeName: targetNode.name || targetNode.agentName || targetNode.humanName || "target",
+  });
+  connectDraft = null;
+  setGraphConnectMode(target, "");
+}
+
+function installGraphConnectHandles(canvasId, target) {
+  const graph = state.workflowGraph || {};
+  if (graph.model !== "nodes") return;
+  const nodes = graph.nodes || [];
+  if (!nodes.length) return;
+  const svg = target.querySelector("svg");
+  if (!svg) return;
+
+  target.querySelector(".workflow-connect-layer")?.remove();
+  const layer = document.createElement("div");
+  layer.className = "workflow-connect-layer";
+  target.appendChild(layer);
+
+  const nodeIds = stableWorkflowNodeIds(nodes);
+  for (const node of nodes) {
+    const renderId = nodeIds.get(node.id);
+    const nodeElement = renderId ? renderedNodeElement(svg, renderId) : null;
+    if (!nodeElement) continue;
+
+    nodeElement.classList.add("workflow-clickable-node");
+    if (!nodeElement.dataset.workflowConnectBound) {
+      nodeElement.dataset.workflowConnectBound = "true";
+      nodeElement.addEventListener("click", event => {
+        if (!connectDraft?.sourceNodeId) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const targetNode = nodes.find(item => item.id === nodeElement.dataset.workflowNodeId);
+        completeGraphConnection(canvasId, target, targetNode);
+      });
+    }
+    nodeElement.dataset.workflowNodeId = node.id;
+
+    const nodeRect = nodeElement.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    if (!nodeRect.width || !nodeRect.height) continue;
+
+    const handle = document.createElement("button");
+    handle.type = "button";
+    handle.className = "workflow-connect-handle";
+    handle.textContent = "+";
+    handle.title = "Start connector from " + (node.name || node.agentName || node.humanName || "this node");
+    handle.dataset.nodeId = node.id;
+    handle.style.left = (nodeRect.right - targetRect.left - 9 + target.scrollLeft) + "px";
+    handle.style.top = (nodeRect.top - targetRect.top + nodeRect.height / 2 - 14 + target.scrollTop) + "px";
+    handle.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      connectDraft = {
+        canvasId,
+        sourceNodeId: node.id,
+        sourceNodeName: node.name || node.agentName || node.humanName || "source",
+      };
+      setGraphConnectMode(target, node.id);
+      dispatchWorkflowGraphEvent("workflowGraphConnectStart", connectDraft);
+    });
+    layer.appendChild(handle);
+
+    const hitbox = document.createElement("button");
+    hitbox.type = "button";
+    hitbox.className = "workflow-node-hitbox";
+    hitbox.title = "Use " + (node.name || node.agentName || node.humanName || "this node") + " as connector target";
+    hitbox.dataset.nodeId = node.id;
+    hitbox.style.left = (nodeRect.left - targetRect.left + target.scrollLeft) + "px";
+    hitbox.style.top = (nodeRect.top - targetRect.top + target.scrollTop) + "px";
+    hitbox.style.width = nodeRect.width + "px";
+    hitbox.style.height = nodeRect.height + "px";
+    hitbox.addEventListener("click", event => {
+      if (!connectDraft?.sourceNodeId) return;
+      event.preventDefault();
+      event.stopPropagation();
+      completeGraphConnection(canvasId, target, node);
+    });
+    layer.appendChild(hitbox);
   }
 }
 
@@ -276,7 +410,14 @@ export function renderWorkflowInto(canvasId) {
   const workflowLines = state.workflowLines || [];
 
   if (workflowGraph.model === "nodes" && !(workflowGraph.nodes || []).length) {
-    canvas.innerHTML = '<div class="workflow-empty">No active workflow nodes found.</div>' + promptHtml;
+    canvas.innerHTML = '<div class="workflow-board workflow-board-mermaid">'
+      + '<div class="workflow-graph mermaid-graph bevel-in">'
+      + addAgentButtonHtml(workflowGraph)
+      + '<div class="workflow-empty">No active workflow nodes found.</div>'
+      + '</div>'
+      + promptHtml
+      + '</div>';
+    installAddAgentButton(canvas, canvasId);
     if (promptHasFocus) restorePrompt(canvas, existingPrompt, selection);
     return;
   }
@@ -292,10 +433,12 @@ export function renderWorkflowInto(canvasId) {
   const source = workflowGraph.model === "nodes" ? mermaidNodeGraphSource(workflowGraph) : mermaidSource(workflowLines);
   canvas.innerHTML = '<div class="workflow-board workflow-board-mermaid">'
     + '<div class="workflow-graph mermaid-graph bevel-in">'
+    + addAgentButtonHtml(workflowGraph)
     + '<div class="workflow-mermaid-output" data-workflow-mermaid-output></div>'
     + '</div>'
     + promptHtml
     + '</div>';
+  installAddAgentButton(canvas, canvasId);
 
   if (promptHasFocus) restorePrompt(canvas, existingPrompt, selection);
   renderMermaid(canvasId, source, serial);
@@ -304,4 +447,6 @@ export function renderWorkflowInto(canvasId) {
 export function drawWorkflowLines(canvasId) {
   const canvas = document.getElementById(canvasId);
   if (!canvas?.querySelector("[data-workflow-mermaid-output]")) return;
+  const target = canvas.querySelector("[data-workflow-mermaid-output]");
+  if (target) installGraphConnectHandles(canvasId, target);
 }
