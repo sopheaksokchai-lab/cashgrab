@@ -1,7 +1,7 @@
 import { Buffer } from "node:buffer";
 import { execFile } from "node:child_process";
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { mkdir, readFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { logSessionEvent } from "../logging/file-logger";
 import { saveSessionArtifact, SavedArtifact } from "../artifacts/artifact-runtime";
@@ -58,6 +58,43 @@ function safeName(value: any, fallback = "artifact") {
     .trim()
     .slice(0, 80);
   return cleaned || fallback;
+}
+
+const FOOTBMAC_WORKING_ROOT = "C:\\Users\\raych\\OneDrive\\Documents\\FootbMac Working Dir";
+
+function safeFolderPart(value: any, fallback = "session") {
+  const cleaned = String(value ?? "")
+    .replace(/[<>:"/\\|?*\x00-\x1F]+/g, "_")
+    .replace(/\s+/g, "_")
+    .replace(/_+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 90);
+  return cleaned || fallback;
+}
+
+async function footbmacSessionWorkingDirectory(args: any, context: ToolExecutionContext) {
+  const root = String(
+    args?.workingRoot ||
+    args?.working_root ||
+    args?.baseWorkingDirectory ||
+    args?.base_working_directory ||
+    process.env.FOOTBMAC_WORKING_DIR ||
+    FOOTBMAC_WORKING_ROOT
+  );
+  const explicitOutput =
+    args?.outputFolder ||
+    args?.output_folder ||
+    args?.inputPayload?.outputFolder ||
+    args?.inputPayload?.output_folder ||
+    args?.inputPayload?.data?.outputFolder ||
+    args?.inputPayload?.data?.output_folder;
+  if (explicitOutput) {
+    await mkdir(String(explicitOutput), { recursive: true });
+    return String(explicitOutput);
+  }
+  const sessionFolder = join(root, "session_" + safeFolderPart(context.sessionId, "current").slice(0, 8));
+  await mkdir(sessionFolder, { recursive: true });
+  return sessionFolder;
 }
 
 function csvEscape(value: any) {
@@ -292,20 +329,18 @@ function normalizeFootbMacPayload(args: any) {
   };
 }
 
-async function runFootbMacAssetsCollectorWorker(args: any) {
+async function runFootbMacAssetsCollectorWorker(args: any, context: ToolExecutionContext) {
   const pythonCommand = String(args?.pythonCommand || process.env.PYTHON || "python");
   const scriptPath = String(
     args?.scriptPath ||
     process.env.FOOTBMAC_WORKER_PATH ||
     "C:\\Users\\raych\\OneDrive\\Documents\\FootbMac Working Dir\\footbmac_assets_collector_worker.py"
   );
-  const workingDirectory = String(
-    args?.workingDirectory ||
-    args?.working_directory ||
-    process.env.FOOTBMAC_WORKING_DIR ||
-    "C:\\Users\\raych\\OneDrive\\Documents\\FootbMac Working Dir"
-  );
+  const workingRoot = String(args?.workingDirectory || args?.working_directory || process.env.FOOTBMAC_WORKING_DIR || FOOTBMAC_WORKING_ROOT);
+  const workingDirectory = await footbmacSessionWorkingDirectory({ ...args, workingRoot }, context);
   const payload = normalizeFootbMacPayload(args || {});
+  payload.outputFolder = workingDirectory;
+  payload.workingDirectory = workingDirectory;
   if (!payload.matchfixture && !payload.fixtureId && !payload.fixture_id) {
     throw new Error("footbmac_assets_collector_worker needs a Fixture, matchfixture, fixture, userMessage, or fixtureId.");
   }
@@ -313,6 +348,8 @@ async function runFootbMacAssetsCollectorWorker(args: any) {
   const workerArgs = [
     "-B",
     scriptPath,
+    "--output-folder",
+    workingDirectory,
     "--input-json",
     JSON.stringify(payload),
   ];
@@ -332,7 +369,7 @@ async function runFootbMacAssetsCollectorWorker(args: any) {
   };
 }
 
-async function runFootbMacAfterFxImportWorker(args: any) {
+async function runFootbMacAfterFxImportWorker(args: any, context: ToolExecutionContext) {
   const inputPayload = args?.inputPayload && typeof args.inputPayload === "object" ? args.inputPayload : {};
   const inputData = inputPayload.data && typeof inputPayload.data === "object" ? inputPayload.data : {};
   const workerArgs: string[] = [];
@@ -344,7 +381,7 @@ async function runFootbMacAfterFxImportWorker(args: any) {
     inputData.outputFolder,
     inputPayload.workingDirectory,
     inputPayload.outputFolder,
-  );
+  ) || await footbmacSessionWorkingDirectory(args || {}, context);
   const optionPairs: [string, any][] = [
     ["--working-directory", workingDirectory],
     ["--after-effects-exe", args?.afterEffectsExe || args?.after_effects_exe || inputData.afterEffectsExe],
@@ -366,10 +403,12 @@ async function runFootbMacAfterFxImportWorker(args: any) {
   return runPythonJsonWorker("footbmac_afterfx_import_worker.py", workerArgs, args);
 }
 
-async function runFootbMacAfterFxMovementApplier(args: any) {
+async function runFootbMacAfterFxMovementApplier(args: any, context: ToolExecutionContext) {
   const inputPayload = args?.inputPayload && typeof args.inputPayload === "object" ? args.inputPayload : {};
   const inputData = inputPayload.data && typeof inputPayload.data === "object" ? inputPayload.data : {};
   const nestedData = args?.data && typeof args.data === "object" ? args.data : {};
+  const previousPayload = inputPayload.previousPayload && typeof inputPayload.previousPayload === "object" ? inputPayload.previousPayload : {};
+  const previousData = previousPayload.data && typeof previousPayload.data === "object" ? previousPayload.data : {};
   const workerArgs: string[] = [];
   const workingDirectory = firstString(
     args?.workingDirectory,
@@ -378,9 +417,13 @@ async function runFootbMacAfterFxMovementApplier(args: any) {
     inputData.working_directory,
     nestedData.workingDirectory,
     nestedData.working_directory,
+    previousData.workingDirectory,
+    previousData.outputFolder,
+    previousPayload.workingDirectory,
+    previousPayload.outputFolder,
     inputPayload.workingDirectory,
     inputPayload.outputFolder,
-  );
+  ) || await footbmacSessionWorkingDirectory(args || {}, context);
   const movementJsonPath = firstString(
     args?.movementJsonPath,
     args?.movement_json_path,
@@ -394,7 +437,7 @@ async function runFootbMacAfterFxMovementApplier(args: any) {
   const optionPairs: [string, any][] = [
     ["--working-directory", workingDirectory],
     ["--movement-json", movementJsonPath],
-    ["--project-path", args?.projectPath || args?.project_path || inputData.projectPath || nestedData.projectPath],
+    ["--project-path", args?.projectPath || args?.project_path || inputData.projectPath || nestedData.projectPath || previousData.projectPath],
     ["--after-effects-exe", args?.afterEffectsExe || args?.after_effects_exe || inputData.afterEffectsExe || nestedData.afterEffectsExe],
     ["--jsx-output", args?.jsxOutput || args?.jsx_output],
     ["--result-output", args?.resultOutput || args?.result_output],
@@ -679,7 +722,7 @@ export async function executeBoardroomTool(toolName: string, args: any, context:
       ]);
       data = feeder;
     } else if (toolName === "footbmac_assets_collector_worker") {
-      const footbmac = await runFootbMacAssetsCollectorWorker(args || {});
+      const footbmac = await runFootbMacAssetsCollectorWorker(args || {}, context);
       artifacts = await saveMany(context, [
         {
           kind: toolName,
@@ -691,7 +734,7 @@ export async function executeBoardroomTool(toolName: string, args: any, context:
       ]);
       data = footbmac;
     } else if (toolName === "footbmac_afterfx_import_worker") {
-      const afterfx = await runFootbMacAfterFxImportWorker(args || {});
+      const afterfx = await runFootbMacAfterFxImportWorker(args || {}, context);
       artifacts = await saveMany(context, [
         {
           kind: toolName,
@@ -708,7 +751,7 @@ export async function executeBoardroomTool(toolName: string, args: any, context:
         message: "This interactive tool must run inside a workflow node so CashGrab can open the movement prompt box.",
       };
     } else if (toolName === "footbmac_afterfx_movement_applier") {
-      const afterfx = await runFootbMacAfterFxMovementApplier(args || {});
+      const afterfx = await runFootbMacAfterFxMovementApplier(args || {}, context);
       artifacts = await saveMany(context, [
         {
           kind: toolName,

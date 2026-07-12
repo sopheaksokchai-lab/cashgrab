@@ -4,6 +4,8 @@ const ACTION_TYPE = 'FOOTBMAC_MOVEMENT_PROMPT';
 let activeTaskId = '';
 let pollTimer = null;
 let dragState = null;
+let selectedTeam = 'hometeam';
+const dismissedTaskIds = new Set();
 
 function ensureBox() {
   let box = document.getElementById('footbmacMovementPrompt');
@@ -14,9 +16,13 @@ function ensureBox() {
   box.innerHTML = `
     <div class="footbmac-movement-title" data-footbmac-drag>
       <span id="footbmacMovementPromptTitle">FootbMac Movement</span>
-      <button type="button" id="footbmacMovementPromptClose" title="Hide">×</button>
+      <button type="button" id="footbmacMovementPromptClose" title="Hide this prompt">X</button>
     </div>
     <div class="footbmac-movement-meta" id="footbmacMovementPromptMeta">Waiting for workflow...</div>
+    <div class="footbmac-movement-team-toggle" role="group" aria-label="Team selector">
+      <button type="button" data-footbmac-team="hometeam" class="active">Home Team</button>
+      <button type="button" data-footbmac-team="awayteam">Away Team</button>
+    </div>
     <textarea id="footbmacMovementPromptText" spellcheck="false" placeholder="Describe movement, or paste movement JSON"></textarea>
     <div class="footbmac-movement-actions">
       <button type="button" id="footbmacMovementPromptSend">Send</button>
@@ -30,9 +36,16 @@ function ensureBox() {
 
 function bindBox(box) {
   box.querySelector('#footbmacMovementPromptClose')?.addEventListener('click', () => {
+    if (activeTaskId) dismissedTaskIds.add(activeTaskId);
     box.classList.add('hidden');
   });
   box.querySelector('#footbmacMovementPromptSend')?.addEventListener('click', sendPrompt);
+  box.querySelectorAll('[data-footbmac-team]').forEach(button => {
+    button.addEventListener('click', () => {
+      selectedTeam = button.dataset.footbmacTeam || 'hometeam';
+      updateTeamToggle(box);
+    });
+  });
   box.querySelector('#footbmacMovementPromptText')?.addEventListener('keydown', event => {
     if (event.key === 'Enter' && event.ctrlKey) {
       event.preventDefault();
@@ -65,9 +78,27 @@ function bindBox(box) {
   });
 }
 
+function updateTeamToggle(box) {
+  box.querySelectorAll('[data-footbmac-team]').forEach(button => {
+    button.classList.toggle('active', button.dataset.footbmacTeam === selectedTeam);
+  });
+}
+
+function looksLikeJson(text) {
+  return /^\s*\{[\s\S]*\}\s*$/.test(text);
+}
+
+function promptWithSelectedTeam(text) {
+  const clean = String(text || '').trim();
+  if (!clean || looksLikeJson(clean)) return clean;
+  if (/^(hometeam|awayteam)\b/i.test(clean)) return clean;
+  return selectedTeam + ' ' + clean;
+}
+
 function latestMovementTask(tasks) {
   const waiting = (Array.isArray(tasks) ? tasks : [])
-    .filter(task => task?.actionType === ACTION_TYPE && task?.status === 'WAITING_WORKFLOW');
+    .filter(task => task?.actionType === ACTION_TYPE && task?.status === 'WAITING_WORKFLOW')
+    .filter(task => task?.id && !dismissedTaskIds.has(task.id));
   return waiting[0] || null;
 }
 
@@ -78,7 +109,7 @@ async function pollMovementTasks() {
     if (!task) return;
     openForTask(task);
   } catch {
-    // Keep this quiet. It is a convenience prompt, not a blocker for the rest of the UI.
+    // This prompt is a convenience surface; workflow state is still logged server-side.
   }
 }
 
@@ -93,6 +124,7 @@ function openForTask(task) {
     text.value = '';
     status.textContent = '';
   }
+  updateTeamToggle(box);
   title.textContent = task.title || 'FootbMac Movement';
   meta.textContent = task.description || 'Describe movement, or paste movement JSON.';
   box.classList.remove('hidden');
@@ -104,6 +136,7 @@ async function sendPrompt() {
   const status = box.querySelector('#footbmacMovementPromptStatus');
   const send = box.querySelector('#footbmacMovementPromptSend');
   const prompt = String(text.value || '').trim();
+  const finalPrompt = promptWithSelectedTeam(prompt);
   if (!activeTaskId) {
     status.textContent = 'No active task.';
     return;
@@ -115,8 +148,9 @@ async function sendPrompt() {
   try {
     send.disabled = true;
     status.textContent = 'Sending...';
-    await api.respondHumanTask(activeTaskId, { action: 'RESPOND', prompt });
+    await api.respondHumanTask(activeTaskId, { action: 'RESPOND', prompt: finalPrompt });
     status.textContent = 'Sent.';
+    dismissedTaskIds.add(activeTaskId);
     activeTaskId = '';
     box.classList.add('hidden');
     text.value = '';

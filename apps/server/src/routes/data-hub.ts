@@ -1,8 +1,10 @@
 import { Router } from "express";
-import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { mkdir, readFile, readdir, stat, unlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import { basename, extname, join, relative, resolve } from "node:path";
-import { WorkflowRunner } from "@repo/core";
+import { WorkflowRunner, logSessionEvent } from "@repo/core";
 import { prisma } from "@repo/database";
 import { isSessionRunning, launchResumeRun } from "../run-registry";
 
@@ -386,6 +388,141 @@ const defaultConnectors: DataHubConnector[] = [
     ],
   },
 ];
+
+function jsxString(value: string) {
+  return JSON.stringify(value.replace(/\\/g, "/"));
+}
+
+function runCommand(file: string, args: string[], timeoutMs = 20000) {
+  return new Promise<{ stdout: string; stderr: string }>((resolvePromise, reject) => {
+    execFile(file, args, { timeout: timeoutMs, windowsHide: true }, (error, stdout, stderr) => {
+      if (error) {
+        reject(Object.assign(error, { stdout, stderr }));
+        return;
+      }
+      resolvePromise({ stdout: String(stdout || ""), stderr: String(stderr || "") });
+    });
+  });
+}
+
+async function pathExists(path: string) {
+  try {
+    await stat(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function findAfterEffectsExe() {
+  const envPath = process.env.AFTERFX_EXE || process.env.AFTER_EFFECTS_EXE;
+  if (envPath && await pathExists(envPath)) return envPath;
+  for (let year = 2028; year >= 2019; year -= 1) {
+    const candidate = `C:\\Program Files\\Adobe\\Adobe After Effects ${year}\\Support Files\\AfterFX.exe`;
+    if (await pathExists(candidate)) return candidate;
+  }
+  return "";
+}
+
+async function captureAfterEffectsTimelineSnapshot(sessionId: string, humanTaskId: string) {
+  const capturedAt = new Date().toISOString();
+  const id = randomUUID();
+  const snapshotPath = join(os.tmpdir(), `cashgrab_ae_snapshot_${id}.json`);
+  const jsxPath = join(os.tmpdir(), `cashgrab_ae_snapshot_${id}.jsx`);
+  const afterEffectsExe = await findAfterEffectsExe();
+  if (!afterEffectsExe) {
+    return { status: "failed", capturedAt, error: "AfterFX.exe was not found.", source: "after_effects_snapshot" };
+  }
+
+  const jsx = `
+(function () {
+  var resultPath = ${jsxString(snapshotPath)};
+  function esc(value) {
+    return String(value === undefined || value === null ? "" : value)
+      .replace(/\\\\/g, "\\\\\\\\")
+      .replace(/"/g, "\\\\\\"")
+      .replace(/\\r/g, "\\\\r")
+      .replace(/\\n/g, "\\\\n");
+  }
+  function write(payload) {
+    var file = new File(resultPath);
+    file.encoding = "UTF-8";
+    file.open("w");
+    var lines = ["{"];
+    var first = true;
+    for (var key in payload) {
+      if (!payload.hasOwnProperty(key)) continue;
+      if (!first) lines.push(",");
+      first = false;
+      var value = payload[key];
+      if (typeof value === "number" || typeof value === "boolean") lines.push("\\n  \\"" + key + "\\": " + value);
+      else lines.push("\\n  \\"" + key + "\\": \\"" + esc(value) + "\\"");
+    }
+    lines.push("\\n}");
+    file.write(lines.join(""));
+    file.close();
+  }
+  try {
+    var item = app.project && app.project.activeItem;
+    if (!(item instanceof CompItem)) throw new Error("No active composition in After Effects.");
+    var frameRate = item.frameRate || 0;
+    var currentTime = item.time || 0;
+    write({
+      status: "completed",
+      capturedAt: ${JSON.stringify(capturedAt)},
+      source: "after_effects_active_comp",
+      activeComp: item.name,
+      currentTimeSeconds: currentTime,
+      frameRate: frameRate,
+      currentFrame: frameRate ? Math.round(currentTime * frameRate) : 0,
+      durationSeconds: item.duration || 0,
+      displayStartTimeSeconds: item.displayStartTime || 0
+    });
+  } catch (error) {
+    write({
+      status: "failed",
+      capturedAt: ${JSON.stringify(capturedAt)},
+      source: "after_effects_active_comp",
+      error: error.toString()
+    });
+  }
+})();
+`;
+
+  try {
+    await writeFile(jsxPath, jsx, "utf-8");
+    const psCommand = `$p = Start-Process -FilePath ${JSON.stringify(afterEffectsExe)} -ArgumentList @('-r', ${JSON.stringify(jsxPath)}) -WorkingDirectory ${JSON.stringify(resolve(afterEffectsExe, ".."))} -PassThru; $p.Id`;
+    await runCommand("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psCommand], 20000);
+    const deadline = Date.now() + 8000;
+    while (Date.now() < deadline) {
+      if (await pathExists(snapshotPath)) {
+        const parsed = JSON.parse(await readFile(snapshotPath, "utf-8"));
+        await logSessionEvent(sessionId, "FOOTBMAC_AE_TIMELINE_SNAPSHOT_CAPTURED", {
+          humanTaskId,
+          status: parsed.status,
+          activeComp: parsed.activeComp ?? null,
+          currentTimeSeconds: parsed.currentTimeSeconds ?? null,
+          currentFrame: parsed.currentFrame ?? null,
+          error: parsed.error ?? null,
+        });
+        return parsed;
+      }
+      await new Promise((resolveTimer) => setTimeout(resolveTimer, 250));
+    }
+    const failed = { status: "failed", capturedAt, source: "after_effects_active_comp", error: "Timed out waiting for AE timeline snapshot." };
+    await logSessionEvent(sessionId, "FOOTBMAC_AE_TIMELINE_SNAPSHOT_CAPTURED", { humanTaskId, ...failed });
+    return failed;
+  } catch (error: any) {
+    const failed = { status: "failed", capturedAt, source: "after_effects_active_comp", error: error?.message ?? String(error) };
+    await logSessionEvent(sessionId, "FOOTBMAC_AE_TIMELINE_SNAPSHOT_CAPTURED", { humanTaskId, ...failed });
+    return failed;
+  } finally {
+    await Promise.all([
+      unlink(snapshotPath).catch(() => undefined),
+      unlink(jsxPath).catch(() => undefined),
+    ]);
+  }
+}
 
 const retiredConnectorIds = new Set(["quickbooks"]);
 
@@ -1738,13 +1875,19 @@ dataHubRouter.post("/human-tasks/:id/respond", async (req, res) => {
     if (humanTask.status === "DONE" || humanTask.status === "CLOSED") return res.status(409).json({ error: "This human task has already been completed." });
     if (isSessionRunning(humanTask.sessionId)) return res.status(409).json({ error: "Session is still running. Wait for it to pause before responding." });
 
+    const aeSnapshot = action === "RESPOND" && humanTask.actionType === "FOOTBMAC_MOVEMENT_PROMPT"
+      ? await captureAfterEffectsTimelineSnapshot(humanTask.sessionId, humanTask.id)
+      : null;
+
     const responsePayload = {
       action,
       prompt,
       humanAgentId: humanTask.assigneeHumanAgentId ?? null,
       respondedAt: new Date().toISOString(),
+      ...(aeSnapshot ? { aeSnapshot } : {}),
     };
     const resumePayload = WorkflowRunner.buildHumanResumePayload(humanTask, action, prompt);
+    if (aeSnapshot) (resumePayload as any).aeSnapshot = aeSnapshot;
     const originalInput: any = humanTask.inputPayload || {};
 
     const createdTask = (humanTask as any).targetWorkflowNodeId

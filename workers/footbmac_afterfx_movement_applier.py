@@ -4,8 +4,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -31,6 +34,15 @@ def first_value(*values: Any) -> Any:
         if value is not None and value != "":
             return value
     return None
+
+
+def sanitize_file_name(value: Any, fallback: str = "footbmac_agent_movement.json") -> str:
+    raw = str(value or fallback).strip() or fallback
+    if not raw.lower().endswith(".json"):
+        raw += ".json"
+    cleaned = re.sub(r'[<>:"/\\|?*\x00-\x1f]+', "_", raw)
+    cleaned = re.sub(r"\s+", "_", cleaned).strip("._")
+    return (cleaned or fallback)[:120]
 
 
 def bool_value(value: Any, default: bool = False) -> bool:
@@ -72,6 +84,168 @@ def find_after_effects_exe(explicit: str = "") -> Path:
     )
 
 
+def afterfx_is_running() -> bool:
+    if os.name != "nt":
+        return True
+    try:
+        result = subprocess.run(
+            ["tasklist", "/FI", "IMAGENAME eq AfterFX.exe", "/FO", "CSV", "/NH"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        return "AfterFX.exe" in (result.stdout or "")
+    except Exception:
+        return True
+
+
+def read_json_file(path: Path) -> dict[str, Any]:
+    try:
+        parsed = json.loads(path.read_text(encoding="utf-8-sig"))
+        return parsed if isinstance(parsed, dict) else {}
+    except Exception:
+        return {}
+
+
+def remove_stale_output(path: Path) -> None:
+    try:
+        if path.exists():
+            path.unlink()
+    except Exception:
+        pass
+
+
+def launch_afterfx_script(after_effects_exe: Path, jsx_path: Path) -> dict[str, Any]:
+    started_at = time.time()
+    attempt: dict[str, Any] = {
+        "startedAt": datetime.now(timezone.utc).isoformat(),
+        "method": "direct",
+        "processId": None,
+        "returnCode": None,
+        "error": "",
+    }
+    try:
+        if os.name == "nt":
+            ps_command = (
+                "$p = Start-Process -FilePath "
+                + json.dumps(str(after_effects_exe))
+                + " -ArgumentList @('-r', "
+                + json.dumps(str(jsx_path))
+                + ") -WorkingDirectory "
+                + json.dumps(str(after_effects_exe.parent))
+                + " -PassThru; $p.Id"
+            )
+            process = subprocess.run(
+                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps_command],
+                capture_output=True,
+                text=True,
+                timeout=20,
+            )
+            attempt["method"] = "powershell_start_process"
+            attempt["returnCode"] = process.returncode
+            stdout = (process.stdout or "").strip()
+            stderr = (process.stderr or "").strip()
+            if stdout:
+                try:
+                    attempt["processId"] = int(stdout.splitlines()[-1].strip())
+                except Exception:
+                    attempt["processId"] = stdout
+            if stderr:
+                attempt["stderr"] = stderr
+            if process.returncode != 0:
+                attempt["error"] = stderr or f"PowerShell Start-Process exited with {process.returncode}."
+        else:
+            process = subprocess.Popen([str(after_effects_exe), "-r", str(jsx_path)], cwd=str(after_effects_exe.parent))
+            attempt["processId"] = process.pid
+    except Exception as err:
+        attempt["error"] = str(err)
+    attempt["elapsedSeconds"] = round(time.time() - started_at, 2)
+    return attempt
+
+
+def wait_for_apply_result(result_output: Path, timeout_seconds: int, poll_seconds: float) -> dict[str, Any]:
+    deadline = time.time() + max(1, timeout_seconds)
+    last_state: dict[str, Any] = {}
+    while time.time() < deadline:
+        result_exists = result_output.exists()
+        ae_result = read_json_file(result_output) if result_exists else {}
+        last_state = {
+            "resultExists": result_exists,
+            "aeResult": ae_result,
+            "afterEffectsRunning": afterfx_is_running(),
+        }
+        if result_exists and ae_result.get("status") == "failed":
+            return {
+                **last_state,
+                "status": "failed",
+                "error": ae_result.get("error") or "After Effects reported movement apply failure.",
+            }
+        if result_exists and ae_result.get("status") == "completed":
+            applied_count = int(ae_result.get("appliedCount") or 0)
+            movement_count = int(ae_result.get("movementCount") or 0)
+            if movement_count > 0 and applied_count <= 0:
+                return {
+                    **last_state,
+                    "status": "failed",
+                    "error": "After Effects ran the movement script but applied 0 movements.",
+                }
+            return {**last_state, "status": "completed", "error": ""}
+        if not last_state["afterEffectsRunning"] and not result_exists:
+            return {
+                **last_state,
+                "status": "failed",
+                "error": "After Effects exited before writing movement apply result JSON.",
+            }
+        time.sleep(max(0.25, poll_seconds))
+    return {
+        **last_state,
+        "status": "failed",
+        "error": f"Timed out after {timeout_seconds}s waiting for movement apply result JSON.",
+    }
+
+
+def run_afterfx_script_until_result(
+    after_effects_exe: Path,
+    jsx_path: Path,
+    result_output: Path,
+    timeout_seconds: int,
+    poll_seconds: float,
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    deadline = time.time() + max(1, timeout_seconds)
+    attempts: list[dict[str, Any]] = []
+    last_verification: dict[str, Any] = {}
+    while time.time() < deadline:
+        verification = wait_for_apply_result(result_output, 1, poll_seconds)
+        last_verification = verification
+        if verification.get("status") == "completed":
+            return verification, attempts
+        if verification.get("status") == "failed" and verification.get("resultExists"):
+            return verification, attempts
+
+        attempts.append(launch_afterfx_script(after_effects_exe, jsx_path))
+        attempt_deadline = min(deadline, time.time() + 12)
+        while time.time() < attempt_deadline:
+            verification = wait_for_apply_result(result_output, 1, poll_seconds)
+            last_verification = verification
+            if verification.get("status") == "completed":
+                return verification, attempts
+            if verification.get("status") == "failed" and verification.get("resultExists"):
+                return verification, attempts
+            if not afterfx_is_running():
+                return {
+                    **last_verification,
+                    "status": "failed",
+                    "error": "After Effects exited before writing movement apply result JSON.",
+                }, attempts
+            time.sleep(max(0.5, poll_seconds))
+
+    return {
+        **last_verification,
+        "status": "failed",
+        "error": "Timed out waiting for After Effects to run the movement JSX.",
+    }, attempts
+
+
 def load_movement(path: Path) -> dict[str, Any]:
     data = json.loads(path.read_text(encoding="utf-8-sig"))
     if not isinstance(data, dict):
@@ -82,6 +256,111 @@ def load_movement(path: Path) -> dict[str, Any]:
     if not isinstance(movements, list) and not isinstance(groups, list) and not isinstance(passes, list):
         raise ValueError("Movement JSON needs movements, groupMovements, or passes.")
     return data
+
+
+def parse_json_object_from_text(value: Any) -> dict[str, Any]:
+    if not isinstance(value, str) or not value.strip():
+        return {}
+    text = value.strip()
+    candidates = [text]
+    fenced = re.search(r"```(?:json)?\s*([\s\S]*?)```", text, re.IGNORECASE)
+    if fenced:
+        candidates.append(fenced.group(1).strip())
+    start = text.find("{")
+    end = text.rfind("}")
+    if start >= 0 and end > start:
+        candidates.append(text[start:end + 1])
+    for candidate in candidates:
+        try:
+            parsed = json.loads(candidate)
+            if isinstance(parsed, dict):
+                return parsed
+        except json.JSONDecodeError:
+            continue
+    return {}
+
+
+def movement_like(value: Any) -> bool:
+    if not isinstance(value, dict):
+        return False
+    return any(isinstance(value.get(key), list) for key in ("movements", "groupMovements", "group_movements", "passes"))
+
+
+def snapshot_like(value: Any) -> bool:
+    return isinstance(value, dict) and value.get("currentTimeSeconds") is not None
+
+
+def find_ae_snapshot(payload: dict[str, Any]) -> dict[str, Any]:
+    input_payload = payload.get("inputPayload") if isinstance(payload.get("inputPayload"), dict) else {}
+    data = payload.get("data") if isinstance(payload.get("data"), dict) else {}
+    input_data = input_payload.get("data") if isinstance(input_payload.get("data"), dict) else {}
+    parsed = payload.get("parsed") if isinstance(payload.get("parsed"), dict) else {}
+    input_parsed = input_payload.get("parsed") if isinstance(input_payload.get("parsed"), dict) else {}
+    candidates = [
+        payload.get("aeSnapshot"),
+        data.get("aeSnapshot"),
+        parsed.get("aeSnapshot"),
+        input_payload.get("aeSnapshot"),
+        input_data.get("aeSnapshot"),
+        input_parsed.get("aeSnapshot"),
+    ]
+    for candidate in candidates:
+        if snapshot_like(candidate):
+            return dict(candidate)
+    return {}
+
+
+def find_inline_movement(payload: dict[str, Any]) -> dict[str, Any]:
+    input_payload = payload.get("inputPayload") if isinstance(payload.get("inputPayload"), dict) else {}
+    data = payload.get("data") if isinstance(payload.get("data"), dict) else {}
+    input_data = input_payload.get("data") if isinstance(input_payload.get("data"), dict) else {}
+
+    candidates: list[Any] = [
+        payload,
+        payload.get("movement"),
+        payload.get("parsed"),
+        data,
+        data.get("movement"),
+        data.get("parsed"),
+        input_payload,
+        input_payload.get("movement"),
+        input_payload.get("parsed"),
+        input_data,
+        input_data.get("movement"),
+        input_data.get("parsed"),
+        parse_json_object_from_text(payload.get("raw")),
+        parse_json_object_from_text(input_payload.get("raw")),
+        parse_json_object_from_text(input_payload.get("content")),
+    ]
+    for candidate in candidates:
+        if movement_like(candidate):
+            return dict(candidate)
+    return {}
+
+
+def ensure_movement_json_file(payload: dict[str, Any], working_dir: Path, explicit_path: Any) -> Path:
+    if explicit_path:
+        return Path(explicit_path).resolve()
+
+    inline = find_inline_movement(payload)
+    if not inline:
+        return (working_dir / "footbmac_movement.json").resolve()
+
+    ae_snapshot = find_ae_snapshot(payload)
+    if ae_snapshot and "aeSnapshot" not in inline:
+        inline["aeSnapshot"] = ae_snapshot
+    if "schemaVersion" not in inline:
+        inline["schemaVersion"] = "footbmac.movement.v1"
+    if "name" not in inline:
+        inline["name"] = "FootbMac agent movement"
+    if "duration" not in inline:
+        inline["duration"] = 10
+    inline.setdefault("passes", [])
+
+    file_name = sanitize_file_name(inline.get("fileName") or inline.get("id") or inline.get("name") or "footbmac_agent_movement.json")
+    movement_path = (working_dir / file_name).resolve()
+    movement_path.write_text(json.dumps(inline, indent=2, ensure_ascii=False), encoding="utf-8")
+    return movement_path
 
 
 def build_jsx(movement_json: Path, working_dir: Path, project_path: Path, result_output: Path) -> str:
@@ -194,6 +473,9 @@ Applies FootbMac movement JSON to the active/imported tactical board comp.
 
     function expandMovements(data) {{
         var out = [];
+        var snapshot = data.aeSnapshot || {{}};
+        var hasCapturedTime = snapshot.status === "completed" && snapshot.currentTimeSeconds !== undefined && snapshot.currentTimeSeconds !== null && !isNaN(parseFloat(snapshot.currentTimeSeconds));
+        var capturedTime = hasCapturedTime ? parseFloat(snapshot.currentTimeSeconds) : 0;
         var direct = data.movements instanceof Array ? data.movements : [];
         for (var i = 0; i < direct.length; i++) addMovement(out, direct[i], "movement");
 
@@ -215,6 +497,16 @@ Applies FootbMac movement JSON to the active/imported tactical board comp.
         var passes = data.passes instanceof Array ? data.passes : [];
         for (var p = 0; p < passes.length; p++) {{
             addMovement(out, passes[p], "pass");
+        }}
+        for (var m = 0; m < out.length; m++) {{
+            out[m].capturedTimelineTime = hasCapturedTime ? capturedTime : null;
+            out[m].usesCapturedTimeline = hasCapturedTime;
+            if (hasCapturedTime) {{
+                var relativeStart = out[m].t0;
+                var relativeEnd = out[m].t1;
+                out[m].t0 = capturedTime + relativeStart;
+                out[m].t1 = capturedTime + relativeEnd;
+            }}
         }}
         return out;
     }}
@@ -261,7 +553,9 @@ Applies FootbMac movement JSON to the active/imported tactical board comp.
             compName: comp.name,
             movementCount: moves.length,
             appliedCount: applied,
-            missingCount: missing
+            missingCount: missing,
+            capturedTimelineTime: data.aeSnapshot && data.aeSnapshot.currentTimeSeconds !== undefined ? data.aeSnapshot.currentTimeSeconds : "",
+            usedCapturedTimeline: data.aeSnapshot && data.aeSnapshot.status === "completed"
         }});
     }} catch (error) {{
         writeResult({{
@@ -276,22 +570,6 @@ Applies FootbMac movement JSON to the active/imported tactical board comp.
 """
 
 
-def launch_after_effects(after_effects_exe: Path, jsx_path: Path, wait: bool, timeout_seconds: int) -> dict[str, Any]:
-    cmd = [str(after_effects_exe), "-r", str(jsx_path)]
-    process = subprocess.Popen(cmd, cwd=str(after_effects_exe.parent))
-    result: dict[str, Any] = {
-        "afterEffectsExe": str(after_effects_exe),
-        "pid": process.pid,
-        "waited": wait,
-    }
-    if wait:
-        try:
-            result["returnCode"] = process.wait(timeout=timeout_seconds)
-        except subprocess.TimeoutExpired:
-            result["timeout"] = True
-    return result
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Apply a FootbMac movement JSON file in After Effects.")
     parser.add_argument("--working-directory", default="")
@@ -301,6 +579,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--jsx-output", default="")
     parser.add_argument("--result-output", default="")
     parser.add_argument("--timeout-seconds", type=int, default=1800)
+    parser.add_argument("--poll-seconds", type=float, default=1.0)
     parser.add_argument("--wait", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--input-json", default="")
@@ -311,7 +590,7 @@ def main(argv: list[str] | None = None) -> int:
     input_data = input_payload.get("data") if isinstance(input_payload.get("data"), dict) else {}
 
     working_dir = Path(first_value(args.working_directory, payload.get("workingDirectory"), input_data.get("workingDirectory"), DEFAULT_WORKING_DIR)).resolve()
-    movement_json = Path(first_value(
+    explicit_movement_json = first_value(
         args.movement_json,
         payload.get("movementJsonPath"),
         payload.get("movement_json_path"),
@@ -319,12 +598,11 @@ def main(argv: list[str] | None = None) -> int:
         input_data.get("movement_json_path"),
         input_payload.get("movementJsonPath"),
         input_payload.get("movement_json_path"),
-        working_dir / "footbmac_movement.json",
-    )).resolve()
+    )
+    movement_json = ensure_movement_json_file(payload, working_dir, explicit_movement_json)
     project_path = Path(first_value(args.project_path, payload.get("projectPath"), input_data.get("projectPath"), working_dir / DEFAULT_PROJECT_NAME)).resolve()
     jsx_output = Path(first_value(args.jsx_output, payload.get("jsxOutput"), working_dir / DEFAULT_JSX_NAME)).resolve()
     result_output = Path(first_value(args.result_output, payload.get("resultOutput"), working_dir / DEFAULT_RESULT_NAME)).resolve()
-    wait = bool_value(payload.get("wait"), args.wait)
     dry_run = bool_value(payload.get("dryRun"), args.dry_run)
 
     if not working_dir.exists():
@@ -335,9 +613,11 @@ def main(argv: list[str] | None = None) -> int:
     after_effects_exe = find_after_effects_exe(first_value(args.after_effects_exe, payload.get("afterEffectsExe"), ""))
 
     jsx_output.write_text(build_jsx(movement_json, working_dir, project_path, result_output), encoding="utf-8")
+    if not dry_run:
+        remove_stale_output(result_output)
 
     result: dict[str, Any] = {
-        "status": "completed",
+        "status": "dry_run" if dry_run else "pending",
         "workingDirectory": str(working_dir),
         "movementJsonPath": str(movement_json),
         "movementName": movement.get("name"),
@@ -351,8 +631,26 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return 0
 
-    launch = launch_after_effects(after_effects_exe, jsx_output, wait, args.timeout_seconds)
-    result.update(launch)
+    verification, attempts = run_afterfx_script_until_result(
+        after_effects_exe,
+        jsx_output,
+        result_output,
+        args.timeout_seconds,
+        args.poll_seconds,
+    )
+    completed = verification.get("status") == "completed"
+    result.update({
+        "status": "completed" if completed else "failed",
+        "message": (
+            "After Effects movement applied."
+            if completed
+            else "After Effects movement apply failed before verified completion."
+        ),
+        "afterEffectsExe": str(after_effects_exe),
+        "waited": True,
+        "scriptLaunchAttempts": attempts,
+        "verification": verification,
+    })
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return 0
 

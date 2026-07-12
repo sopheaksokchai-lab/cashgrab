@@ -10,6 +10,8 @@ window.addEventListener("boardroom-session-detail", event => {
 });
 
 export function statusFor(event) {
+  if (event.status === "FAILED") return ["FAILED", "ev-FAILED"];
+  if (event.status === "COMPLETED") return ["COMPLETED", "ev-COMPLETED"];
   if (event.isOverride) return ["OVERRIDE", "ev-OVERRIDE"];
   if (event.eventType === "LLM_GENERATION") return event.snippet.startsWith("Error") ? ["FAILED", "ev-FAILED"] : ["COMPLETED", "ev-COMPLETED"];
   if (event.eventType === "AGENT_HOP") return event.snippet.startsWith("User:") ? ["USER INPUT", "ev-INPUT"] : ["HANDOVER", "ev-HANDOVER"];

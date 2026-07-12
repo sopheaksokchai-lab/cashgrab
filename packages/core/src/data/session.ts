@@ -22,6 +22,16 @@ function truncateToLastWords(text: string, maxWords: number): string {
   return words.length <= maxWords ? text : words.slice(words.length - maxWords).join(" ");
 }
 
+function providerSafeMessageName(value: string | null | undefined): string | undefined {
+  const cleaned = String(value || "")
+    .trim()
+    .replace(/[\s<|\\/>]+/g, "_")
+    .replace(/[^a-zA-Z0-9_.-]/g, "_")
+    .replace(/_+/g, "_")
+    .slice(0, 64);
+  return cleaned || undefined;
+}
+
 export function applyContextMemory(messages: ChatMessage[], options: ContextMemoryOptions = {}): ChatMessage[] {
   const mode = String(options.contextMode || "").trim().toUpperCase();
   if (mode === "TASK_ONLY") return [];
@@ -94,7 +104,7 @@ export async function accumulateSessionHistory(sessionId: string, options: Conte
         messageHistory.push({
           role: 'assistant',
           content: payload.content,
-          name: agentNames.get(entry.agentId) || entry.agentId // Identifies exactly which agent said this
+          name: providerSafeMessageName(agentNames.get(entry.agentId) || entry.agentId) // Identifies exactly which agent said this
         });
       }
     }

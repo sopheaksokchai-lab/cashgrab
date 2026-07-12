@@ -230,6 +230,12 @@ overviewRouter.get("/runs", async (_req, res) => {
               : typeof inp?.userMessage === "string" && inp.userMessage
                 ? `User: ${inp.userMessage}`.slice(0, 90)
                 : String(out?.message ?? out?.status ?? "").slice(0, 90);
+        const status =
+          out?.error || String(out?.status || "").toLowerCase() === "failed"
+            ? "FAILED"
+            : e.eventType === "TOOL_EXECUTION" || e.eventType === "LLM_GENERATION"
+              ? "COMPLETED"
+              : out?.status ?? null;
 
         return {
           time: e.timestamp,
@@ -241,6 +247,7 @@ overviewRouter.get("/runs", async (_req, res) => {
           agent: nameById.get(e.agentId) ?? e.agentId,
           eventType: e.eventType,
           isOverride: e.isOverride,
+          status,
           snippet,
         };
       })

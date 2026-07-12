@@ -2,10 +2,13 @@
 from __future__ import annotations
 
 import argparse
+import ctypes
 import json
 import os
 import subprocess
 import sys
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -78,6 +81,206 @@ def find_after_effects_exe(explicit: str = "") -> Path:
 
 def command_line_launcher(after_effects_exe: Path) -> Path:
     return after_effects_exe
+
+
+def afterfx_is_running() -> bool:
+    if os.name != "nt":
+        return True
+    try:
+        result = subprocess.run(
+            ["tasklist", "/FI", "IMAGENAME eq AfterFX.exe", "/FO", "CSV", "/NH"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        return "AfterFX.exe" in (result.stdout or "")
+    except Exception:
+        return True
+
+
+def wait_for_afterfx_process(timeout_seconds: int) -> bool:
+    deadline = time.time() + max(1, timeout_seconds)
+    while time.time() < deadline:
+        if afterfx_is_running():
+            return True
+        time.sleep(1)
+    return afterfx_is_running()
+
+
+def launch_afterfx_script(after_effects_exe: Path, jsx_output: Path) -> dict[str, Any]:
+    started_at = time.time()
+    attempt: dict[str, Any] = {
+        "startedAt": datetime.now(timezone.utc).isoformat(),
+        "method": "direct",
+        "processId": None,
+        "returnCode": None,
+        "error": "",
+    }
+    try:
+        if os.name == "nt":
+            ps_command = (
+                "$p = Start-Process -FilePath "
+                + json.dumps(str(after_effects_exe))
+                + " -ArgumentList @('-r', "
+                + json.dumps(str(jsx_output))
+                + ") -WorkingDirectory "
+                + json.dumps(str(after_effects_exe.parent))
+                + " -PassThru; $p.Id"
+            )
+            process = subprocess.run(
+                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps_command],
+                capture_output=True,
+                text=True,
+                timeout=20,
+            )
+            attempt["method"] = "powershell_start_process"
+            attempt["returnCode"] = process.returncode
+            stdout = (process.stdout or "").strip()
+            stderr = (process.stderr or "").strip()
+            if stdout:
+                try:
+                    attempt["processId"] = int(stdout.splitlines()[-1].strip())
+                except Exception:
+                    attempt["processId"] = stdout
+            if stderr:
+                attempt["stderr"] = stderr
+            if process.returncode != 0:
+                attempt["error"] = stderr or f"PowerShell Start-Process exited with {process.returncode}."
+        else:
+            process = subprocess.Popen([str(after_effects_exe), "-r", str(jsx_output)], cwd=str(after_effects_exe.parent))
+            attempt["processId"] = process.pid
+    except Exception as err:
+        attempt["error"] = str(err)
+    attempt["elapsedSeconds"] = round(time.time() - started_at, 2)
+    return attempt
+
+
+def run_afterfx_script_until_started(
+    after_effects_exe: Path,
+    jsx_output: Path,
+    log_output: Path,
+    project_output: Path,
+    result_output: Path,
+    timeout_seconds: int,
+    poll_seconds: float,
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    deadline = time.time() + max(1, timeout_seconds)
+    attempts: list[dict[str, Any]] = []
+    last_verification: dict[str, Any] = {}
+
+    def terminal_before_deadline(verification: dict[str, Any]) -> bool:
+        if verification.get("status") == "completed":
+            return True
+        if verification.get("resultExists") and (verification.get("aeResult") or {}).get("status") == "failed":
+            return True
+        return "exited" in str(verification.get("error") or "").lower()
+
+    while time.time() < deadline:
+        verification = wait_for_afterfx_outputs(project_output, result_output, 1, poll_seconds)
+        last_verification = verification
+        if terminal_before_deadline(verification):
+            return verification, attempts
+
+        if log_output.exists():
+            remaining = max(1, int(deadline - time.time()))
+            verification = wait_for_afterfx_outputs(project_output, result_output, remaining, poll_seconds)
+            return verification, attempts
+
+        attempts.append(launch_afterfx_script(after_effects_exe, jsx_output))
+        script_start_deadline = min(deadline, time.time() + 12)
+        while time.time() < script_start_deadline:
+            verification = wait_for_afterfx_outputs(project_output, result_output, 1, poll_seconds)
+            last_verification = verification
+            if terminal_before_deadline(verification):
+                return verification, attempts
+            if log_output.exists():
+                remaining = max(1, int(deadline - time.time()))
+                verification = wait_for_afterfx_outputs(project_output, result_output, remaining, poll_seconds)
+                return verification, attempts
+            if not afterfx_is_running():
+                return {
+                    **last_verification,
+                    "status": "failed",
+                    "error": "After Effects exited before the JSX import started.",
+                }, attempts
+            time.sleep(max(0.5, poll_seconds))
+
+    return {
+        **last_verification,
+        "status": "failed",
+        "error": "Timed out waiting for After Effects to start the JSX import.",
+    }, attempts
+
+
+def confirm_afterfx_loaded(working_dir: Path, jsx_output: Path) -> bool:
+    message = (
+        "After Effects has been launched.\n\n"
+        "Wait until After Effects is fully loaded and ready, then click OK to run the FootbMac import JSX.\n\n"
+        f"Working folder:\n{working_dir}\n\n"
+        f"JSX:\n{jsx_output}"
+    )
+    if os.name == "nt":
+        result = ctypes.windll.user32.MessageBoxW(
+            None,
+            message,
+            "FootbMac AfterFX Import",
+            0x00000001 | 0x00000040 | 0x00040000,
+        )
+        return result == 1
+    print(message, file=sys.stderr)
+    input("Press Enter when After Effects is fully loaded, or Ctrl+C to cancel...")
+    return True
+
+
+def read_json_file(path: Path) -> dict[str, Any]:
+    try:
+        parsed = json.loads(path.read_text(encoding="utf-8"))
+        return parsed if isinstance(parsed, dict) else {}
+    except Exception:
+        return {}
+
+
+def remove_stale_output(path: Path) -> None:
+    try:
+        if path.exists():
+            path.unlink()
+    except Exception:
+        pass
+
+
+def wait_for_afterfx_outputs(project_output: Path, result_output: Path, timeout_seconds: int, poll_seconds: float) -> dict[str, Any]:
+    deadline = time.time() + max(1, timeout_seconds)
+    last_state: dict[str, Any] = {}
+    while time.time() < deadline:
+        project_exists = project_output.exists()
+        result_exists = result_output.exists()
+        ae_result = read_json_file(result_output) if result_exists else {}
+        last_state = {
+            "projectExists": project_exists,
+            "resultExists": result_exists,
+            "aeResult": ae_result,
+            "afterEffectsRunning": afterfx_is_running(),
+        }
+        if result_exists and ae_result.get("status") == "failed":
+            return {
+                **last_state,
+                "status": "failed",
+                "error": ae_result.get("error") or "After Effects reported import failure.",
+            }
+        if project_exists and result_exists and ae_result.get("status") == "completed":
+            return {**last_state, "status": "completed", "error": ""}
+        if not last_state["afterEffectsRunning"] and not project_exists and not result_exists:
+            return {
+                **last_state,
+                "status": "failed",
+                "error": "After Effects exited before creating the AEP or result JSON.",
+            }
+        time.sleep(max(0.25, poll_seconds))
+    return {
+        **last_state,
+        "status": "failed",
+        "error": f"Timed out after {timeout_seconds}s waiting for AEP and AE result JSON.",
+    }
 
 
 def load_layout_summary(path: Path) -> dict[str, Any]:
@@ -490,8 +693,11 @@ def main() -> int:
     parser.add_argument("--result-output", default="")
     parser.add_argument("--show-alert", action="store_true")
     parser.add_argument("--wait", action="store_true")
+    parser.add_argument("--no-confirm-loaded", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--timeout-seconds", type=int, default=120)
+    parser.add_argument("--timeout-seconds", type=int, default=900)
+    parser.add_argument("--startup-timeout-seconds", type=int, default=60)
+    parser.add_argument("--poll-seconds", type=float, default=1.0)
     args = parser.parse_args()
 
     payload = read_json_arg(args.input_json)
@@ -517,19 +723,34 @@ def main() -> int:
     jsx_output = Path(first_value(args.jsx_output, payload.get("jsxOutput"), payload.get("jsx_output"), working_dir / DEFAULT_JSX_NAME)).resolve()
     project_output = Path(first_value(args.project_output, payload.get("projectOutput"), payload.get("project_output"), working_dir / DEFAULT_PROJECT_NAME)).resolve()
     result_output = Path(first_value(args.result_output, payload.get("resultOutput"), payload.get("result_output"), working_dir / DEFAULT_RESULT_NAME)).resolve()
+    log_output = working_dir / "footbmac_afterfx_import_log.txt"
     show_alert = args.show_alert or bool_value(payload.get("showAlert"), False) or bool_value(payload.get("show_alert"), False)
-    wait = args.wait or bool_value(payload.get("wait"), False)
+    confirm_loaded = not (args.no_confirm_loaded or bool_value(payload.get("noConfirmLoaded"), False) or bool_value(payload.get("no_confirm_loaded"), False))
     dry_run = args.dry_run or bool_value(payload.get("dryRun"), False) or bool_value(payload.get("dry_run"), False)
 
     jsx_output.write_text(build_jsx(layouts, working_dir, project_output, result_output, show_alert), encoding="utf-8")
+    if not dry_run:
+        remove_stale_output(log_output)
+        remove_stale_output(result_output)
 
     after_effects_exe = None
     launch = {
         "attempted": False,
         "afterEffectsExe": "",
         "processId": None,
-        "waited": wait,
+        "waited": True,
         "returnCode": None,
+        "scriptProcessId": None,
+        "scriptLaunchAttempts": [],
+        "startupConfirmed": False,
+        "userConfirmedLoaded": False,
+    }
+    verification: dict[str, Any] = {
+        "status": "not_started" if not dry_run else "dry_run",
+        "projectExists": project_output.exists(),
+        "resultExists": result_output.exists(),
+        "aeResult": {},
+        "error": "",
     }
 
     if not dry_run:
@@ -539,23 +760,54 @@ def main() -> int:
         launch["afterEffectsExe"] = str(after_effects_exe)
         launch["launcher"] = str(launcher)
         launch["launchDirectory"] = str(after_effects_exe.parent)
-        process = subprocess.Popen([str(launcher), "-r", str(jsx_output)], cwd=str(after_effects_exe.parent))
+        process = subprocess.Popen([str(launcher)], cwd=str(after_effects_exe.parent))
         launch["processId"] = process.pid
-        if wait:
-            try:
-                launch["returnCode"] = process.wait(timeout=max(1, args.timeout_seconds))
-            except subprocess.TimeoutExpired:
-                launch["returnCode"] = "timeout_after_launch"
+        launch["startupConfirmed"] = wait_for_afterfx_process(args.startup_timeout_seconds)
+        if not launch["startupConfirmed"]:
+            verification = {
+                **verification,
+                "status": "failed",
+                "error": f"After Effects did not stay running within {args.startup_timeout_seconds}s.",
+                "afterEffectsRunning": afterfx_is_running(),
+            }
+        elif confirm_loaded and not confirm_afterfx_loaded(working_dir, jsx_output):
+            verification = {
+                **verification,
+                "status": "failed",
+                "error": "User cancelled After Effects loaded confirmation.",
+                "afterEffectsRunning": afterfx_is_running(),
+            }
+        else:
+            launch["userConfirmedLoaded"] = True
+            verification, script_attempts = run_afterfx_script_until_started(
+                launcher,
+                jsx_output,
+                log_output,
+                project_output,
+                result_output,
+                args.timeout_seconds,
+                args.poll_seconds,
+            )
+            launch["scriptLaunchAttempts"] = script_attempts
+            if script_attempts:
+                launch["scriptProcessId"] = script_attempts[-1].get("processId")
+                launch["returnCode"] = script_attempts[-1].get("returnCode")
 
+    completed = bool(verification.get("status") == "completed")
     output = {
-        "status": now_status(),
-        "message": "After Effects import script generated" + (" and launched." if launch["attempted"] else "."),
+        "status": "completed" if completed else ("dry_run" if dry_run else "failed"),
+        "message": (
+            "After Effects import completed and AEP was generated."
+            if completed
+            else ("After Effects import script generated." if dry_run else "After Effects import failed before AEP generation.")
+        ),
         "workingDirectory": str(working_dir),
         "jsxScript": str(jsx_output),
         "projectOutput": str(project_output),
         "aeResultPath": str(result_output),
         "dryRun": dry_run,
         "launch": launch,
+        "verification": verification,
         "assets": asset_summary,
     }
     print(json.dumps(output, indent=2, ensure_ascii=False))
