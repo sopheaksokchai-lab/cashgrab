@@ -16,6 +16,7 @@ import { createLineConfig, createWorkflowConfig, createWorkflowConnection, creat
 import { addPromptFiles, addPromptFolder, closeAgentPicker, handlePromptAttachmentInput, openAgentPicker, openOutputFolder, sendOutputToAgent, sendWorkflowPrompt } from './components/prompt-console.js';
 import { addWorkflowLaunchFiles, addWorkflowLaunchFolder, chooseWorkflowLaunchMemory, clearWorkflowLaunchMemory, closeWorkflowLauncher, handleWorkflowLaunchAttachmentInput, handleWorkflowLaunchMemoryInput, openWorkflowLauncher, selectWorkflowForLaunch, selectWorkflowLaunchAgent, startWorkflowLaunch, toggleWorkflowLaunchMemoryField } from './components/workflow-launcher.js';
 import { closeSessionKiller, killSelectedSession, openSessionKiller } from './components/session-killer.js';
+import { initFootbmacMovementPrompt } from './components/footbmac-movement-prompt.js';
 
 async function openFullPrompt(source) {
   const module = await import('./components/full-prompt.js');
@@ -260,6 +261,7 @@ function boot() {
   bindEvents();
   initHotkeys();
   initClock();
+  initFootbmacMovementPrompt();
   refreshAll({ renderEditor: true });
   setInterval(refreshRuns, 4000);
 }

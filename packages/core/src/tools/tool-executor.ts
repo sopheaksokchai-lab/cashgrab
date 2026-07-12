@@ -366,6 +366,49 @@ async function runFootbMacAfterFxImportWorker(args: any) {
   return runPythonJsonWorker("footbmac_afterfx_import_worker.py", workerArgs, args);
 }
 
+async function runFootbMacAfterFxMovementApplier(args: any) {
+  const inputPayload = args?.inputPayload && typeof args.inputPayload === "object" ? args.inputPayload : {};
+  const inputData = inputPayload.data && typeof inputPayload.data === "object" ? inputPayload.data : {};
+  const nestedData = args?.data && typeof args.data === "object" ? args.data : {};
+  const workerArgs: string[] = [];
+  const workingDirectory = firstString(
+    args?.workingDirectory,
+    args?.working_directory,
+    inputData.workingDirectory,
+    inputData.working_directory,
+    nestedData.workingDirectory,
+    nestedData.working_directory,
+    inputPayload.workingDirectory,
+    inputPayload.outputFolder,
+  );
+  const movementJsonPath = firstString(
+    args?.movementJsonPath,
+    args?.movement_json_path,
+    inputData.movementJsonPath,
+    inputData.movement_json_path,
+    nestedData.movementJsonPath,
+    nestedData.movement_json_path,
+    inputPayload.movementJsonPath,
+    inputPayload.movement_json_path,
+  );
+  const optionPairs: [string, any][] = [
+    ["--working-directory", workingDirectory],
+    ["--movement-json", movementJsonPath],
+    ["--project-path", args?.projectPath || args?.project_path || inputData.projectPath || nestedData.projectPath],
+    ["--after-effects-exe", args?.afterEffectsExe || args?.after_effects_exe || inputData.afterEffectsExe || nestedData.afterEffectsExe],
+    ["--jsx-output", args?.jsxOutput || args?.jsx_output],
+    ["--result-output", args?.resultOutput || args?.result_output],
+    ["--timeout-seconds", args?.timeoutSeconds || args?.timeout_seconds],
+  ];
+  for (const [flag, value] of optionPairs) {
+    if (value !== undefined && value !== null && value !== "") workerArgs.push(flag, String(value));
+  }
+  if (args?.wait === true) workerArgs.push("--wait");
+  if (args?.dryRun === true || args?.dry_run === true) workerArgs.push("--dry-run");
+  workerArgs.push("--input-json", JSON.stringify({ ...inputPayload, ...args }));
+  return runPythonJsonWorker("footbmac_afterfx_movement_applier.py", workerArgs, args);
+}
+
 function escXml(value: any) {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
@@ -654,6 +697,23 @@ export async function executeBoardroomTool(toolName: string, args: any, context:
           kind: toolName,
           title,
           fileName: title + "_footbmac_afterfx_import_result.json",
+          content: JSON.stringify(afterfx, null, 2),
+          mimeType: "application/json",
+        },
+      ]);
+      data = afterfx;
+    } else if (toolName === "footbmac_movement_prompt_writer") {
+      data = {
+        status: "WAITING_FOR_MOVEMENT_PROMPT",
+        message: "This interactive tool must run inside a workflow node so CashGrab can open the movement prompt box.",
+      };
+    } else if (toolName === "footbmac_afterfx_movement_applier") {
+      const afterfx = await runFootbMacAfterFxMovementApplier(args || {});
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: title + "_footbmac_afterfx_movement_apply_result.json",
           content: JSON.stringify(afterfx, null, 2),
           mimeType: "application/json",
         },

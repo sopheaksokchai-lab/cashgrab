@@ -1,4 +1,6 @@
 import { prisma, ExecutionEventType } from "@repo/database";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
 import { MultiAgentOrchestrator } from "./runtime";
 import { AgentFactory } from "../agents/factory";
 import { accumulateSessionHistory, ChatMessage, ContextMemoryOptions } from "../data/session";
@@ -11,6 +13,9 @@ import { applyArtifactOperation } from "../reports/artifact-operations";
 import { assertSessionNotCancelled } from "./signals";
 import { executeBoardroomTool } from "../tools/tool-executor";
 import { collectSessionFields, SessionFieldCollectorConfig } from "../data/session-field-collector";
+
+const FOOTBMAC_WORKING_DIR = "C:\\Users\\raych\\OneDrive\\Documents\\FootbMac Working Dir";
+const FOOTBMAC_MOVEMENT_PROMPT_TOOL = "footbmac_movement_prompt_writer";
 
 export interface WorkflowRunResult {
   sessionId: string;
@@ -112,6 +117,67 @@ function renderTemplate(template: string, payload: any): string {
     if (value === undefined || value === null) return '';
     return typeof value === 'string' ? value : JSON.stringify(value);
   });
+}
+
+function parseJsonObjectFromText(text: string): any | null {
+  const trimmed = String(text || "").trim();
+  const candidates = [trimmed];
+  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenced?.[1]) candidates.push(fenced[1].trim());
+  const embedded = trimmed.match(/\{[\s\S]*\}/);
+  if (embedded?.[0]) candidates.push(embedded[0]);
+  for (const candidate of candidates) {
+    try {
+      const parsed = JSON.parse(candidate);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+function sanitizeJsonFileName(value: any, fallback = "footbmac_movement.json") {
+  const raw = String(value || fallback).trim() || fallback;
+  const withExt = raw.toLowerCase().endsWith(".json") ? raw : raw + ".json";
+  return withExt.replace(/[<>:"/\\|?*\x00-\x1F]+/g, "_").replace(/\s+/g, "_").slice(0, 120) || fallback;
+}
+
+function normalizeFootbMacMovementJson(value: any) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error("Movement output must be a JSON object.");
+  }
+  const movement = { ...value };
+  if (!movement.schemaVersion) movement.schemaVersion = "footbmac.movement.v1";
+  if (!movement.name) movement.name = "FootbMac movement";
+  if (!Array.isArray(movement.groupMovements)) movement.groupMovements = [];
+  if (!Array.isArray(movement.movements)) movement.movements = [];
+  if (!Array.isArray(movement.passes)) movement.passes = [];
+  if (!movement.groupMovements.length && !movement.movements.length && !movement.passes.length) {
+    throw new Error("Movement JSON needs groupMovements, movements, or passes.");
+  }
+  return movement;
+}
+
+function footbMacMovementPrompt(command: string, previousPayload: any, extraInstructions?: string) {
+  return [
+    "You are the FootbMac After Effects movement JSON writer.",
+    "Return only valid JSON. No markdown. No explanation.",
+    "The JSON must describe tactical-board group/player movements and use this shape:",
+    "{",
+    '  "schemaVersion": "footbmac.movement.v1",',
+    '  "name": "string",',
+    '  "duration": 10,',
+    '  "targetComp": "active",',
+    '  "groupMovements": [{ "group": "string", "slots": [9, 10], "dx": 0, "dy": 0, "t0": 0, "t1": 2, "ease": "linear | ease" }],',
+    '  "movements": [{ "slot": 9, "dx": 0, "dy": 0, "t0": 0, "t1": 2, "ease": "linear | ease" }],',
+    '  "passes": []',
+    "}",
+    "Use slot numbers from the imported FootbMac layout. Positive dx moves right. Positive dy moves down.",
+    extraInstructions ? "Extra instructions:\n" + extraInstructions : "",
+    "Previous workflow payload, if useful:\n" + JSON.stringify(previousPayload || {}, null, 2),
+    "User movement command:\n" + command,
+  ].filter(Boolean).join("\n\n");
 }
 
 function payloadForLine(payload: OrchestrationPayload, line: NextTask): any {
@@ -230,6 +296,9 @@ function workflowConcurrency() {
   return Math.max(1, Math.min(20, Math.floor(value)));
 }
 
+const NODE_TASK_BUSY_STATUSES = ["PENDING", "RUNNING"];
+const HUMAN_WAIT_STATUSES = ["WAITING_WORKFLOW"];
+
 function humanPrompt(action: string, prompt?: string) {
   if (action === "APPROVE") return "Human approved this workflow step. Continue using the previous payload.";
   const cleanPrompt = String(prompt || "").trim();
@@ -259,6 +328,7 @@ export class WorkflowRunner {
   private readonly sessionId: string;
   private readonly orchestrator: MultiAgentOrchestrator;
   private readonly factory: AgentFactory;
+  private queuedNodeInputCount = 0;
 
   constructor(sessionId: string) {
     if (!sessionId) throw new Error("Cannot initialize WorkflowRunner without a valid sessionId.");
@@ -459,7 +529,22 @@ export class WorkflowRunner {
       return emptyResult;
     }
 
-    const drained = await this.drainNodeWorkflowQueue(pendingTasks, workflowId);
+    const runnableTasks = await this.selectRunnablePendingNodeTasks(pendingTasks, workflowId);
+    if (!runnableTasks.length) {
+      const queuedResult = {
+        sessionId: this.sessionId,
+        turns: 0,
+        finalAgentId: "node-workflow-runner",
+        finalPayload: { status: "NODE_INPUTS_QUEUED", pendingCount: pendingTasks.length },
+        finalMessage: "Node inputs are queued behind active work.",
+        completed: false,
+        pausedForHuman: true,
+      };
+      await logSessionEvent(this.sessionId, "NODE_WORKFLOW_RESUME_INPUTS_QUEUED", queuedResult);
+      return queuedResult;
+    }
+
+    const drained = await this.drainNodeWorkflowQueue(runnableTasks, workflowId);
     const result = {
       sessionId: this.sessionId,
       turns: drained.turns,
@@ -531,6 +616,9 @@ export class WorkflowRunner {
         if (result.terminal) terminalResults.push(result);
         queue.push(...result.childTasks);
       }
+      if (this.queuedNodeInputCount > 0) {
+        queue.push(...await this.releaseReadyQueuedNodeInputs(queue, workflowId));
+      }
     }
 
     const completions = nodeCompletionSummary(terminalResults);
@@ -547,6 +635,142 @@ export class WorkflowRunner {
     }
 
     return { turns, finalAgentId, finalPayload, finalMessage, pausedForHuman };
+  }
+
+  private async targetNodeInputIsIdle(workflowId: string, nodeId: string) {
+    const activeTaskCount = await (prisma as any).workflowNodeTask.count({
+      where: {
+        sessionId: this.sessionId,
+        workflowId,
+        nodeId,
+        status: { in: NODE_TASK_BUSY_STATUSES },
+      },
+    });
+    if (activeTaskCount > 0) return false;
+
+    const waitingHumanCount = await (prisma as any).humanTask.count({
+      where: {
+        sessionId: this.sessionId,
+        workflowId,
+        targetWorkflowNodeId: nodeId,
+        status: { in: HUMAN_WAIT_STATUSES },
+      },
+    });
+    return waitingHumanCount === 0;
+  }
+
+  private async selectRunnablePendingNodeTasks(tasks: any[], workflowId: string) {
+    if (!tasks.length) return [];
+    const targetNodeIds = Array.from(new Set(tasks.map((task) => task.nodeId).filter(Boolean)));
+    const [runningTasks, waitingHumanTasks] = await Promise.all([
+      (prisma as any).workflowNodeTask.findMany({
+        where: {
+          sessionId: this.sessionId,
+          workflowId,
+          nodeId: { in: targetNodeIds },
+          status: "RUNNING",
+        },
+        select: { nodeId: true },
+      }),
+      (prisma as any).humanTask.findMany({
+        where: {
+          sessionId: this.sessionId,
+          workflowId,
+          targetWorkflowNodeId: { in: targetNodeIds },
+          status: { in: HUMAN_WAIT_STATUSES },
+        },
+        select: { targetWorkflowNodeId: true },
+      }),
+    ]);
+
+    const busyNodeIds = new Set<string>([
+      ...runningTasks.map((task: any) => task.nodeId).filter(Boolean),
+      ...waitingHumanTasks.map((task: any) => task.targetWorkflowNodeId).filter(Boolean),
+    ]);
+    const releasedNodeIds = new Set<string>();
+    const runnable: any[] = [];
+    const queued: any[] = [];
+    for (const task of tasks) {
+      if (!task?.nodeId || busyNodeIds.has(task.nodeId) || releasedNodeIds.has(task.nodeId)) {
+        queued.push(task);
+        continue;
+      }
+      runnable.push(task);
+      releasedNodeIds.add(task.nodeId);
+    }
+    if (queued.length) {
+      this.queuedNodeInputCount += queued.length;
+      await logSessionEvent(this.sessionId, "NODE_INPUT_QUEUE_HELD", {
+        workflowId,
+        runnableCount: runnable.length,
+        queuedCount: queued.length,
+        queuedNodeIds: Array.from(new Set(queued.map((task) => task.nodeId).filter(Boolean))),
+      });
+    }
+    return runnable;
+  }
+
+  private async releaseReadyQueuedNodeInputs(queue: any[], workflowId: string) {
+    const queuedTaskIds = new Set(queue.map((task) => task.id).filter(Boolean));
+    const queuedNodeIds = new Set(queue.map((task) => task.nodeId).filter(Boolean));
+    const pendingTasks = await (prisma as any).workflowNodeTask.findMany({
+      where: {
+        sessionId: this.sessionId,
+        workflowId,
+        status: "PENDING",
+      },
+      orderBy: { createdAt: "asc" },
+      take: 200,
+    });
+    const candidates = pendingTasks.filter((task: any) => !queuedTaskIds.has(task.id));
+    if (!candidates.length) {
+      this.queuedNodeInputCount = 0;
+      return [];
+    }
+
+    const targetNodeIds = Array.from(new Set(candidates.map((task: any) => task.nodeId).filter(Boolean)));
+    const [runningTasks, waitingHumanTasks] = await Promise.all([
+      (prisma as any).workflowNodeTask.findMany({
+        where: {
+          sessionId: this.sessionId,
+          workflowId,
+          nodeId: { in: targetNodeIds },
+          status: "RUNNING",
+        },
+        select: { nodeId: true },
+      }),
+      (prisma as any).humanTask.findMany({
+        where: {
+          sessionId: this.sessionId,
+          workflowId,
+          targetWorkflowNodeId: { in: targetNodeIds },
+          status: { in: HUMAN_WAIT_STATUSES },
+        },
+        select: { targetWorkflowNodeId: true },
+      }),
+    ]);
+    const busyNodeIds = new Set<string>([
+      ...runningTasks.map((task: any) => task.nodeId).filter(Boolean),
+      ...waitingHumanTasks.map((task: any) => task.targetWorkflowNodeId).filter(Boolean),
+      ...queuedNodeIds,
+    ]);
+    const releasedNodeIds = new Set<string>();
+    const released: any[] = [];
+    for (const task of candidates) {
+      if (!task?.nodeId || busyNodeIds.has(task.nodeId) || releasedNodeIds.has(task.nodeId)) continue;
+      released.push(task);
+      releasedNodeIds.add(task.nodeId);
+    }
+    if (released.length) {
+      await logSessionEvent(this.sessionId, "NODE_INPUT_QUEUE_RELEASED", {
+        workflowId,
+        releasedCount: released.length,
+        releasedTaskIds: released.map((task) => task.id),
+        releasedNodeIds: Array.from(releasedNodeIds),
+      });
+    }
+    this.queuedNodeInputCount = Math.max(0, candidates.length - released.length);
+    return released;
   }
 
   private async processWorkflowNodeTask(task: any, workflowId: string): Promise<ProcessedWorkflowNodeTask> {
@@ -787,6 +1011,10 @@ export class WorkflowRunner {
     const toolName = String(config.tool || config.toolId || node.connectorId || config.action || "").trim();
     if (!toolName) throw new Error("Tool node '" + node.name + "' needs config.tool or config.toolId.");
 
+    if (toolName === FOOTBMAC_MOVEMENT_PROMPT_TOOL) {
+      return this.processFootbMacMovementPromptTool(task, node, workflowId, config, inputPayload);
+    }
+
     const args: any = {
       ...inputPayload,
       ...config,
@@ -853,6 +1081,156 @@ export class WorkflowRunner {
     return { turnCount: 0, childTasks, terminal: !childTasks.length, finalAgentId: "tool:" + node.id, finalPayload, finalMessage: result.message, nodeName: node.name, nodeType: node.nodeType };
   }
 
+  private async processFootbMacMovementPromptTool(task: any, node: any, workflowId: string, config: any, inputPayload: any): Promise<ProcessedWorkflowNodeTask> {
+    if (inputPayload.status !== "HUMAN_RESPONDED") {
+      await this.createFootbMacMovementPromptWaitTask({ node, task, workflowId, selectedPayload: inputPayload, config });
+      await (prisma as any).workflowNodeTask.update({
+        where: { id: task.id },
+        data: { status: "WAITING_HUMAN" },
+      });
+      return {
+        turnCount: 0,
+        childTasks: [],
+        terminal: false,
+        finalAgentId: "tool:" + node.id,
+        finalPayload: { status: "WAITING_FOR_MOVEMENT_PROMPT", nodeType: node.nodeType, nodeName: node.name },
+        finalMessage: "FootbMac movement prompt opened.",
+        nodeName: node.name,
+        nodeType: node.nodeType,
+        pausedForHuman: true,
+      };
+    }
+
+    await logSessionEvent(this.sessionId, "FOOTBMAC_MOVEMENT_PROMPT_RECEIVED", {
+      nodeId: node.id,
+      nodeName: node.name,
+      humanTaskId: inputPayload.humanTaskId ?? null,
+      promptPreview: String(inputPayload.humanPrompt || "").slice(0, 1000),
+    });
+
+    const previousPayload = inputPayload.previousPayload?.payload ?? inputPayload.previousPayload ?? {};
+    const command = String(inputPayload.humanPrompt || "").trim();
+    if (!command) throw new Error("FootbMac movement prompt is empty.");
+
+    let rawMovement: any = null;
+    const allowRawJson = config.allowRawJson !== false;
+    if (allowRawJson) rawMovement = parseJsonObjectFromText(command);
+
+    let agentName: string | null = null;
+    let agentId: string | null = null;
+    let rawAgentResponse = "";
+    if (!rawMovement) {
+      agentId = String(config.agentId || config.movementAgentId || "").trim() || null;
+      agentName = String(config.agentName || config.movementAgentName || "").trim() || null;
+      if (!agentId && !agentName) {
+        throw new Error("FootbMac Movement Prompt Writer needs agentId/agentName, or direct valid JSON typed into the prompt box.");
+      }
+      const agent = agentId ? await this.factory.createAgentContextById(agentId) : await this.factory.createAgentContext(agentName!);
+      agentId = agent.id;
+      agentName = agent.name ?? agentName;
+      const prompt = footbMacMovementPrompt(command, previousPayload, config.promptInstructions);
+      const response = await this.orchestrator.executeAgentLlmTurn(agent, [{ role: "user", content: prompt }], {
+        workflowId,
+        taskId: task.id,
+        branchKey: task.branchKey ?? null,
+        runMode: "workflow",
+      });
+      rawAgentResponse = String(response?.content || "");
+      rawMovement = parseJsonObjectFromText(rawAgentResponse);
+      if (!rawMovement) throw new Error("Mapped movement agent did not return valid JSON.");
+    }
+
+    const movement = normalizeFootbMacMovementJson(rawMovement);
+    const workingDirectory = resolve(String(config.workingDirectory || config.working_directory || FOOTBMAC_WORKING_DIR));
+    await mkdir(workingDirectory, { recursive: true });
+    const fileName = sanitizeJsonFileName(config.outputFileName || config.output_file_name || movement.fileName || movement.name || "footbmac_movement.json");
+    const movementJsonPath = join(workingDirectory, fileName);
+    await writeFile(movementJsonPath, JSON.stringify(movement, null, 2), "utf8");
+
+    const finalPayload: OrchestrationPayload = {
+      status: "completed",
+      nodeType: node.nodeType,
+      nodeName: node.name,
+      tool: FOOTBMAC_MOVEMENT_PROMPT_TOOL,
+      message: "FootbMac movement JSON written.",
+      workingDirectory,
+      movementJsonPath,
+      movementFileName: fileName,
+      movement,
+      agentId,
+      agentName,
+      rawAgentResponse,
+      previousPayload,
+    };
+
+    const outputFile = await writeTaskOutputFile(this.sessionId, {
+      turn: 0,
+      taskId: task.id,
+      agentName: node.name,
+      branchKey: task.branchKey ?? null,
+      kind: "tool-output-json",
+      content: JSON.stringify(finalPayload, null, 2),
+    });
+    if (outputFile) (finalPayload as any).outputFile = outputFile;
+
+    await (prisma as any).workflowNodeTask.update({
+      where: { id: task.id },
+      data: { status: "COMPLETED", outputPayload: finalPayload as any, completedAt: new Date() },
+    });
+    await logSessionEvent(this.sessionId, "FOOTBMAC_MOVEMENT_JSON_WRITTEN", {
+      nodeId: node.id,
+      nodeName: node.name,
+      movementJsonPath,
+      agentId,
+      agentName,
+    });
+    const childTasks = await this.createNodeChildren(node, task, finalPayload, workflowId);
+    return {
+      turnCount: rawAgentResponse ? 1 : 0,
+      childTasks,
+      terminal: !childTasks.length,
+      finalAgentId: "tool:" + node.id,
+      finalPayload,
+      finalMessage: "FootbMac movement JSON written: " + movementJsonPath,
+      nodeName: node.name,
+      nodeType: node.nodeType,
+    };
+  }
+
+  private async createFootbMacMovementPromptWaitTask(input: { node: any; task: any; workflowId: string; selectedPayload: any; config: any }) {
+    const { node, task, workflowId, selectedPayload, config } = input;
+    const humanTask = await (prisma as any).humanTask.create({
+      data: {
+        title: "FootbMac movement prompt: " + node.name,
+        description: config.promptBoxDescription || "Describe the player/group movement to apply in After Effects, or paste valid movement JSON.",
+        status: "WAITING_WORKFLOW",
+        assigneeHumanAgentId: node.humanAssigneeId ?? null,
+        workflowId,
+        sessionId: this.sessionId,
+        targetWorkflowNodeId: node.id,
+        parentWorkflowNodeTaskId: task.id,
+        actionType: "FOOTBMAC_MOVEMENT_PROMPT",
+        inputPayload: {
+          status: "WAITING_FOR_MOVEMENT_PROMPT",
+          nodeId: node.id,
+          nodeName: node.name,
+          branchKey: task.branchKey ?? null,
+          payload: {
+            payload: selectedPayload,
+            config,
+          },
+        } as any,
+      },
+    });
+
+    await logSessionEvent(this.sessionId, "FOOTBMAC_MOVEMENT_PROMPT_WAIT_CREATED", {
+      humanTaskId: humanTask.id,
+      nodeId: node.id,
+      nodeName: node.name,
+      outputFileName: config.outputFileName ?? null,
+    });
+  }
+
   private async processPassThroughNodeTask(task: any, node: any, workflowId: string): Promise<ProcessedWorkflowNodeTask> {
     const finalPayload: OrchestrationPayload = {
       ...(task.inputPayload || {}),
@@ -901,6 +1279,7 @@ export class WorkflowRunner {
       }
       for (const child of connectionPayloads) {
         const branchKey = [parentTask.branchKey || node.id, connection.id, child.branchSuffix].filter(Boolean).join(":");
+        const targetIdle = await this.targetNodeInputIsIdle(workflowId, connection.targetNodeId);
         const childTask = await (prisma as any).workflowNodeTask.create({
           data: {
             sessionId: this.sessionId,
@@ -913,7 +1292,19 @@ export class WorkflowRunner {
             inputPayload: child.payload as any,
           },
         });
-        childTasks.push(childTask);
+        if (targetIdle) {
+          childTasks.push(childTask);
+        } else {
+          this.queuedNodeInputCount += 1;
+          await logSessionEvent(this.sessionId, "NODE_INPUT_QUEUED", {
+            workflowId,
+            sourceNodeId: node.id,
+            targetNodeId: connection.targetNodeId,
+            connectionId: connection.id,
+            taskId: childTask.id,
+            branchKey,
+          });
+        }
       }
     }
     return childTasks;
