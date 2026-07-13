@@ -22,7 +22,7 @@ import {
   verifyOfficeFileChanged,
 } from "./office-edit";
 import { readFileMetadata } from "./file-metadata";
-import { editPlainFile, readPlainFile, verifyPlainFileChanged } from "./plain-file-edit";
+import { editPlainFile, readPlainFile, verifyPlainFileChanged, writePlainFile } from "./plain-file-edit";
 
 const execFileAsync = promisify(execFile);
 
@@ -452,6 +452,40 @@ async function runFootbMacAfterFxMovementApplier(args: any, context: ToolExecuti
   return runPythonJsonWorker("footbmac_afterfx_movement_applier.py", workerArgs, args);
 }
 
+async function runFootbMacAnimationJsonWriter(args: any, context: ToolExecutionContext) {
+  const inputPayload = args?.inputPayload && typeof args.inputPayload === "object" ? args.inputPayload : {};
+  const inputData = inputPayload.data && typeof inputPayload.data === "object" ? inputPayload.data : {};
+  const nestedData = args?.data && typeof args.data === "object" ? args.data : {};
+  const workingDirectory = firstString(
+    args?.workingDirectory,
+    args?.working_directory,
+    args?.outputFolder,
+    args?.output_folder,
+    inputData.workingDirectory,
+    inputData.working_directory,
+    inputData.outputFolder,
+    inputData.output_folder,
+    nestedData.workingDirectory,
+    nestedData.working_directory,
+    nestedData.outputFolder,
+    nestedData.output_folder,
+    inputPayload.workingDirectory,
+    inputPayload.working_directory,
+    inputPayload.outputFolder,
+    inputPayload.output_folder,
+  ) || await footbmacSessionWorkingDirectory(args || {}, context);
+  const fileName = firstString(args?.fileName, args?.file_name, inputData.fileName, nestedData.fileName) || "footbmac_movement.json";
+  const workerArgs = [
+    "--working-directory",
+    workingDirectory,
+    "--file-name",
+    fileName,
+    "--input-json",
+    JSON.stringify({ ...inputPayload, ...args, workingDirectory }),
+  ];
+  return runPythonJsonWorker("footbmac_animation_json_writer.py", workerArgs, args);
+}
+
 function escXml(value: any) {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
@@ -745,7 +779,7 @@ export async function executeBoardroomTool(toolName: string, args: any, context:
         },
       ]);
       data = afterfx;
-    } else if (toolName === "footbmac_movement_prompt_writer") {
+    } else if (toolName === "footbmac_movement_prompt_writer" || toolName === "footbmac_move_prompt_2") {
       data = {
         status: "WAITING_FOR_MOVEMENT_PROMPT",
         message: "This interactive tool must run inside a workflow node so CashGrab can open the movement prompt box.",
@@ -762,6 +796,18 @@ export async function executeBoardroomTool(toolName: string, args: any, context:
         },
       ]);
       data = afterfx;
+    } else if (toolName === "footbmac_animation_json_writer") {
+      const writer = await runFootbMacAnimationJsonWriter(args || {}, context);
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: title + "_footbmac_animation_json_writer_result.json",
+          content: JSON.stringify(writer, null, 2),
+          mimeType: "application/json",
+        },
+      ]);
+      data = writer;
     } else if (toolName === "file_migration_intake_worker") {
       const intake = await runFileMigrationIntakeWorker(args || {}, context);
       artifacts = await saveMany(context, [
@@ -845,6 +891,20 @@ export async function executeBoardroomTool(toolName: string, args: any, context:
           mimeType: "application/json",
         },
       ]);
+    } else if (toolName === "write_plain_file") {
+      if (!args?.filePath) throw new Error(toolName + " needs filePath.");
+      const written = await writePlainFile(args);
+      const buffer = await readFile(written.outputPath);
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: safeName(written.outputPath.split(/[\\/]/).pop() || title),
+          content: buffer,
+          mimeType: "text/plain",
+        },
+      ]);
+      data = { ...written, artifact: artifacts[0] ?? null };
     } else if (toolName === "edit_plain_file") {
       if (!args?.filePath) throw new Error(toolName + " needs filePath.");
       const edited = await editPlainFile(args);

@@ -13,6 +13,8 @@ import { executeBoardroomTool } from "../tools/tool-executor";
 import { collectSessionFields, SessionFieldCollectorConfig } from "../data/session-field-collector";
 
 const FOOTBMAC_MOVEMENT_PROMPT_TOOL = "footbmac_movement_prompt_writer";
+const FOOTBMAC_MOVEMENT_PROMPT_TOOL_V2 = "footbmac_move_prompt_2";
+const FOOTBMAC_MOVEMENT_PROMPT_TOOLS = new Set([FOOTBMAC_MOVEMENT_PROMPT_TOOL, FOOTBMAC_MOVEMENT_PROMPT_TOOL_V2]);
 
 export interface WorkflowRunResult {
   sessionId: string;
@@ -97,6 +99,42 @@ function getPath(source: any, selector?: string | null): any {
   return normalized.split('.').filter(Boolean).reduce((value, part) => value == null ? undefined : value[part], source);
 }
 
+function splitPayloadSelectors(selector?: string | null): string[] {
+  return String(selector || "")
+    .split(/[;\n,]+/g)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function selectedFieldName(selector: string) {
+  return selector.trim().replace(/^\$\./, '').replace(/^\$/, '').split('.').filter(Boolean).at(-1) || selector.trim();
+}
+
+function selectedPayload(payload: OrchestrationPayload, selector?: string | null) {
+  const selectors = splitPayloadSelectors(selector);
+  if (selectors.length <= 1) {
+    const singleSelector = selectors[0] ?? selector;
+    const selected = getPath(payload, singleSelector);
+    return {
+      status: payload.status ?? 'COMPLETE',
+      selectedPath: singleSelector ?? null,
+      content: selected ?? null,
+    };
+  }
+
+  const content: Record<string, any> = {};
+  for (const item of selectors) {
+    content[selectedFieldName(item)] = getPath(payload, item) ?? null;
+  }
+  return {
+    status: payload.status ?? 'COMPLETE',
+    selectedPath: selector ?? null,
+    selectedPaths: selectors,
+    content,
+    ...content,
+  };
+}
+
 function setPath(target: any, selector: string, value: any) {
   const parts = selector.split('.').filter(Boolean);
   let cursor = target;
@@ -122,8 +160,7 @@ function payloadForLine(payload: OrchestrationPayload, line: NextTask): any {
   }
 
   if (line.payloadMode === 'SELECT_PATH') {
-    const selected = getPath(payload, line.payloadSelector);
-    return { status: payload.status ?? 'COMPLETE', selectedPath: line.payloadSelector ?? null, content: selected ?? null };
+    return selectedPayload(payload, line.payloadSelector);
   }
 
   if (line.payloadMode === 'TEMPLATE') {
@@ -139,8 +176,7 @@ function payloadForConnection(payload: OrchestrationPayload, connection: any): a
   }
 
   if (connection.payloadMode === 'SELECT_PATH') {
-    const selected = getPath(payload, connection.payloadSelector);
-    return { status: payload.status ?? 'COMPLETE', selectedPath: connection.payloadSelector ?? null, content: selected ?? null };
+    return selectedPayload(payload, connection.payloadSelector);
   }
 
   if (connection.payloadMode === 'TEMPLATE') {
@@ -964,7 +1000,7 @@ export class WorkflowRunner {
     const toolName = String(config.tool || config.toolId || node.connectorId || config.action || "").trim();
     if (!toolName) throw new Error("Tool node '" + node.name + "' needs config.tool or config.toolId.");
 
-    if (toolName === FOOTBMAC_MOVEMENT_PROMPT_TOOL) {
+    if (FOOTBMAC_MOVEMENT_PROMPT_TOOLS.has(toolName)) {
       return this.processFootbMacMovementPromptTool(task, node, workflowId, config, inputPayload);
     }
 
@@ -1120,7 +1156,7 @@ export class WorkflowRunner {
       status: "completed",
       nodeType: node.nodeType,
       nodeName: node.name,
-      tool: FOOTBMAC_MOVEMENT_PROMPT_TOOL,
+      tool: String(config.tool || config.toolId || node.connectorId || config.action || FOOTBMAC_MOVEMENT_PROMPT_TOOL).trim(),
       message: "FootbMac movement prompt captured.",
       movementCommand: command,
       content: command,

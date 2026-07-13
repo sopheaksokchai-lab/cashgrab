@@ -10,6 +10,12 @@ export interface RuleCondition {
   value: any;
 }
 
+function getPath(source: any, selector?: string | null): any {
+  if (!selector) return source;
+  const normalized = selector.trim().replace(/^\$\./, '').replace(/^\$/, '');
+  return normalized.split('.').filter(Boolean).reduce((value, part) => value == null ? undefined : value[part], source);
+}
+
 export class RuleEngine {
   /**
    * Evaluates if the current agent output meets conditional criteria
@@ -21,7 +27,7 @@ export class RuleEngine {
         : [conditionJson];
 
       return conditions.every(cond => {
-        const actualValue = payload[cond.field];
+        const actualValue = getPath(payload, cond.field);
 
         switch (cond.operator) {
           case 'ALWAYS':

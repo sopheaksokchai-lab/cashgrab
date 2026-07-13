@@ -117,6 +117,16 @@ export const BOARDROOM_TOOLS: BoardroomTool[] = [
     }),
   },
   {
+    id: "footbmac_move_prompt_2",
+    label: "FootbMac Move Prompt 2",
+    description: "Second FootbMac live prompt tool node. Uses the same floating prompt surface, while leaving the original Movement Prompt Writer untouched.",
+    parameters: objectSchema({
+      promptBoxDescription: { type: "string", description: "Optional short instruction shown inside the floating prompt box." },
+      autoAcknowledgeAeCompatibility: { type: "boolean", description: "Allow connected AE workers to auto-click the Adobe compatibility warning when present." },
+      aeReadyProbe: { type: "boolean", description: "Prefer a real JSX readiness probe before AE import/apply work continues." },
+    }),
+  },
+  {
     id: "footbmac_afterfx_movement_applier",
     label: "FootbMac AfterFX Movement Applier",
     description: "Launch After Effects and apply a FootbMac movement JSON file to the active/imported tactical board comp.",
@@ -130,6 +140,17 @@ export const BOARDROOM_TOOLS: BoardroomTool[] = [
       wait: { type: "boolean", description: "Wait for After Effects process to exit. Defaults false." },
       dryRun: { type: "boolean", description: "Generate JSX and validate the movement JSON without launching After Effects." },
       timeoutSeconds: { type: "number", description: "Wait timeout when wait is true." },
+      pythonCommand: { type: "string", description: "Optional Python executable name/path. Defaults to python." },
+    }),
+  },
+  {
+    id: "footbmac_animation_json_writer",
+    label: "FootbMac Animation JSON Writer",
+    description: "Write Animation JSON Maker output as footbmac_movement.json inside the current FootbMac working folder.",
+    parameters: objectSchema({
+      workingDirectory: { type: "string", description: "FootbMac working folder. Blank uses FootbMac Working Dir\\session_<session id>." },
+      outputFolder: { type: "string", description: "FootbMac working folder alias." },
+      fileName: { type: "string", description: "Movement JSON file name. Defaults to footbmac_movement.json." },
       pythonCommand: { type: "string", description: "Optional Python executable name/path. Defaults to python." },
     }),
   },
@@ -349,6 +370,16 @@ export const BOARDROOM_TOOLS: BoardroomTool[] = [
       filePath: { type: "string", description: "Absolute path to the file to read." },
       maxBytes: { type: "number", description: "Maximum bytes to return in the tool payload. Defaults to 200000." },
     }, ["filePath"]),
+  },
+  {
+    id: "write_plain_file",
+    label: "Write Plain File",
+    description: "Create or overwrite TXT, Markdown, JSON, CSV, HTML, XML, or RTF files at an absolute path.",
+    parameters: objectSchema({
+      filePath: { type: "string", description: "Absolute path where the file should be written." },
+      text: { type: "string", description: "Full text content to write." },
+      createParentDirectories: { type: "boolean", description: "Create missing parent folders. Defaults to true." },
+    }, ["filePath", "text"]),
   },
   {
     id: "edit_plain_file",

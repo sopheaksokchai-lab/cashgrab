@@ -107,6 +107,142 @@ def wait_for_afterfx_process(timeout_seconds: int) -> bool:
     return afterfx_is_running()
 
 
+def click_afterfx_compatibility_dialog(timeout_seconds: int = 20) -> dict[str, Any]:
+    if os.name != "nt":
+        return {"status": "skipped", "reason": "windows_only"}
+    ps_command = r'''
+$ErrorActionPreference = "Stop"
+Add-Type -AssemblyName UIAutomationClient
+Add-Type -AssemblyName UIAutomationTypes
+$deadline = (Get-Date).AddSeconds(__TIMEOUT__)
+$result = [ordered]@{ status = "not_found"; clicked = $false; attempts = 0; windowName = $null; buttonName = $null; error = $null }
+while ((Get-Date) -lt $deadline) {
+  $result.attempts++
+  $root = [System.Windows.Automation.AutomationElement]::RootElement
+  $buttonCondition = New-Object System.Windows.Automation.PropertyCondition(
+    [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+    [System.Windows.Automation.ControlType]::Button
+  )
+  $buttons = $root.FindAll([System.Windows.Automation.TreeScope]::Subtree, $buttonCondition)
+  foreach ($button in $buttons) {
+    $name = $button.Current.Name
+    if ($name -match '^Continue with known issues$') {
+      $window = $button
+      while ($window -ne $null -and $window.Current.ControlType.ProgrammaticName -ne 'ControlType.Window') {
+        $window = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($window)
+      }
+      $result.windowName = if ($window -ne $null) { $window.Current.Name } else { $null }
+      $result.buttonName = $name
+      $pattern = $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
+      $pattern.Invoke()
+      $result.status = "clicked"
+      $result.clicked = $true
+      $result | ConvertTo-Json -Compress
+      exit 0
+    }
+  }
+  Start-Sleep -Milliseconds 500
+}
+$result | ConvertTo-Json -Compress
+'''.replace("__TIMEOUT__", str(max(1, int(timeout_seconds))))
+    try:
+        result = subprocess.run(
+            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps_command],
+            capture_output=True,
+            text=True,
+            timeout=max(5, timeout_seconds + 5),
+        )
+        text = (result.stdout or "").strip()
+        parsed = json.loads(text) if text else {}
+        if result.returncode != 0:
+            parsed["status"] = "failed"
+            parsed["error"] = (result.stderr or "").strip() or f"PowerShell exited with {result.returncode}."
+        if parsed.get("status") == "clicked":
+            return parsed
+        fallback = click_afterfx_compatibility_dialog_by_window(max(1, timeout_seconds - 1))
+        fallback["uiaResult"] = parsed
+        return fallback
+    except Exception as err:
+        fallback = click_afterfx_compatibility_dialog_by_window(timeout_seconds)
+        fallback["uiaResult"] = {"status": "failed", "clicked": False, "error": str(err)}
+        return fallback
+
+
+def click_afterfx_compatibility_dialog_by_window(timeout_seconds: int = 8) -> dict[str, Any]:
+    if os.name != "nt":
+        return {"status": "skipped", "reason": "windows_only"}
+
+    user32 = ctypes.windll.user32
+
+    class RECT(ctypes.Structure):
+        _fields_ = [
+            ("left", ctypes.c_long),
+            ("top", ctypes.c_long),
+            ("right", ctypes.c_long),
+            ("bottom", ctypes.c_long),
+        ]
+
+    EnumWindowsProc = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+
+    def visible_report_windows() -> list[dict[str, Any]]:
+        found: list[dict[str, Any]] = []
+
+        def enum_proc(hwnd: int, _lparam: int) -> bool:
+            if not user32.IsWindowVisible(hwnd):
+                return True
+            title_buf = ctypes.create_unicode_buffer(512)
+            class_buf = ctypes.create_unicode_buffer(256)
+            user32.GetWindowTextW(hwnd, title_buf, 512)
+            user32.GetClassNameW(hwnd, class_buf, 256)
+            title = title_buf.value or ""
+            class_name = class_buf.value or ""
+            if title == "System Compatibility Report" and class_name == "#32770":
+                rect = RECT()
+                user32.GetWindowRect(hwnd, ctypes.byref(rect))
+                found.append({
+                    "hwnd": int(hwnd),
+                    "title": title,
+                    "className": class_name,
+                    "rect": [rect.left, rect.top, rect.right, rect.bottom],
+                })
+            return True
+
+        callback = EnumWindowsProc(enum_proc)
+        user32.EnumWindows(callback, 0)
+        return found
+
+    deadline = time.time() + max(1, timeout_seconds)
+    last_windows: list[dict[str, Any]] = []
+    while time.time() < deadline:
+        windows = visible_report_windows()
+        last_windows = windows
+        if windows:
+            window = windows[0]
+            left, top, right, bottom = window["rect"]
+            click_x = right - 128
+            click_y = bottom - 52
+            user32.SetForegroundWindow(window["hwnd"])
+            time.sleep(0.2)
+            user32.SetCursorPos(int(click_x), int(click_y))
+            user32.mouse_event(0x0002, 0, 0, 0, 0)
+            time.sleep(0.05)
+            user32.mouse_event(0x0004, 0, 0, 0, 0)
+            return {
+                "status": "clicked",
+                "clicked": True,
+                "method": "window_coordinate_fallback",
+                "window": window,
+                "clickPoint": [int(click_x), int(click_y)],
+            }
+        time.sleep(0.25)
+    return {
+        "status": "not_found",
+        "clicked": False,
+        "method": "window_coordinate_fallback",
+        "windows": last_windows,
+    }
+
+
 def launch_afterfx_script(after_effects_exe: Path, jsx_output: Path) -> dict[str, Any]:
     started_at = time.time()
     attempt: dict[str, Any] = {
@@ -153,6 +289,102 @@ def launch_afterfx_script(after_effects_exe: Path, jsx_output: Path) -> dict[str
         attempt["error"] = str(err)
     attempt["elapsedSeconds"] = round(time.time() - started_at, 2)
     return attempt
+
+
+def write_readiness_probe_jsx(working_dir: Path) -> tuple[Path, Path]:
+    probe_jsx = working_dir / "footbmac_afterfx_ready_probe.jsx"
+    probe_result = working_dir / "footbmac_afterfx_ready_probe_result.json"
+    remove_stale_output(probe_result)
+    probe_jsx.write_text(
+        f"""
+var resultFile = new File({jsx_string(ae_path(probe_result))});
+function esc(value) {{
+  return String(value === undefined || value === null ? "" : value)
+    .replace(/\\\\/g, "\\\\\\\\")
+    .replace(/"/g, "\\\\\\"")
+    .replace(/\\r/g, "\\\\r")
+    .replace(/\\n/g, "\\\\n");
+}}
+function writeReady(status, errorMessage) {{
+  var activeItem = app.project ? app.project.activeItem : null;
+  resultFile.encoding = "UTF-8";
+  resultFile.open("w");
+  resultFile.write("{{");
+  resultFile.write("\\"status\\":\\"" + esc(status) + "\\"");
+  resultFile.write(",\\"activeProject\\":" + (!!app.project ? "true" : "false"));
+  resultFile.write(",\\"activeItemName\\":\\"" + esc(activeItem ? activeItem.name : "") + "\\"");
+  resultFile.write(",\\"activeItemType\\":\\"" + esc(activeItem ? String(activeItem.typeName || "") : "") + "\\"");
+  resultFile.write(",\\"capturedAt\\":\\"" + esc(new Date().toString()) + "\\"");
+  resultFile.write(",\\"error\\":\\"" + esc(errorMessage || "") + "\\"");
+  resultFile.write("}}");
+  resultFile.close();
+}}
+try {{
+  writeReady("ready", "");
+}} catch (err) {{
+  try {{ writeReady("failed", String(err && err.message ? err.message : err)); }} catch (writeErr) {{}}
+}}
+""".strip(),
+        encoding="utf-8",
+    )
+    return probe_jsx, probe_result
+
+
+def wait_for_afterfx_ready(after_effects_exe: Path, working_dir: Path, timeout_seconds: int, poll_seconds: float = 0.5) -> dict[str, Any]:
+    probe_jsx, probe_result = write_readiness_probe_jsx(working_dir)
+    deadline = time.time() + max(1, timeout_seconds)
+    attempts: list[dict[str, Any]] = []
+    dialog_attempts: list[dict[str, Any]] = []
+    last_result: dict[str, Any] = {}
+    while time.time() < deadline:
+        if not afterfx_is_running():
+            time.sleep(max(0.25, poll_seconds))
+            continue
+        dialog_attempts.append(click_afterfx_compatibility_dialog(2))
+        attempts.append(launch_afterfx_script(after_effects_exe, probe_jsx))
+        started = min(deadline, time.time() + 8)
+        while time.time() < started:
+            if probe_result.exists():
+                last_result = read_json_file(probe_result)
+                if last_result.get("status") == "ready":
+                    return {
+                        "status": "ready",
+                        "probeJsx": str(probe_jsx),
+                        "probeResult": str(probe_result),
+                        "attempts": attempts,
+                        "dialogAttempts": dialog_attempts,
+                        "result": last_result,
+                    }
+                if last_result.get("status") == "failed":
+                    return {
+                        "status": "failed",
+                        "probeJsx": str(probe_jsx),
+                        "probeResult": str(probe_result),
+                        "attempts": attempts,
+                        "dialogAttempts": dialog_attempts,
+                        "result": last_result,
+                        "error": last_result.get("error") or "After Effects readiness probe failed.",
+                    }
+            if not afterfx_is_running():
+                return {
+                    "status": "failed",
+                    "probeJsx": str(probe_jsx),
+                    "probeResult": str(probe_result),
+                    "attempts": attempts,
+                    "dialogAttempts": dialog_attempts,
+                    "result": last_result,
+                    "error": "After Effects exited before readiness probe completed.",
+                }
+            time.sleep(max(0.25, poll_seconds))
+    return {
+        "status": "timeout",
+        "probeJsx": str(probe_jsx),
+        "probeResult": str(probe_result),
+        "attempts": attempts,
+        "dialogAttempts": dialog_attempts,
+        "result": last_result,
+        "error": f"Timed out after {timeout_seconds}s waiting for After Effects scripting readiness.",
+    }
 
 
 def run_afterfx_script_until_started(
@@ -694,6 +926,8 @@ def main() -> int:
     parser.add_argument("--show-alert", action="store_true")
     parser.add_argument("--wait", action="store_true")
     parser.add_argument("--no-confirm-loaded", action="store_true")
+    parser.add_argument("--no-auto-ready-probe", action="store_true")
+    parser.add_argument("--no-auto-click-compatibility", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--timeout-seconds", type=int, default=900)
     parser.add_argument("--startup-timeout-seconds", type=int, default=60)
@@ -726,6 +960,16 @@ def main() -> int:
     log_output = working_dir / "footbmac_afterfx_import_log.txt"
     show_alert = args.show_alert or bool_value(payload.get("showAlert"), False) or bool_value(payload.get("show_alert"), False)
     confirm_loaded = not (args.no_confirm_loaded or bool_value(payload.get("noConfirmLoaded"), False) or bool_value(payload.get("no_confirm_loaded"), False))
+    auto_ready_probe = not (
+        args.no_auto_ready_probe
+        or bool_value(payload.get("noAutoReadyProbe"), False)
+        or bool_value(payload.get("no_auto_ready_probe"), False)
+    )
+    auto_click_compatibility = not (
+        args.no_auto_click_compatibility
+        or bool_value(payload.get("noAutoClickCompatibility"), False)
+        or bool_value(payload.get("no_auto_click_compatibility"), False)
+    )
     dry_run = args.dry_run or bool_value(payload.get("dryRun"), False) or bool_value(payload.get("dry_run"), False)
 
     jsx_output.write_text(build_jsx(layouts, working_dir, project_output, result_output, show_alert), encoding="utf-8")
@@ -744,6 +988,8 @@ def main() -> int:
         "scriptLaunchAttempts": [],
         "startupConfirmed": False,
         "userConfirmedLoaded": False,
+        "compatibilityDialog": None,
+        "readinessProbe": None,
     }
     verification: dict[str, Any] = {
         "status": "not_started" if not dry_run else "dry_run",
@@ -770,28 +1016,35 @@ def main() -> int:
                 "error": f"After Effects did not stay running within {args.startup_timeout_seconds}s.",
                 "afterEffectsRunning": afterfx_is_running(),
             }
-        elif confirm_loaded and not confirm_afterfx_loaded(working_dir, jsx_output):
-            verification = {
-                **verification,
-                "status": "failed",
-                "error": "User cancelled After Effects loaded confirmation.",
-                "afterEffectsRunning": afterfx_is_running(),
-            }
         else:
-            launch["userConfirmedLoaded"] = True
-            verification, script_attempts = run_afterfx_script_until_started(
-                launcher,
-                jsx_output,
-                log_output,
-                project_output,
-                result_output,
-                args.timeout_seconds,
-                args.poll_seconds,
-            )
-            launch["scriptLaunchAttempts"] = script_attempts
-            if script_attempts:
-                launch["scriptProcessId"] = script_attempts[-1].get("processId")
-                launch["returnCode"] = script_attempts[-1].get("returnCode")
+            if auto_click_compatibility:
+                launch["compatibilityDialog"] = click_afterfx_compatibility_dialog(8)
+            ready = False
+            if auto_ready_probe:
+                launch["readinessProbe"] = wait_for_afterfx_ready(launcher, working_dir, args.startup_timeout_seconds, args.poll_seconds)
+                ready = launch["readinessProbe"].get("status") == "ready"
+            if not ready and confirm_loaded and not confirm_afterfx_loaded(working_dir, jsx_output):
+                verification = {
+                    **verification,
+                    "status": "failed",
+                    "error": "User cancelled After Effects loaded confirmation.",
+                    "afterEffectsRunning": afterfx_is_running(),
+                }
+            else:
+                launch["userConfirmedLoaded"] = bool(not auto_ready_probe or ready or confirm_loaded)
+                verification, script_attempts = run_afterfx_script_until_started(
+                    launcher,
+                    jsx_output,
+                    log_output,
+                    project_output,
+                    result_output,
+                    args.timeout_seconds,
+                    args.poll_seconds,
+                )
+                launch["scriptLaunchAttempts"] = script_attempts
+                if script_attempts:
+                    launch["scriptProcessId"] = script_attempts[-1].get("processId")
+                    launch["returnCode"] = script_attempts[-1].get("returnCode")
 
     completed = bool(verification.get("status") == "completed")
     output = {

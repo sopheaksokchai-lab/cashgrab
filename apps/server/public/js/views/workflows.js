@@ -8,7 +8,7 @@ let selectedLineId = "";
 let selectedNodeId = "";
 let selectedConnectionId = "";
 
-const RULE_FIELDS = ["", "status", "confidence", "raw", "content", "message", "result", "files", "artifacts", "success", "error"];
+const RULE_FIELDS = ["", "status", "approve", "confidence", "raw", "content", "message", "result", "files", "artifacts", "success", "error"];
 const RULE_OPERATORS = ["ALWAYS", "EQUALS", "GREATER_THAN", "CONTAINS"];
 const RULE_VALUES = ["", "ANY_OUTPUT", "SPLIT", "MERGED", "COMPLETE", "APPROVED", "REJECTED", "READY_FOR_REVIEW", "CODE_TASK", "SUPPORT_TASK", "USER_INPUT", "UNKNOWN", "SUCCESS", "FAILED", "true", "false"];
 const LINE_TYPES = ["NORMAL", "SPLIT", "MERGE", "HUMAN_WAIT", "RETRY", "FALLBACK"];
@@ -197,6 +197,23 @@ function firstRule(line) {
   return Array.isArray(raw) ? (raw[0] || {}) : raw;
 }
 
+function parseConditionValue(value, operator) {
+  if (operator === 'ALWAYS') return 'ANY_OUTPUT';
+  const trimmed = String(value ?? '').trim();
+  if (trimmed === 'true') return true;
+  if (trimmed === 'false') return false;
+  if (operator === 'GREATER_THAN' && trimmed !== '') {
+    const numeric = Number(trimmed);
+    return Number.isFinite(numeric) ? numeric : trimmed;
+  }
+  return trimmed;
+}
+
+function conditionValueToEditor(value) {
+  if (value === undefined || value === null) return '';
+  return typeof value === 'string' ? value : JSON.stringify(value);
+}
+
 function setLineStatus(message, bad = false) {
   const el = document.getElementById('lineEditorStatus');
   if (el) {
@@ -281,7 +298,7 @@ export function renderWorkflowTable() {
     + '<label>Rule Value' + selectInput('lineRuleValue', RULE_VALUES, '') + '</label>'
     + '<label>Priority<input class="editor-input" id="linePriority" type="number" min="0" value="0"></label>'
     + '<label>Payload Mode' + selectPairs('payloadMode', PAYLOAD_MODE_OPTIONS, 'FULL_OUTPUT') + '</label>'
-    + '<label>Payload Selector<input class="editor-input optional-param" id="payloadSelector" placeholder="worker_payloads or $.worker_payloads"></label>'
+    + '<label>Payload Selector<input class="editor-input optional-param" id="payloadSelector" placeholder="movementCommand, aeSnapshot"></label>'
     + '<label>Payload Template<input class="editor-input optional-param" id="payloadTemplate" placeholder="Write from {{tasks.script}}"></label>'
     + '<label>Split Group<input class="editor-input optional-param" id="splitGroup" placeholder="industry_segments: same value distributes across targets"></label>'
     + '<label>Merge Group<input class="editor-input optional-param" id="mergeGroup" placeholder="same as split group"></label>'
@@ -355,10 +372,16 @@ function renderNodeWorkflowTable() {
     + '<label>Name<input class="editor-input optional-param" id="connectionName" placeholder="research-to-split"></label>'
     + '<label>Source Node<select class="editor-input" id="connectionSource">' + nodeOptions('') + '</select></label>'
     + '<label>Target Node<select class="editor-input" id="connectionTarget">' + nodeOptions('') + '</select></label>'
+    + '<label>Rule Field<input class="editor-input optional-param" id="connectionRuleField" placeholder="approve, status, confidence"></label>'
+    + '<label>Operator' + selectInput('connectionRuleOperator', RULE_OPERATORS, 'ALWAYS') + '</label>'
+    + '<label>Rule Value<input class="editor-input optional-param" id="connectionRuleValue" placeholder="false, true, COMPLETE"></label>'
     + '<label>Payload Mode' + selectPairs('connectionPayloadMode', PAYLOAD_MODE_OPTIONS, 'FULL_OUTPUT') + '</label>'
-    + '<label>Payload Selector<input class="editor-input optional-param" id="connectionPayloadSelector" placeholder="review_packets.accuracy"></label>'
-    + '<label>Rule Value' + selectInput('connectionRuleValue', RULE_VALUES, 'ANY_OUTPUT') + '</label>'
+    + '<label>Payload Selector<input class="editor-input optional-param" id="connectionPayloadSelector" placeholder="movementCommand, aeSnapshot"></label>'
+    + '<label>Payload Template<input class="editor-input optional-param" id="connectionPayloadTemplate" placeholder="Fix this script using {{diff}}"></label>'
     + '<label>Priority<input class="editor-input" id="connectionPriority" type="number" min="0" value="1"></label>'
+    + '<label>Active<select class="editor-input" id="connectionActive"><option value="true">true</option><option value="false">false</option></select></label>'
+    + '<label>Loop Closing<select class="editor-input" id="connectionLoopClosing"><option value="false">false</option><option value="true">true</option></select></label>'
+    + '<label class="wide">Config JSON<textarea class="editor-textarea optional-param" id="connectionConfig" placeholder="{ &quot;allowEmptySelection&quot;: true }"></textarea></label>'
     + '<div class="editor-actions wide"><button class="mini-btn" data-action="newWorkflowConnectionDraft">New Connector Draft</button><button class="mini-btn" data-action="createWorkflowConnection">Create Connector</button><button class="mini-btn" data-action="saveWorkflowConnection">Save Connector</button><button class="mini-btn" data-action="validateWorkflow">Validate Graph</button><span id="connectionEditorStatus" class="editor-status">Connectors are routing only.</span></div>'
     + '</div>'
     + '</div>');
@@ -479,7 +502,7 @@ export function fillLineEditor(id) {
   set('lineType', line?.lineType || 'NORMAL');
   set('lineRuleField', line ? (rule.field || '') : '');
   set('lineRuleOperator', line ? (rule.operator || 'ALWAYS') : 'ALWAYS');
-  set('lineRuleValue', line ? (rule.value || '') : 'ANY_OUTPUT');
+  set('lineRuleValue', line ? conditionValueToEditor(rule.value) : 'ANY_OUTPUT');
   set('linePriority', line?.priority ?? '0');
   set('payloadMode', line?.payloadMode || 'FULL_OUTPUT');
   set('payloadSelector', line?.payloadSelector || '');
@@ -530,7 +553,7 @@ function readLineEditor() {
   const targetName = targetEl?.selectedOptions?.[0]?.textContent?.trim() || 'target';
   const operator = getValue('lineRuleOperator') || 'EQUALS';
   const field = operator === 'ALWAYS' ? 'output' : (getValue('lineRuleField') || 'status');
-  const ruleValue = operator === 'ALWAYS' ? 'ANY_OUTPUT' : getValue('lineRuleValue');
+  const ruleValue = operator === 'ALWAYS' ? 'ANY_OUTPUT' : parseConditionValue(getValue('lineRuleValue'), operator);
   const lineType = getValue('lineType') || 'NORMAL';
   const explicitName = getValue('lineName').trim();
   const generatedName = (sourceName + '-to-' + targetName + '-' + (operator === 'ALWAYS' ? 'handoff' : (ruleValue || lineType || 'route'))).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -869,13 +892,20 @@ export function selectWorkflowConnection(source) {
 function fillConnectionEditor(id) {
   selectedConnectionId = id || '';
   const connection = selectedConnection();
+  const rule = firstRule(connection);
   setValue('connectionName', connection?.name || '');
   setValue('connectionSource', connection?.sourceNodeId || '');
   setValue('connectionTarget', connection?.targetNodeId || '');
+  setValue('connectionRuleField', rule?.operator === 'ALWAYS' ? '' : (rule?.field || ''));
+  setValue('connectionRuleOperator', rule?.operator || 'ALWAYS');
+  setValue('connectionRuleValue', rule?.operator === 'ALWAYS' ? '' : conditionValueToEditor(rule?.value));
   setValue('connectionPayloadMode', connection?.payloadMode || 'FULL_OUTPUT');
   setValue('connectionPayloadSelector', connection?.payloadSelector || '');
-  setValue('connectionRuleValue', connection?.rule?.value || 'ANY_OUTPUT');
+  setValue('connectionPayloadTemplate', connection?.payloadTemplate || '');
   setValue('connectionPriority', connection?.priority ?? 1);
+  setValue('connectionActive', connection?.isActive === false ? 'false' : 'true');
+  setValue('connectionLoopClosing', connection?.isLoopClosing ? 'true' : 'false');
+  setValue('connectionConfig', connection?.config && Object.keys(connection.config).length ? JSON.stringify(connection.config, null, 2) : '');
   connectionStatus(connection ? 'Loaded connector.' : 'Connector draft ready.');
 }
 
@@ -888,9 +918,15 @@ function beginGraphConnectorDraft(detail) {
   fillConnectionEditor('');
   setValue('connectionSource', detail?.sourceNodeId || '');
   setValue('connectionTarget', '');
+  setValue('connectionRuleField', '');
+  setValue('connectionRuleOperator', 'ALWAYS');
+  setValue('connectionRuleValue', '');
   setValue('connectionPayloadMode', 'FULL_OUTPUT');
   setValue('connectionPayloadSelector', '');
-  setValue('connectionRuleValue', 'ANY_OUTPUT');
+  setValue('connectionPayloadTemplate', '');
+  setValue('connectionActive', 'true');
+  setValue('connectionLoopClosing', 'false');
+  setValue('connectionConfig', '');
   if (!getValue('connectionPriority')) setValue('connectionPriority', '1');
   connectionStatus('Connector source selected: ' + (detail?.sourceNodeName || 'source') + '. Click the next node.');
   markWorkflowNoneControls();
@@ -904,7 +940,7 @@ async function completeGraphConnectorDraft(detail) {
   setValue('connectionSource', sourceNodeId);
   setValue('connectionTarget', targetNodeId);
   if (!getValue('connectionPayloadMode')) setValue('connectionPayloadMode', 'FULL_OUTPUT');
-  if (!getValue('connectionRuleValue')) setValue('connectionRuleValue', 'ANY_OUTPUT');
+  if (!getValue('connectionRuleOperator')) setValue('connectionRuleOperator', 'ALWAYS');
   if (!getValue('connectionPriority')) setValue('connectionPriority', String(nextConnectionPriority()));
   markWorkflowNoneControls();
   const sourceName = detail?.sourceNodeName || 'source';
@@ -938,16 +974,21 @@ function readConnectionEditor() {
   const targetName = document.getElementById('connectionTarget')?.selectedOptions?.[0]?.textContent?.trim() || 'target';
   const explicitName = getValue('connectionName').trim();
   const generatedName = (sourceName + '-to-' + targetName).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const operator = getValue('connectionRuleOperator') || 'ALWAYS';
+  const field = operator === 'ALWAYS' ? 'output' : (getValue('connectionRuleField').trim() || 'status');
   return {
     workflowId: state.selectedWorkflowId,
     name: explicitName || generatedName || 'connector',
     sourceNodeId,
     targetNodeId,
-    conditionRule: { field: 'output', operator: 'ALWAYS', value: getValue('connectionRuleValue') || 'ANY_OUTPUT' },
+    conditionRule: { field, operator, value: parseConditionValue(getValue('connectionRuleValue'), operator) },
     payloadMode: getValue('connectionPayloadMode') || 'FULL_OUTPUT',
     payloadSelector: blankToNull(getValue('connectionPayloadSelector')),
+    payloadTemplate: blankToNull(getValue('connectionPayloadTemplate')),
     priority: Number(getValue('connectionPriority') || 1),
-    config: {}
+    isActive: getValue('connectionActive') !== 'false',
+    isLoopClosing: getValue('connectionLoopClosing') === 'true',
+    config: parseEditorJson('connectionConfig')
   };
 }
 

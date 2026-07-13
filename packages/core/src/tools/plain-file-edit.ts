@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join } from "node:path";
 
 const TEXT_EXTENSIONS = new Set([".txt", ".md", ".json", ".csv", ".html", ".xml", ".rtf"]);
@@ -51,6 +51,28 @@ export async function readPlainFile(args: any) {
     sha256: sha256Buffer(buffer),
     truncated,
     text,
+  };
+}
+
+export async function writePlainFile(args: any) {
+  const filePath = String(args?.filePath || "");
+  if (!filePath) throw new Error("write_plain_file needs filePath.");
+  const extension = ensureSupported(filePath);
+  let text = String(args?.text ?? "");
+  text = normalizeText(text, extension);
+
+  if (args?.createParentDirectories !== false) {
+    await mkdir(dirname(filePath), { recursive: true });
+  }
+
+  await writeFile(filePath, text, "utf8");
+
+  return {
+    status: "PLAIN_FILE_WRITTEN",
+    outputPath: filePath,
+    extension,
+    bytes: Buffer.byteLength(text, "utf8"),
+    sha256: sha256Text(text),
   };
 }
 

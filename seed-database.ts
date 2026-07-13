@@ -25,7 +25,7 @@ const agentsToSeed = [
     maxTokens: 4096,
     systemPrompt:
       "You are the Boardroom coder. Implement the requested change. When done, output JSON: { \"status\": \"READY_FOR_REVIEW\" } with your work attached.",
-    allowedTools: ["file_writer", "workspace_read"],
+    allowedTools: ["read_plain_file", "write_plain_file", "edit_plain_file"],
   },
   {
     name: "critic-agent",

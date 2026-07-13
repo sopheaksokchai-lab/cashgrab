@@ -9,10 +9,9 @@ let selectedAgentId = "";
 const TOOL_CATALOG = [
   { id: 'web_search', label: 'Web Search', description: 'Search web/current information' },
   { id: 'footbmac_assets_collector_worker', label: 'FootbMac Assets Collector', description: 'Collect Lineup Viewer match assets' },
+  { id: 'footbmac_animation_json_writer', label: 'FootbMac Animation JSON Writer', description: 'Write Animation JSON Maker output into the FootBMac working folder' },
   { id: 'data_analyzer', label: 'Data Analyzer', description: 'Inspect data, tables, files, and metrics' },
   { id: 'semantic_router', label: 'Semantic Router', description: 'Classify intent and route work' },
-  { id: 'workspace_read', label: 'Workspace Read', description: 'Read project files and context' },
-  { id: 'file_writer', label: 'File Writer', description: 'Create or edit workspace files' },
   { id: 'syntax_checker', label: 'Syntax Checker', description: 'Check code, types, lint, and structure' },
   { id: 'bash_executor', label: 'Bash Executor', description: 'Run shell commands' },
   { id: 'slack_notifier', label: 'Slack Notifier', description: 'Send external message output' },
@@ -30,6 +29,7 @@ const TOOL_CATALOG = [
   { id: 'edit_pptx_text', label: 'Edit PowerPoint Text', description: 'Edit indexed PPTX slide text and save in place' },
   { id: 'verify_pptx_changed', label: 'Verify PowerPoint Changed', description: 'Verify PPTX bytes/text changed against backup' },
   { id: 'read_plain_file', label: 'Read Plain File', description: 'Read TXT, Markdown, JSON, CSV, HTML, XML, and RTF files' },
+  { id: 'write_plain_file', label: 'Write Plain File', description: 'Create or overwrite TXT, Markdown, JSON, CSV, HTML, XML, and RTF files' },
   { id: 'edit_plain_file', label: 'Edit Plain File', description: 'Edit TXT, Markdown, JSON, CSV, HTML, XML, and RTF files' },
   { id: 'verify_plain_file_changed', label: 'Verify Plain File Changed', description: 'Verify plain file bytes changed against backup' },
   { id: 'edit_docx_file', label: 'Edit Word File', description: 'Edit existing DOCX copies with safe replacements' },
@@ -49,6 +49,7 @@ const TOOL_CATALOG = [
   { id: 'create_video_artifact', label: 'Create Video', description: 'Create video production spec artifacts' },
   { id: 'create_market_visual_pack', label: 'Create Market Visual Pack', description: 'Create bundled business-report visual specs' }
 ];
+const HIDDEN_TOOL_IDS = new Set(['workspace_read', 'file_writer']);
 
 const MODEL_CATALOG = {
   OPENAI: [
@@ -146,9 +147,10 @@ function renderValueLabelOptions(items, selected) {
   return items.map(item => '<option value="' + esc(item.value) + '"' + (item.value === (selected || '') ? ' selected' : '') + '>' + esc(item.label) + '</option>').join('');
 }
 function renderToolPicker(tools = []) {
-  const selected = new Set(tools);
-  const custom = tools.filter(tool => !TOOL_CATALOG.some(item => item.id === tool));
-  const chips = tools.length ? tools.map(tool => '<span class="tool-chip" data-tool="' + esc(tool) + '">' + esc(tool) + '</span>').join('') : '<span class="tool-empty">No tools selected</span>';
+  const visibleTools = tools.filter(tool => !HIDDEN_TOOL_IDS.has(tool));
+  const selected = new Set(visibleTools);
+  const custom = visibleTools.filter(tool => !TOOL_CATALOG.some(item => item.id === tool));
+  const chips = visibleTools.length ? visibleTools.map(tool => '<span class="tool-chip" data-tool="' + esc(tool) + '">' + esc(tool) + '</span>').join('') : '<span class="tool-empty">No tools selected</span>';
   const rows = TOOL_CATALOG.map(tool => '<label class="tool-option"><input type="checkbox" class="tool-check" value="' + esc(tool.id) + '"' + (selected.has(tool.id) ? ' checked' : '') + '><span><b>' + esc(tool.label) + '</b><small>' + esc(tool.description) + '</small></span></label>').join('');
   return '<div class="tool-picker" id="agentToolPicker"><div class="tool-chip-row" id="toolChipRow">' + chips + '</div><div class="tool-option-grid">' + rows + '</div><div class="custom-tool-row"><input class="editor-input" id="customToolInput" placeholder="custom_tool_id" value="' + esc(custom.join(', ')) + '"><button type="button" class="mini-btn" data-action="addCustomTool">Add</button></div></div>';
 }

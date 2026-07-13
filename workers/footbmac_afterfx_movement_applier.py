@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import ctypes
 import json
 import os
 import re
@@ -115,6 +116,142 @@ def remove_stale_output(path: Path) -> None:
         pass
 
 
+def click_afterfx_compatibility_dialog(timeout_seconds: int = 20) -> dict[str, Any]:
+    if os.name != "nt":
+        return {"status": "skipped", "reason": "windows_only"}
+    ps_command = r'''
+$ErrorActionPreference = "Stop"
+Add-Type -AssemblyName UIAutomationClient
+Add-Type -AssemblyName UIAutomationTypes
+$deadline = (Get-Date).AddSeconds(__TIMEOUT__)
+$result = [ordered]@{ status = "not_found"; clicked = $false; attempts = 0; windowName = $null; buttonName = $null; error = $null }
+while ((Get-Date) -lt $deadline) {
+  $result.attempts++
+  $root = [System.Windows.Automation.AutomationElement]::RootElement
+  $buttonCondition = New-Object System.Windows.Automation.PropertyCondition(
+    [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+    [System.Windows.Automation.ControlType]::Button
+  )
+  $buttons = $root.FindAll([System.Windows.Automation.TreeScope]::Subtree, $buttonCondition)
+  foreach ($button in $buttons) {
+    $name = $button.Current.Name
+    if ($name -match '^Continue with known issues$') {
+      $window = $button
+      while ($window -ne $null -and $window.Current.ControlType.ProgrammaticName -ne 'ControlType.Window') {
+        $window = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($window)
+      }
+      $result.windowName = if ($window -ne $null) { $window.Current.Name } else { $null }
+      $result.buttonName = $name
+      $pattern = $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
+      $pattern.Invoke()
+      $result.status = "clicked"
+      $result.clicked = $true
+      $result | ConvertTo-Json -Compress
+      exit 0
+    }
+  }
+  Start-Sleep -Milliseconds 500
+}
+$result | ConvertTo-Json -Compress
+'''.replace("__TIMEOUT__", str(max(1, int(timeout_seconds))))
+    try:
+        result = subprocess.run(
+            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps_command],
+            capture_output=True,
+            text=True,
+            timeout=max(5, timeout_seconds + 5),
+        )
+        text = (result.stdout or "").strip()
+        parsed = json.loads(text) if text else {}
+        if result.returncode != 0:
+            parsed["status"] = "failed"
+            parsed["error"] = (result.stderr or "").strip() or f"PowerShell exited with {result.returncode}."
+        if parsed.get("status") == "clicked":
+            return parsed
+        fallback = click_afterfx_compatibility_dialog_by_window(max(1, timeout_seconds - 1))
+        fallback["uiaResult"] = parsed
+        return fallback
+    except Exception as err:
+        fallback = click_afterfx_compatibility_dialog_by_window(timeout_seconds)
+        fallback["uiaResult"] = {"status": "failed", "clicked": False, "error": str(err)}
+        return fallback
+
+
+def click_afterfx_compatibility_dialog_by_window(timeout_seconds: int = 8) -> dict[str, Any]:
+    if os.name != "nt":
+        return {"status": "skipped", "reason": "windows_only"}
+
+    user32 = ctypes.windll.user32
+
+    class RECT(ctypes.Structure):
+        _fields_ = [
+            ("left", ctypes.c_long),
+            ("top", ctypes.c_long),
+            ("right", ctypes.c_long),
+            ("bottom", ctypes.c_long),
+        ]
+
+    EnumWindowsProc = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+
+    def visible_report_windows() -> list[dict[str, Any]]:
+        found: list[dict[str, Any]] = []
+
+        def enum_proc(hwnd: int, _lparam: int) -> bool:
+            if not user32.IsWindowVisible(hwnd):
+                return True
+            title_buf = ctypes.create_unicode_buffer(512)
+            class_buf = ctypes.create_unicode_buffer(256)
+            user32.GetWindowTextW(hwnd, title_buf, 512)
+            user32.GetClassNameW(hwnd, class_buf, 256)
+            title = title_buf.value or ""
+            class_name = class_buf.value or ""
+            if title == "System Compatibility Report" and class_name == "#32770":
+                rect = RECT()
+                user32.GetWindowRect(hwnd, ctypes.byref(rect))
+                found.append({
+                    "hwnd": int(hwnd),
+                    "title": title,
+                    "className": class_name,
+                    "rect": [rect.left, rect.top, rect.right, rect.bottom],
+                })
+            return True
+
+        callback = EnumWindowsProc(enum_proc)
+        user32.EnumWindows(callback, 0)
+        return found
+
+    deadline = time.time() + max(1, timeout_seconds)
+    last_windows: list[dict[str, Any]] = []
+    while time.time() < deadline:
+        windows = visible_report_windows()
+        last_windows = windows
+        if windows:
+            window = windows[0]
+            left, top, right, bottom = window["rect"]
+            click_x = right - 128
+            click_y = bottom - 52
+            user32.SetForegroundWindow(window["hwnd"])
+            time.sleep(0.2)
+            user32.SetCursorPos(int(click_x), int(click_y))
+            user32.mouse_event(0x0002, 0, 0, 0, 0)
+            time.sleep(0.05)
+            user32.mouse_event(0x0004, 0, 0, 0, 0)
+            return {
+                "status": "clicked",
+                "clicked": True,
+                "method": "window_coordinate_fallback",
+                "window": window,
+                "clickPoint": [int(click_x), int(click_y)],
+            }
+        time.sleep(0.25)
+    return {
+        "status": "not_found",
+        "clicked": False,
+        "method": "window_coordinate_fallback",
+        "windows": last_windows,
+    }
+
+
 def launch_afterfx_script(after_effects_exe: Path, jsx_path: Path) -> dict[str, Any]:
     started_at = time.time()
     attempt: dict[str, Any] = {
@@ -223,6 +360,7 @@ def run_afterfx_script_until_result(
             return verification, attempts
 
         attempts.append(launch_afterfx_script(after_effects_exe, jsx_path))
+        attempts[-1]["compatibilityDialog"] = click_afterfx_compatibility_dialog(8)
         attempt_deadline = min(deadline, time.time() + 12)
         while time.time() < attempt_deadline:
             verification = wait_for_apply_result(result_output, 1, poll_seconds)
