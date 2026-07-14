@@ -901,6 +901,12 @@ export class WorkflowRunner {
     if (incomingAeSnapshot && !(finalPayload as any).aeSnapshot) {
       (finalPayload as any).aeSnapshot = incomingAeSnapshot;
     }
+    const inputPayload = task.inputPayload && typeof task.inputPayload === "object" ? task.inputPayload : {};
+    for (const key of ["sourceItem", "fanOutIndex", "fanOutCount", "selectedPath"]) {
+      if ((inputPayload as any)[key] !== undefined && (finalPayload as any)[key] === undefined) {
+        (finalPayload as any)[key] = (inputPayload as any)[key];
+      }
+    }
     const outputFile = await writeTaskOutputFile(this.sessionId, {
       turn: 0,
       taskId: task.id,

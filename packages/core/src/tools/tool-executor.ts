@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
 import { execFile } from "node:child_process";
-import { mkdir, readFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { logSessionEvent } from "../logging/file-logger";
@@ -195,6 +195,16 @@ async function runPythonJsonWorker(scriptName: string, workerArgs: string[], arg
   };
 }
 
+async function writeWorkerInputFile(workingDirectory: string, toolName: string, payload: any, context: ToolExecutionContext) {
+  const inputDir = join(workingDirectory, "worker_inputs");
+  await mkdir(inputDir, { recursive: true });
+  const taskPart = safeFolderPart(context.taskId || Date.now(), "task");
+  const toolPart = safeFolderPart(toolName, "tool");
+  const filePath = join(inputDir, `${taskPart}_${toolPart}_input.json`);
+  await writeFile(filePath, JSON.stringify(payload, null, 2) + "\n", "utf8");
+  return filePath;
+}
+
 async function runFileBackupWorker(args: any) {
   const sourceFolder = args?.sourceFolder || args?.source_folder || args?.uploadPath || args?.folderPath || args?.path;
   const workingDirectory = args?.workingDirectory || args?.working_directory || args?.workingRoot || args?.storageRoot;
@@ -221,7 +231,7 @@ async function runFileListGeneratorWorker(args: any) {
   return runPythonJsonWorker("file_list_generator_worker.py", workerArgs, args);
 }
 
-async function runFileFeederWorker(args: any) {
+async function runFileFeederWorker(args: any, context: ToolExecutionContext) {
   const inputPayload = args?.inputPayload && typeof args.inputPayload === "object" ? args.inputPayload : {};
   const inputData = inputPayload.data && typeof inputPayload.data === "object" ? inputPayload.data : {};
   const workingDirectory = args?.workingDirectory || args?.working_directory || inputData.workingDirectory;
@@ -229,7 +239,8 @@ async function runFileFeederWorker(args: any) {
   const workerArgs: string[] = [];
   if (workingDirectory) workerArgs.push("--working-directory", String(workingDirectory));
   if (listPath) workerArgs.push("--list-path", String(listPath));
-  workerArgs.push("--input-json", JSON.stringify(inputPayload));
+  const inputFile = await writeWorkerInputFile(String(workingDirectory || process.cwd()), "file_feeder_worker", inputPayload, context);
+  workerArgs.push("--input-json-file", inputFile);
   if (args?.includeNonOffice === true || args?.include_non_office === true) workerArgs.push("--include-non-office");
   return runPythonJsonWorker("file_feeder_worker.py", workerArgs, args);
 }
@@ -372,6 +383,7 @@ async function runFootbMacAssetsCollectorWorker(args: any, context: ToolExecutio
 async function runFootbMacAfterFxImportWorker(args: any, context: ToolExecutionContext) {
   const inputPayload = args?.inputPayload && typeof args.inputPayload === "object" ? args.inputPayload : {};
   const inputData = inputPayload.data && typeof inputPayload.data === "object" ? inputPayload.data : {};
+  const inputContent = inputPayload.content && typeof inputPayload.content === "object" ? inputPayload.content : {};
   const workerArgs: string[] = [];
   const workingDirectory = firstString(
     args?.workingDirectory,
@@ -379,18 +391,18 @@ async function runFootbMacAfterFxImportWorker(args: any, context: ToolExecutionC
     inputData.workingDirectory,
     inputData.working_directory,
     inputData.outputFolder,
+    inputContent.workingDirectory,
+    inputContent.outputFolder,
     inputPayload.workingDirectory,
     inputPayload.outputFolder,
   ) || await footbmacSessionWorkingDirectory(args || {}, context);
   const optionPairs: [string, any][] = [
     ["--working-directory", workingDirectory],
     ["--after-effects-exe", args?.afterEffectsExe || args?.after_effects_exe || inputData.afterEffectsExe],
-    ["--layout-mode", args?.layoutMode || args?.layout_mode || inputData.layoutMode],
-    ["--layout", args?.layout || args?.layoutPath || inputData.layout || inputData.layoutPath],
-    ["--second-layout", args?.secondLayout || args?.second_layout || args?.secondLayoutPath || inputData.secondLayout || inputData.secondLayoutPath],
-    ["--jsx-output", args?.jsxOutput || args?.jsx_output],
-    ["--project-output", args?.projectOutput || args?.project_output],
-    ["--result-output", args?.resultOutput || args?.result_output],
+    ["--layout", args?.layout || args?.layoutPath || inputData.layout || inputData.layoutPath || inputContent.layout || inputContent.layoutPath || inputContent.layoutJsonPath],
+    ["--jsx-output", args?.jsxOutput || args?.jsx_output || inputContent.jsxOutput || inputContent.importJsxOutput],
+    ["--project-output", args?.projectOutput || args?.project_output || inputContent.projectOutput || inputContent.projectPath],
+    ["--result-output", args?.resultOutput || args?.result_output || inputContent.resultOutput || inputContent.importResultOutput],
     ["--timeout-seconds", args?.timeoutSeconds || args?.timeout_seconds],
   ];
   for (const [flag, value] of optionPairs) {
@@ -400,12 +412,21 @@ async function runFootbMacAfterFxImportWorker(args: any, context: ToolExecutionC
   if (args?.wait === true) workerArgs.push("--wait");
   if (args?.dryRun === true || args?.dry_run === true) workerArgs.push("--dry-run");
   workerArgs.push("--input-json", JSON.stringify({ ...inputPayload, ...args }));
-  return runPythonJsonWorker("footbmac_afterfx_import_worker.py", workerArgs, args);
+  const result = await runPythonJsonWorker("footbmac_afterfx_import_worker.py", workerArgs, args);
+  if (inputContent.movementJsonPath && !result.movementJsonPath) result.movementJsonPath = inputContent.movementJsonPath;
+  if (inputContent.applyJsxOutput && !result.applyJsxOutput) result.applyJsxOutput = inputContent.applyJsxOutput;
+  if (inputContent.applyResultOutput && !result.applyResultOutput) result.applyResultOutput = inputContent.applyResultOutput;
+  if (inputContent.hasMovement !== undefined && result.hasMovement === undefined) result.hasMovement = inputContent.hasMovement;
+  if (inputContent.movementCount !== undefined && result.movementCount === undefined) result.movementCount = inputContent.movementCount;
+  if (inputContent.skipMovementApply !== undefined && result.skipMovementApply === undefined) result.skipMovementApply = inputContent.skipMovementApply;
+  if (result.projectOutput && !result.projectPath) result.projectPath = result.projectOutput;
+  return result;
 }
 
 async function runFootbMacAfterFxMovementApplier(args: any, context: ToolExecutionContext) {
   const inputPayload = args?.inputPayload && typeof args.inputPayload === "object" ? args.inputPayload : {};
   const inputData = inputPayload.data && typeof inputPayload.data === "object" ? inputPayload.data : {};
+  const inputContent = inputPayload.content && typeof inputPayload.content === "object" ? inputPayload.content : {};
   const nestedData = args?.data && typeof args.data === "object" ? args.data : {};
   const previousPayload = inputPayload.previousPayload && typeof inputPayload.previousPayload === "object" ? inputPayload.previousPayload : {};
   const previousData = previousPayload.data && typeof previousPayload.data === "object" ? previousPayload.data : {};
@@ -417,6 +438,8 @@ async function runFootbMacAfterFxMovementApplier(args: any, context: ToolExecuti
     inputData.working_directory,
     nestedData.workingDirectory,
     nestedData.working_directory,
+    inputContent.workingDirectory,
+    inputContent.outputFolder,
     previousData.workingDirectory,
     previousData.outputFolder,
     previousPayload.workingDirectory,
@@ -431,16 +454,34 @@ async function runFootbMacAfterFxMovementApplier(args: any, context: ToolExecuti
     inputData.movement_json_path,
     nestedData.movementJsonPath,
     nestedData.movement_json_path,
+    inputContent.movementJsonPath,
+    inputContent.movement_json_path,
     inputPayload.movementJsonPath,
     inputPayload.movement_json_path,
   );
+  const hasMovementFlag = args?.hasMovement ?? inputData.hasMovement ?? nestedData.hasMovement ?? inputContent.hasMovement ?? inputPayload.hasMovement;
+  const skipMovementApply = args?.skipMovementApply === true
+    || inputData.skipMovementApply === true
+    || nestedData.skipMovementApply === true
+    || inputContent.skipMovementApply === true
+    || inputPayload.skipMovementApply === true;
+  if (skipMovementApply || hasMovementFlag === false || !movementJsonPath) {
+    return {
+      status: "SKIPPED_NO_MOVEMENT",
+      message: "No movement JSON for this scene; movement apply was skipped.",
+      workingDirectory,
+      movementJsonPath: movementJsonPath || null,
+      hasMovement: hasMovementFlag === undefined ? false : hasMovementFlag,
+      skipMovementApply: true,
+    };
+  }
   const optionPairs: [string, any][] = [
     ["--working-directory", workingDirectory],
     ["--movement-json", movementJsonPath],
-    ["--project-path", args?.projectPath || args?.project_path || inputData.projectPath || nestedData.projectPath || previousData.projectPath],
+    ["--project-path", args?.projectPath || args?.project_path || inputData.projectPath || nestedData.projectPath || inputContent.projectPath || inputContent.projectOutput || previousData.projectPath],
     ["--after-effects-exe", args?.afterEffectsExe || args?.after_effects_exe || inputData.afterEffectsExe || nestedData.afterEffectsExe],
-    ["--jsx-output", args?.jsxOutput || args?.jsx_output],
-    ["--result-output", args?.resultOutput || args?.result_output],
+    ["--jsx-output", args?.jsxOutput || args?.jsx_output || inputContent.jsxOutput || inputContent.applyJsxOutput || inputData.applyJsxOutput],
+    ["--result-output", args?.resultOutput || args?.result_output || inputContent.resultOutput || inputContent.applyResultOutput || inputData.applyResultOutput],
     ["--timeout-seconds", args?.timeoutSeconds || args?.timeout_seconds],
   ];
   for (const [flag, value] of optionPairs) {
@@ -484,6 +525,175 @@ async function runFootbMacAnimationJsonWriter(args: any, context: ToolExecutionC
     JSON.stringify({ ...inputPayload, ...args, workingDirectory }),
   ];
   return runPythonJsonWorker("footbmac_animation_json_writer.py", workerArgs, args);
+}
+
+async function runFootbMacScenePromptFeeder(args: any, context: ToolExecutionContext) {
+  const inputPayload = args?.inputPayload && typeof args.inputPayload === "object" ? args.inputPayload : {};
+  const inputData = inputPayload.data && typeof inputPayload.data === "object" ? inputPayload.data : {};
+  const nestedData = args?.data && typeof args.data === "object" ? args.data : {};
+  const workingDirectory = firstString(
+    args?.workingDirectory,
+    args?.working_directory,
+    args?.outputFolder,
+    args?.output_folder,
+    inputData.workingDirectory,
+    inputData.working_directory,
+    inputData.outputFolder,
+    inputData.output_folder,
+    nestedData.workingDirectory,
+    nestedData.working_directory,
+    nestedData.outputFolder,
+    nestedData.output_folder,
+    inputPayload.workingDirectory,
+    inputPayload.working_directory,
+    inputPayload.outputFolder,
+    inputPayload.output_folder,
+  ) || await footbmacSessionWorkingDirectory(args || {}, context);
+  const workerArgs = [
+    "--working-directory",
+    workingDirectory,
+  ];
+  const inputFile = await writeWorkerInputFile(
+    workingDirectory,
+    "footbmac_scene_prompt_feeder",
+    { ...inputPayload, ...args, workingDirectory },
+    context
+  );
+  workerArgs.push("--input-json-file", inputFile);
+  const coordinateContext = firstString(
+    args?.coordinateContext,
+    args?.coordinate_context,
+    inputData.coordinateContext,
+    inputData.coordinate_context,
+    nestedData.coordinateContext,
+    nestedData.coordinate_context,
+  );
+  if (coordinateContext) workerArgs.push("--coordinate-context", coordinateContext);
+  return runPythonJsonWorker("footbmac_scene_prompt_feeder.py", workerArgs, args);
+}
+
+async function runFootbMacScenePromptFeederBall(args: any, context: ToolExecutionContext) {
+  const inputPayload = args?.inputPayload && typeof args.inputPayload === "object" ? args.inputPayload : {};
+  const inputData = inputPayload.data && typeof inputPayload.data === "object" ? inputPayload.data : {};
+  const nestedData = args?.data && typeof args.data === "object" ? args.data : {};
+  const workingDirectory = firstString(
+    args?.workingDirectory,
+    args?.working_directory,
+    args?.outputFolder,
+    args?.output_folder,
+    inputData.workingDirectory,
+    inputData.working_directory,
+    inputData.outputFolder,
+    inputData.output_folder,
+    nestedData.workingDirectory,
+    nestedData.working_directory,
+    nestedData.outputFolder,
+    nestedData.output_folder,
+    inputPayload.workingDirectory,
+    inputPayload.working_directory,
+    inputPayload.outputFolder,
+    inputPayload.output_folder,
+  ) || await footbmacSessionWorkingDirectory(args || {}, context);
+  const mode = firstString(args?.mode, args?.ballMode, args?.ball_mode, inputData.mode, nestedData.mode, "prompt");
+  const workerArgs = [
+    "--working-directory",
+    workingDirectory,
+    "--mode",
+    mode,
+  ];
+  const inputFile = await writeWorkerInputFile(
+    workingDirectory,
+    "footbmac_scene_prompt_feeder_ball",
+    { ...inputPayload, ...args, workingDirectory, workflowBranchKey: context.branchKey },
+    context
+  );
+  workerArgs.push("--input-json-file", inputFile);
+  return runPythonJsonWorker("footbmac_scene_prompt_feeder_ball.py", workerArgs, args);
+}
+
+async function runFootbMacScenePairSplitter(args: any, context: ToolExecutionContext) {
+  const inputPayload = args?.inputPayload && typeof args.inputPayload === "object" ? args.inputPayload : {};
+  const inputData = inputPayload.data && typeof inputPayload.data === "object" ? inputPayload.data : {};
+  const nestedData = args?.data && typeof args.data === "object" ? args.data : {};
+  const workingDirectory = firstString(
+    args?.workingDirectory,
+    args?.working_directory,
+    args?.outputFolder,
+    args?.output_folder,
+    inputData.workingDirectory,
+    inputData.working_directory,
+    inputData.outputFolder,
+    inputData.output_folder,
+    nestedData.workingDirectory,
+    nestedData.working_directory,
+    nestedData.outputFolder,
+    nestedData.output_folder,
+    inputPayload.workingDirectory,
+    inputPayload.working_directory,
+    inputPayload.outputFolder,
+    inputPayload.output_folder,
+  ) || await footbmacSessionWorkingDirectory(args || {}, context);
+  const workerArgs = [
+    "--working-directory",
+    workingDirectory,
+    "--movement-duration",
+    String(args?.movementDuration || args?.movement_duration || inputData.movementDuration || 2.5),
+    "--input-json",
+    JSON.stringify({ ...inputPayload, ...args, workingDirectory, workflowBranchKey: context.branchKey }),
+  ];
+  return runPythonJsonWorker("footbmac_scene_pair_splitter.py", workerArgs, args);
+}
+
+async function runFootbMacMp4BatchRenderer(args: any, context: ToolExecutionContext) {
+  const inputPayload = args?.inputPayload && typeof args.inputPayload === "object" ? args.inputPayload : {};
+  const inputData = inputPayload.data && typeof inputPayload.data === "object" ? inputPayload.data : {};
+  const nestedData = args?.data && typeof args.data === "object" ? args.data : {};
+  const workingDirectory = firstString(
+    args?.workingDirectory,
+    args?.working_directory,
+    args?.outputFolder,
+    args?.output_folder,
+    inputData.workingDirectory,
+    inputData.working_directory,
+    inputData.outputFolder,
+    inputData.output_folder,
+    nestedData.workingDirectory,
+    nestedData.working_directory,
+    nestedData.outputFolder,
+    nestedData.output_folder,
+    inputPayload.workingDirectory,
+    inputPayload.working_directory,
+    inputPayload.outputFolder,
+    inputPayload.output_folder,
+  ) || await footbmacSessionWorkingDirectory(args || {}, context);
+  const workerArgs = [
+    "--working-directory",
+    workingDirectory,
+    "--input-json",
+    JSON.stringify({ ...inputPayload, ...args, workingDirectory }),
+  ];
+  const optionPairs: [string, any][] = [
+    ["--output-directory", args?.outputDirectory || args?.output_directory || inputData.outputDirectory || nestedData.outputDirectory],
+    ["--expected-scene-count", args?.expectedSceneCount || args?.expected_scene_count || inputData.expectedSceneCount || nestedData.expectedSceneCount],
+    ["--wait-timeout-seconds", args?.waitTimeoutSeconds || args?.wait_timeout_seconds],
+    ["--poll-seconds", args?.pollSeconds || args?.poll_seconds],
+    ["--stable-seconds", args?.stableSeconds || args?.stable_seconds],
+    ["--width", args?.width],
+    ["--height", args?.height],
+    ["--fps", args?.fps],
+    ["--crf", args?.crf],
+    ["--preset", args?.preset],
+    ["--scene-duration-seconds", args?.sceneDurationSeconds || args?.scene_duration_seconds],
+    ["--hold-last-frame-seconds", args?.holdLastFrameSeconds || args?.hold_last_frame_seconds],
+    ["--movement-duration-seconds", args?.movementDurationSeconds || args?.movement_duration_seconds],
+    ["--supersampling", args?.supersampling],
+    ["--easing", args?.easing],
+    ["--ffmpeg-path", args?.ffmpegPath || args?.ffmpeg_path],
+  ];
+  for (const [flag, value] of optionPairs) {
+    if (value !== undefined && value !== null && value !== "") workerArgs.push(flag, String(value));
+  }
+  return runPythonJsonWorker("footbmac_mp4_batch_renderer.py", workerArgs, args);
 }
 
 function escXml(value: any) {
@@ -744,7 +954,7 @@ export async function executeBoardroomTool(toolName: string, args: any, context:
       ]);
       data = list;
     } else if (toolName === "file_feeder_worker") {
-      const feeder = await runFileFeederWorker(args || {});
+      const feeder = await runFileFeederWorker(args || {}, context);
       artifacts = await saveMany(context, [
         {
           kind: toolName,
@@ -808,6 +1018,54 @@ export async function executeBoardroomTool(toolName: string, args: any, context:
         },
       ]);
       data = writer;
+    } else if (toolName === "footbmac_scene_prompt_feeder") {
+      const feeder = await runFootbMacScenePromptFeeder(args || {}, context);
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: title + "_footbmac_scene_prompt_feeder_result.json",
+          content: JSON.stringify(feeder, null, 2),
+          mimeType: "application/json",
+        },
+      ]);
+      data = feeder;
+    } else if (toolName === "footbmac_scene_prompt_feeder_ball") {
+      const feeder = await runFootbMacScenePromptFeederBall(args || {}, context);
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: title + "_footbmac_scene_prompt_feeder_ball_result.json",
+          content: JSON.stringify(feeder, null, 2),
+          mimeType: "application/json",
+        },
+      ]);
+      data = feeder;
+    } else if (toolName === "footbmac_scene_pair_splitter") {
+      const splitter = await runFootbMacScenePairSplitter(args || {}, context);
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: title + "_footbmac_scene_pair_splitter_result.json",
+          content: JSON.stringify(splitter, null, 2),
+          mimeType: "application/json",
+        },
+      ]);
+      data = splitter;
+    } else if (toolName === "footbmac_mp4_batch_renderer") {
+      const renderer = await runFootbMacMp4BatchRenderer(args || {}, context);
+      artifacts = await saveMany(context, [
+        {
+          kind: toolName,
+          title,
+          fileName: title + "_footbmac_mp4_batch_renderer_result.json",
+          content: JSON.stringify(renderer, null, 2),
+          mimeType: "application/json",
+        },
+      ]);
+      data = renderer;
     } else if (toolName === "file_migration_intake_worker") {
       const intake = await runFileMigrationIntakeWorker(args || {}, context);
       artifacts = await saveMany(context, [

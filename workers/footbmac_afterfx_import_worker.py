@@ -532,17 +532,8 @@ def load_layout_summary(path: Path) -> dict[str, Any]:
     }
 
 
-def collect_layouts(working_dir: Path, mode: str, layout_path: str = "", second_layout_path: str = "") -> list[Path]:
-    first = Path(layout_path) if layout_path else working_dir / "layout.json"
-    second = Path(second_layout_path) if second_layout_path else working_dir / "layout_second_half.json"
-    if mode == "first":
-        layouts = [first]
-    elif mode == "second":
-        layouts = [second]
-    else:
-        layouts = [first]
-        if second.exists():
-            layouts.append(second)
+def collect_layouts(working_dir: Path, layout_path: str = "") -> list[Path]:
+    layouts = [Path(layout_path) if layout_path else working_dir / "layout.json"]
     missing = [str(path) for path in layouts if not path.exists()]
     if missing:
         raise FileNotFoundError("Missing layout file(s): " + ", ".join(missing))
@@ -767,7 +758,7 @@ Reference source: C:/Users/raych/OneDrive/FootBMac/import.jsx
         }}
         for (var ms = 0; ms < movedSubs.length; ms++) substitutes.push(movedSubs[ms]);
 
-        var halfLabel = layout.half ? (" - " + layout.half) : (layoutIndex === 1 ? " - First Half" : " - Second Half");
+        var halfLabel = layout.half ? (" - " + layout.half) : "";
         var compName = "Tactical Board" + halfLabel + " - " + (layout.home_formation || "Home") + " vs " + (layout.away_formation || "Away");
         var comp = app.project.items.addComp(compName, W, H, 1, 10, 30);
 
@@ -917,9 +908,7 @@ def main() -> int:
     parser.add_argument("--input-json", default="")
     parser.add_argument("--working-directory", default="")
     parser.add_argument("--after-effects-exe", default="")
-    parser.add_argument("--layout-mode", choices=["first", "second", "both"], default="")
     parser.add_argument("--layout", default="")
-    parser.add_argument("--second-layout", default="")
     parser.add_argument("--jsx-output", default="")
     parser.add_argument("--project-output", default="")
     parser.add_argument("--result-output", default="")
@@ -943,14 +932,9 @@ def main() -> int:
         payload.get("output_folder"),
         DEFAULT_WORKING_DIR,
     )).resolve()
-    layout_mode = str(first_value(args.layout_mode, payload.get("layoutMode"), payload.get("layout_mode"), "both")).lower()
-    if layout_mode not in {"first", "second", "both"}:
-        layout_mode = "both"
     layouts = collect_layouts(
         working_dir,
-        layout_mode,
         str(first_value(args.layout, payload.get("layout"), payload.get("layoutPath"), "") or ""),
-        str(first_value(args.second_layout, payload.get("secondLayout"), payload.get("secondLayoutPath"), "") or ""),
     )
     asset_summary = validate_assets(working_dir, layouts)
 

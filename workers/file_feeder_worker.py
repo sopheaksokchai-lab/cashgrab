@@ -43,6 +43,15 @@ def extract_json(value: Any) -> dict[str, Any]:
     return {}
 
 
+def read_input_payload(input_json: str = "", input_json_file: str = "") -> dict[str, Any]:
+    if input_json_file:
+        try:
+            return extract_json(Path(input_json_file).read_text(encoding="utf-8-sig"))
+        except OSError:
+            return {}
+    return extract_json(input_json) if input_json else {}
+
+
 def find_list_path(args: argparse.Namespace, input_payload: dict[str, Any], working_directory: Path) -> Path:
     input_data = input_payload.get("data") if isinstance(input_payload.get("data"), dict) else {}
     direct = args.list_path or input_payload.get("listPath") or input_data.get("listPath")
@@ -107,11 +116,12 @@ def main() -> int:
     parser.add_argument("--working-directory", default=str(DEFAULT_WORKING_DIRECTORY))
     parser.add_argument("--list-path", default="")
     parser.add_argument("--input-json", default="")
+    parser.add_argument("--input-json-file", default="")
     parser.add_argument("--include-non-office", action="store_true")
     args = parser.parse_args()
 
     working_directory = Path(args.working_directory)
-    input_payload = extract_json(args.input_json) if args.input_json else {}
+    input_payload = read_input_payload(args.input_json, args.input_json_file)
     list_path = find_list_path(args, input_payload, working_directory)
     state = read_json(list_path, None)
     if not state:
