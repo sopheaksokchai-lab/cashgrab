@@ -265,8 +265,10 @@ function renderWorkflowSwitcher() {
   const workflow = currentWorkflow();
   const selectedName = workflow ? workflow.name : 'No workflow selected';
   const modelLabel = state.workflowGraph?.model === 'nodes' ? 'NODE MODEL' : 'LEGACY LINES';
+  const workingDirectory = workflow?.workingDirectory || '';
   return '<div class="workflow-switcher bevel-in">'
     + '<div class="workflow-active"><b>Current Workflow</b><select class="editor-input" id="workflowSelect">' + workflowOptions() + '</select><span>' + esc(selectedName) + '</span><span class="workflow-model-badge">' + esc(modelLabel) + '</span></div>'
+    + '<div class="workflow-create"><input class="editor-input" id="workflowWorkingDirectory" value="' + esc(workingDirectory) + '" placeholder="Workflow working directory"><button class="mini-btn" data-action="chooseWorkflowWorkingDirectory" title="Select folder">+</button><button class="mini-btn" data-action="saveWorkflowWorkingDirectory">Save Folder</button></div>'
     + '<div class="workflow-create"><input class="editor-input" id="newWorkflowName" placeholder="New workflow name"><select class="editor-input" id="newWorkflowMode"><option value="JOB">JOB</option><option value="FACTORY">FACTORY</option></select><button class="mini-btn" data-action="createWorkflowConfig">Create Workflow</button><button class="mini-btn danger" data-action="deleteWorkflowConfig">Delete Workflow</button><span id="workflowEditorStatus" class="editor-status">' + (workflow ? 'Workflow ready.' : 'Create or seed a workflow first.') + '</span></div>'
     + '</div>';
 }
@@ -1115,6 +1117,42 @@ export async function createWorkflowConfig() {
     return true;
   } catch (error) {
     setWorkflowStatus('Create failed: ' + error.message, true);
+    return false;
+  }
+}
+
+export async function chooseWorkflowWorkingDirectory() {
+  const target = document.getElementById('workflowWorkingDirectory');
+  if (!target) return;
+  if (window.cashgrabDesktop?.selectFolder) {
+    const folder = await window.cashgrabDesktop.selectFolder();
+    if (folder) {
+      target.value = folder;
+      setWorkflowStatus('Folder selected. Click Save Folder to apply it.');
+    }
+    return;
+  }
+  const folder = prompt('Paste workflow working directory path:', target.value || '');
+  if (folder !== null) {
+    target.value = folder.trim();
+    setWorkflowStatus('Folder path entered. Click Save Folder to apply it.');
+  }
+}
+
+export async function saveWorkflowWorkingDirectory() {
+  const workflow = currentWorkflow();
+  if (!workflow?.id) { setWorkflowStatus('Select a workflow first.', true); return false; }
+  const workingDirectory = getValue('workflowWorkingDirectory').trim();
+  try {
+    setWorkflowStatus('Saving workflow folder...');
+    const result = await api.updateWorkflow(workflow.id, { workingDirectory });
+    const updated = result.workflow;
+    state.workflows = state.workflows.map(item => String(item.id) === String(workflow.id) ? { ...item, ...updated } : item);
+    renderWorkflowTable();
+    setWorkflowStatus(workingDirectory ? 'Workflow folder saved.' : 'Workflow folder cleared.');
+    return true;
+  } catch (error) {
+    setWorkflowStatus('Folder save failed: ' + error.message, true);
     return false;
   }
 }

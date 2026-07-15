@@ -15,6 +15,7 @@ import { collectSessionFields, SessionFieldCollectorConfig } from "../data/sessi
 const FOOTBMAC_MOVEMENT_PROMPT_TOOL = "footbmac_movement_prompt_writer";
 const FOOTBMAC_MOVEMENT_PROMPT_TOOL_V2 = "footbmac_move_prompt_2";
 const FOOTBMAC_MOVEMENT_PROMPT_TOOLS = new Set([FOOTBMAC_MOVEMENT_PROMPT_TOOL, FOOTBMAC_MOVEMENT_PROMPT_TOOL_V2]);
+const WORKFLOW_CONFIG_RE = /<!-- CASHGRAB_WORKFLOW_CONFIG\s*([\s\S]*?)\s*CASHGRAB_WORKFLOW_CONFIG -->/m;
 
 export interface WorkflowRunResult {
   sessionId: string;
@@ -68,6 +69,29 @@ interface WorkflowLaunchOptions {
   runtimeMemoryOverride?: RuntimeMemoryOverride;
 }
 
+function extractWorkflowConfig(description?: string | null) {
+  const match = String(description ?? "").match(WORKFLOW_CONFIG_RE);
+  if (!match) return {};
+  try {
+    const parsed = JSON.parse(match[1]);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function applyWorkflowWorkingDirectory(payload: any, workingDirectory?: string | null) {
+  const folder = String(workingDirectory || "").trim();
+  if (!folder || !payload || typeof payload !== "object" || Array.isArray(payload)) return payload;
+  return {
+    ...payload,
+    workingDirectory: folder,
+    working_directory: folder,
+    outputFolder: folder,
+    output_folder: folder,
+  };
+}
+
 export function extractPayload(content: string): OrchestrationPayload {
   const original = content.trim();
   const candidates: string[] = [content.trim()];
@@ -110,8 +134,30 @@ function selectedFieldName(selector: string) {
   return selector.trim().replace(/^\$\./, '').replace(/^\$/, '').split('.').filter(Boolean).at(-1) || selector.trim();
 }
 
+function routingMetadata(payload: any) {
+  const workingDirectory =
+    payload?.workingDirectory ??
+    payload?.working_directory ??
+    payload?.data?.workingDirectory ??
+    payload?.data?.working_directory ??
+    payload?.inputPayload?.workingDirectory ??
+    payload?.inputPayload?.working_directory;
+  const outputFolder =
+    payload?.outputFolder ??
+    payload?.output_folder ??
+    payload?.data?.outputFolder ??
+    payload?.data?.output_folder ??
+    payload?.inputPayload?.outputFolder ??
+    payload?.inputPayload?.output_folder;
+  const metadata: Record<string, any> = {};
+  if (typeof workingDirectory === "string" && workingDirectory.trim()) metadata.workingDirectory = workingDirectory;
+  if (typeof outputFolder === "string" && outputFolder.trim()) metadata.outputFolder = outputFolder;
+  return metadata;
+}
+
 function selectedPayload(payload: OrchestrationPayload, selector?: string | null) {
   const selectors = splitPayloadSelectors(selector);
+  const metadata = routingMetadata(payload);
   if (selectors.length <= 1) {
     const singleSelector = selectors[0] ?? selector;
     const selected = getPath(payload, singleSelector);
@@ -119,6 +165,7 @@ function selectedPayload(payload: OrchestrationPayload, selector?: string | null
       status: payload.status ?? 'COMPLETE',
       selectedPath: singleSelector ?? null,
       content: selected ?? null,
+      ...metadata,
     };
   }
 
@@ -131,6 +178,7 @@ function selectedPayload(payload: OrchestrationPayload, selector?: string | null
     selectedPath: selector ?? null,
     selectedPaths: selectors,
     content,
+    ...metadata,
     ...content,
   };
 }
@@ -336,6 +384,8 @@ export class WorkflowRunner {
     const entryAgent = await this.factory.createAgentContext(entryAgentName);
     await this.recordUserMessage(entryAgent.id, userMessage, workflowId);
 
+    const workflowWorkingDirectory = await this.workflowWorkingDirectory(workflowId);
+    const rootInputPayload = applyWorkflowWorkingDirectory({ userMessage, status: 'USER_INPUT' }, workflowWorkingDirectory);
     const rootTask = await (prisma as any).workflowTask.create({
       data: {
         sessionId: this.sessionId,
@@ -343,7 +393,7 @@ export class WorkflowRunner {
         agentId: entryAgent.id,
         branchKey: 'root',
         status: 'PENDING',
-        inputPayload: { userMessage, status: 'USER_INPUT' } as any,
+        inputPayload: rootInputPayload as any,
       },
     });
 
@@ -448,12 +498,26 @@ export class WorkflowRunner {
     return count > 0;
   }
 
+  private async workflowWorkingDirectory(workflowId?: string | null) {
+    if (!workflowId) return "";
+    const workflow = await (prisma as any).workflow.findUnique({ where: { id: workflowId }, select: { description: true } });
+    const config = extractWorkflowConfig(workflow?.description);
+    return typeof (config as any).workingDirectory === "string" ? (config as any).workingDirectory.trim() : "";
+  }
+
   private async runNodeWorkflow(userMessage: string, entryAgentName: string, workflowId: string, options: WorkflowLaunchOptions = {}): Promise<WorkflowRunResult> {
     const entryNode = await this.resolveEntryNode(workflowId, entryAgentName, options.entryNodeId);
     if (!entryNode) throw new Error("Node workflow has no entry node.");
     if (entryNode.nodeType === "AGENT" && entryNode.agentId) {
       await this.recordUserMessage(entryNode.agentId, userMessage, workflowId);
     }
+
+    const workflowWorkingDirectory = await this.workflowWorkingDirectory(workflowId);
+    const rootInputPayload = applyWorkflowWorkingDirectory({
+      userMessage,
+      status: "USER_INPUT",
+      ...(options.runtimeMemoryOverride ? { runtimeMemoryOverride: options.runtimeMemoryOverride } : {}),
+    }, workflowWorkingDirectory);
 
     const rootTask = await (prisma as any).workflowNodeTask.create({
       data: {
@@ -462,11 +526,7 @@ export class WorkflowRunner {
         nodeId: entryNode.id,
         branchKey: "root",
         status: "PENDING",
-        inputPayload: {
-          userMessage,
-          status: "USER_INPUT",
-          ...(options.runtimeMemoryOverride ? { runtimeMemoryOverride: options.runtimeMemoryOverride } : {}),
-        } as any,
+        inputPayload: rootInputPayload as any,
       },
     });
 
@@ -790,7 +850,8 @@ export class WorkflowRunner {
   private async prepareNodeTaskInput(task: any, node: any, workflowId: string) {
     const runtimeMemory = task.inputPayload?.runtimeMemoryOverride as RuntimeMemoryOverride | undefined;
     const builder = node.config?.inputBuilder as NodeInputBuilderConfig | undefined;
-    if (!runtimeMemory?.payload && !builder?.collectFields) return task;
+    const workflowWorkingDirectory = await this.workflowWorkingDirectory(workflowId);
+    if (!runtimeMemory?.payload && !builder?.collectFields && !workflowWorkingDirectory) return task;
 
     let collected: any = {};
     const collectors = builder?.collectFields
@@ -819,12 +880,13 @@ export class WorkflowRunner {
       ? (runtimeMemory.mergeMode || "replace_payload")
       : (builder?.mergeMode || "merge_top_level");
     const targetKey = runtimeMemory?.targetKey || builder?.targetKey || "inputBuilder";
-    const preparedPayload =
+    const mergedPayload =
       mergeMode === "replace_payload"
         ? collected
         : mergeMode === "under_key"
           ? { ...inputPayload, [targetKey]: collected }
           : { ...inputPayload, ...collected };
+    const preparedPayload = applyWorkflowWorkingDirectory(mergedPayload, workflowWorkingDirectory);
 
     const inputBuilderLog = await writeTaskOutputFile(this.sessionId, {
       turn: 0,
@@ -902,7 +964,7 @@ export class WorkflowRunner {
       (finalPayload as any).aeSnapshot = incomingAeSnapshot;
     }
     const inputPayload = task.inputPayload && typeof task.inputPayload === "object" ? task.inputPayload : {};
-    for (const key of ["sourceItem", "fanOutIndex", "fanOutCount", "selectedPath"]) {
+    for (const key of ["sourceItem", "fanOutIndex", "fanOutCount", "selectedPath", "workingDirectory", "working_directory", "outputFolder", "output_folder"]) {
       if ((inputPayload as any)[key] !== undefined && (finalPayload as any)[key] === undefined) {
         (finalPayload as any)[key] = (inputPayload as any)[key];
       }
@@ -1064,6 +1126,11 @@ export class WorkflowRunner {
       data: result.data,
       artifacts: result.artifacts,
     };
+    for (const key of ["workingDirectory", "working_directory", "outputFolder", "output_folder"]) {
+      if ((inputPayload as any)[key] !== undefined && (finalPayload as any)[key] === undefined) {
+        (finalPayload as any)[key] = (inputPayload as any)[key];
+      }
+    }
 
     const outputFile = await writeTaskOutputFile(this.sessionId, {
       turn: 0,

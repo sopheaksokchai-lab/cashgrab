@@ -18,6 +18,46 @@ const artifactOperations = new Set(["", "NONE", "EXTRACT_ROWS_CSV", "MERGE_ROWS_
 const artifactInputTypes = new Set(["", "AUTO", "CSV_BLOCKS", "JSON_ARRAY", "TEXT"]);
 const alwaysRule = { field: "output", operator: "ALWAYS", value: "ANY_OUTPUT" };
 const organizationTypes = ["HOLDING_COMPANY", "COMPANY", "UNIT", "TEAM"];
+const WORKFLOW_CONFIG_START = "<!-- CASHGRAB_WORKFLOW_CONFIG";
+const WORKFLOW_CONFIG_END = "CASHGRAB_WORKFLOW_CONFIG -->";
+const WORKFLOW_CONFIG_RE = /<!-- CASHGRAB_WORKFLOW_CONFIG\s*([\s\S]*?)\s*CASHGRAB_WORKFLOW_CONFIG -->/m;
+
+function extractWorkflowConfig(description?: string | null) {
+  const match = String(description ?? "").match(WORKFLOW_CONFIG_RE);
+  if (!match) return {};
+  try {
+    const parsed = JSON.parse(match[1]);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function stripWorkflowConfig(description?: string | null) {
+  return String(description ?? "").replace(WORKFLOW_CONFIG_RE, "").trim();
+}
+
+function withWorkflowConfig(description: string | null | undefined, patch: Record<string, any>) {
+  const baseDescription = stripWorkflowConfig(description);
+  const current = extractWorkflowConfig(description);
+  const next = { ...current, ...patch };
+  for (const key of Object.keys(next)) {
+    if (next[key] === undefined || next[key] === null || next[key] === "") delete next[key];
+  }
+  const configBlock = Object.keys(next).length
+    ? "\n\n" + WORKFLOW_CONFIG_START + "\n" + JSON.stringify(next, null, 2) + "\n" + WORKFLOW_CONFIG_END
+    : "";
+  return baseDescription + configBlock;
+}
+
+function workflowResponse(workflow: any) {
+  const config = extractWorkflowConfig(workflow.description);
+  return {
+    ...workflow,
+    description: stripWorkflowConfig(workflow.description),
+    workingDirectory: typeof config.workingDirectory === "string" ? config.workingDirectory : "",
+  };
+}
 
 function openFolder(folderPath: string) {
   if (process.platform === "win32") {
@@ -255,9 +295,9 @@ function agentPayload(body: any, partial = false) {
   return data;
 }
 
-function workflowPayload(body: any, partial = false) {
+function workflowPayload(body: any, partial = false, existingDescription?: string | null) {
   const data: any = {};
-  const allowed = ["name", "description", "mode", "isActive"];
+  const allowed = ["name", "description", "mode", "isActive", "workingDirectory"];
   for (const key of allowed) {
     if (body[key] !== undefined) data[key] = body[key];
   }
@@ -267,6 +307,12 @@ function workflowPayload(body: any, partial = false) {
     data.name = data.name.trim();
   }
   if (data.description !== undefined) data.description = String(data.description);
+  if (data.workingDirectory !== undefined) {
+    const workingDirectory = String(data.workingDirectory || "").trim();
+    const descriptionBase = data.description !== undefined ? data.description : existingDescription;
+    data.description = withWorkflowConfig(descriptionBase, { workingDirectory });
+    delete data.workingDirectory;
+  }
   if (!partial || data.mode !== undefined) {
     if (data.mode === undefined) data.mode = WorkflowMode.JOB;
     if (!workflowModes.has(data.mode)) throw new Error("Invalid workflow mode.");
@@ -772,14 +818,14 @@ adminRouter.post("/script-import", async (req, res) => {
 
 adminRouter.get("/workflows", async (_req, res) => {
   const workflows = await prisma.workflow.findMany({ orderBy: [{ isActive: "desc" }, { name: "asc" }] });
-  res.json({ workflows });
+  res.json({ workflows: workflows.map(workflowResponse) });
 });
 
 adminRouter.post("/workflows", async (req, res) => {
   try {
     const workflow = await prisma.workflow.create({ data: workflowPayload(req.body) });
     await logAppEvent("ADMIN_WORKFLOW_CREATED", { workflowId: workflow.id, name: workflow.name });
-    res.status(201).json({ workflow });
+    res.status(201).json({ workflow: workflowResponse(workflow) });
   } catch (error: any) {
     res.status(400).json({ error: error.message ?? "Unable to create workflow." });
   }
@@ -787,9 +833,10 @@ adminRouter.post("/workflows", async (req, res) => {
 
 adminRouter.patch("/workflows/:id", async (req, res) => {
   try {
-    const workflow = await prisma.workflow.update({ where: { id: req.params.id }, data: workflowPayload(req.body, true) });
+    const existing = await prisma.workflow.findUnique({ where: { id: req.params.id } });
+    const workflow = await prisma.workflow.update({ where: { id: req.params.id }, data: workflowPayload(req.body, true, existing?.description) });
     await logAppEvent("ADMIN_WORKFLOW_UPDATED", { workflowId: workflow.id, name: workflow.name });
-    res.json({ workflow });
+    res.json({ workflow: workflowResponse(workflow) });
   } catch (error: any) {
     res.status(400).json({ error: error.message ?? "Unable to update workflow." });
   }

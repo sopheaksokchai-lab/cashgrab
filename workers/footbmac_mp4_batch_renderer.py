@@ -277,6 +277,21 @@ def load_layout_positions(layout: dict[str, Any]) -> dict[int, dict[str, float]]
     return positions
 
 
+def load_layout_targets(layout: dict[str, Any]) -> dict[str, dict[str, float]]:
+    targets: dict[str, dict[str, float]] = {}
+    for item in layout.get("ball_targets") or layout.get("ballTargets") or []:
+        if not isinstance(item, dict):
+            continue
+        target_id = first_string(item.get("id"), item.get("name"), item.get("layer"))
+        if not target_id:
+            continue
+        targets[target_id] = {
+            "x": to_float(item.get("x"), 0.0),
+            "y": to_float(item.get("y"), 0.0),
+        }
+    return targets
+
+
 def load_movements(path: Path | None, default_duration: float) -> tuple[list[dict[str, Any]], float]:
     if not path or not path.exists():
         return [], default_duration
@@ -288,6 +303,9 @@ def load_movements(path: Path | None, default_duration: float) -> tuple[list[dic
     duration = to_float(data.get("duration"), default_duration)
     for row in rows:
         duration = max(duration, to_float(row.get("t1") or row.get("end"), duration))
+        for point in as_list(row.get("path")):
+            if isinstance(point, dict):
+                duration = max(duration, to_float(point.get("t"), duration))
     return rows, duration
 
 
@@ -300,6 +318,28 @@ def load_movement_json(path: Path | None) -> dict[str, Any]:
 def load_ball_track(layout: dict[str, Any], movement_data: dict[str, Any], default_duration: float) -> tuple[dict[str, float] | None, list[dict[str, Any]], float, bool, int]:
     ball = movement_data.get("ball") if isinstance(movement_data.get("ball"), dict) else {}
     layout_ball = layout.get("ball") if isinstance(layout.get("ball"), dict) else {}
+    marker_rows = as_list(movement_data.get("ballMarkers")) or as_list(movement_data.get("ball_markers"))
+    if marker_rows:
+        markers: list[dict[str, Any]] = []
+        duration = default_duration
+        pass_duration = to_float(movement_data.get("ballPassDuration") or movement_data.get("ball_pass_duration"), 0.25)
+        for row in marker_rows:
+            if not isinstance(row, dict):
+                continue
+            comment = first_string(row.get("comment"), row.get("target"), row.get("layer"))
+            if not comment:
+                continue
+            marker_time = to_float(row.get("time") if row.get("time") is not None else row.get("t"), 0.0)
+            markers.append({
+                "marker": True,
+                "time": marker_time,
+                "comment": comment,
+                "label": row.get("label"),
+                "passDuration": pass_duration,
+            })
+            duration = max(duration, marker_time)
+        markers.sort(key=lambda item: item["time"])
+        return None, markers, duration, bool(ball.get("visible", True)), to_int(ball.get("size") or layout_ball.get("size"), 54)
     visible = bool(ball.get("visible", layout_ball.get("visible", False)))
     if not visible and not ball:
         return None, [], default_duration, False, to_int(layout_ball.get("size"), 34)
@@ -346,6 +386,38 @@ def positions_at_time(base: dict[int, dict[str, float]], movements: list[dict[st
         slot = normalize_slot(movement.get("slot"))
         if slot is None or slot not in positions:
             continue
+        path = [point for point in as_list(movement.get("path")) if isinstance(point, dict)]
+        if path:
+            points = sorted(
+                [
+                    {
+                        "x": to_float(point.get("x"), base[slot]["x"]),
+                        "y": to_float(point.get("y"), base[slot]["y"]),
+                        "t": to_float(point.get("t"), 0.0),
+                    }
+                    for point in path
+                ],
+                key=lambda item: item["t"],
+            )
+            if not points:
+                continue
+            if seconds <= points[0]["t"]:
+                positions[slot]["x"] = points[0]["x"]
+                positions[slot]["y"] = points[0]["y"]
+                continue
+            if seconds >= points[-1]["t"]:
+                positions[slot]["x"] = points[-1]["x"]
+                positions[slot]["y"] = points[-1]["y"]
+                continue
+            for index in range(len(points) - 1):
+                start = points[index]
+                end = points[index + 1]
+                if start["t"] <= seconds <= end["t"]:
+                    progress = ease((seconds - start["t"]) / max(0.01, end["t"] - start["t"]), easing)
+                    positions[slot]["x"] = start["x"] + (end["x"] - start["x"]) * progress
+                    positions[slot]["y"] = start["y"] + (end["y"] - start["y"]) * progress
+                    break
+            continue
         t0 = to_float(first_value(movement.get("t0"), movement.get("start")), 0.0)
         t1 = to_float(first_value(movement.get("t1"), movement.get("end")), t0 + 0.01)
         if seconds <= t0:
@@ -366,7 +438,50 @@ def positions_at_time(base: dict[int, dict[str, float]], movements: list[dict[st
     return positions
 
 
-def ball_at_time(start: dict[str, float] | None, movements: list[dict[str, Any]], seconds: float, easing: str) -> dict[str, float] | None:
+def ball_target_position(comment: str, positions: dict[int, dict[str, float]], targets: dict[str, dict[str, float]]) -> dict[str, float] | None:
+    slot_match = re.search(r"\bslot[_\s-]*(\d{1,2})\b", str(comment), re.IGNORECASE)
+    if slot_match:
+        slot = normalize_slot(slot_match.group(1))
+        if slot is not None and slot in positions:
+            return {"x": positions[slot]["x"], "y": positions[slot]["y"]}
+    if comment in targets:
+        return dict(targets[comment])
+    return None
+
+
+def marker_ball_at_time(markers: list[dict[str, Any]], seconds: float, positions: dict[int, dict[str, float]], targets: dict[str, dict[str, float]]) -> dict[str, float] | None:
+    if not markers:
+        return None
+    idx = 0
+    for marker_index, marker in enumerate(markers):
+        if seconds >= to_float(marker.get("time"), 0.0):
+            idx = marker_index
+    if idx >= len(markers) - 1:
+        return ball_target_position(first_string(markers[-1].get("comment")), positions, targets)
+
+    current_marker = markers[max(idx, 0)]
+    next_marker = markers[idx + 1]
+    arrive_time = to_float(next_marker.get("time"), 0.0)
+    pass_duration = max(0.01, to_float(next_marker.get("passDuration"), 0.25))
+    leave_time = arrive_time - pass_duration
+    from_pos = ball_target_position(first_string(current_marker.get("comment")), positions, targets)
+    to_pos = ball_target_position(first_string(next_marker.get("comment")), positions, targets)
+    if from_pos is None:
+        return to_pos
+    if to_pos is None:
+        return from_pos
+    if seconds < leave_time:
+        return from_pos
+    progress = ease((seconds - leave_time) / max(0.01, arrive_time - leave_time), "easeInOutCubic")
+    return {
+        "x": from_pos["x"] + (to_pos["x"] - from_pos["x"]) * progress,
+        "y": from_pos["y"] + (to_pos["y"] - from_pos["y"]) * progress,
+    }
+
+
+def ball_at_time(start: dict[str, float] | None, movements: list[dict[str, Any]], seconds: float, easing: str, positions: dict[int, dict[str, float]] | None = None, targets: dict[str, dict[str, float]] | None = None) -> dict[str, float] | None:
+    if movements and movements[0].get("marker"):
+        return marker_ball_at_time(movements, seconds, positions or {}, targets or {})
     if start is None:
         return None
     current = dict(start)
@@ -472,6 +587,7 @@ def render_scene(
     base = load_layout_positions(layout)
     if not base:
         raise ValueError(f"No player positions found in {layout_path}")
+    layout_targets = load_layout_targets(layout)
     movement_data = load_movement_json(movement_path)
     movements, movement_duration = load_movements(movement_path, default_movement_duration)
     ball_start, ball_movements, ball_duration, ball_visible, ball_size = load_ball_track(layout, movement_data, default_movement_duration)
@@ -504,7 +620,7 @@ def render_scene(
         for frame in range(frame_count):
             seconds = frame / fps
             positions = positions_at_time(base, movements, seconds, easing) if animated else base
-            ball_pos = ball_at_time(ball_start, ball_movements, seconds, easing) if ball_visible else None
+            ball_pos = ball_at_time(ball_start, ball_movements, seconds, easing, positions, layout_targets) if ball_visible else None
             process.stdin.write(render_frame(background, icons, positions, ball_pos, ball_size, supersampling, width, height, icon_resampling, ball_asset).tobytes())
         process.stdin.close()
         stderr = process.stderr.read().decode("utf-8", errors="replace") if process.stderr else ""

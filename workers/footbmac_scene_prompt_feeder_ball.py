@@ -303,8 +303,44 @@ def compact_scene_context(scene_context: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def parse_fixture_teams(fixture_name: str) -> tuple[str, str]:
+    match = re.match(r"^\s*(.*?)\s+v(?:s\.?|ersus)?\s+(.*?)\s*$", fixture_name, re.IGNORECASE)
+    if not match:
+        return "", ""
+    return match.group(1).strip(), match.group(2).strip()
+
+
+def team_names_from_working_dir(working_dir: Path) -> tuple[str, str]:
+    assets_path = working_dir / "footbmac_assets_result.json"
+    if assets_path.exists():
+        try:
+            assets = read_json_file(assets_path)
+        except (OSError, json.JSONDecodeError):
+            assets = {}
+        normalized = assets.get("normalizedInput") if isinstance(assets.get("normalizedInput"), dict) else {}
+        explicit_home = first_string(assets.get("homeTeam"), assets.get("home_team"), normalized.get("homeTeam"), normalized.get("home_team"))
+        explicit_away = first_string(assets.get("awayTeam"), assets.get("away_team"), normalized.get("awayTeam"), normalized.get("away_team"))
+        if explicit_home and explicit_away:
+            return explicit_home, explicit_away
+        home, away = parse_fixture_teams(first_string(assets.get("fixtureName"), assets.get("Fixture"), normalized.get("matchfixture"), normalized.get("Fixture")))
+        if home and away:
+            return home, away
+    return "", ""
+
+
+def team_side_map_from_working_dir(working_dir: Path) -> str:
+    home_team, away_team = team_names_from_working_dir(working_dir)
+    home_label = home_team or "unknown home team"
+    away_label = away_team or "unknown away team"
+    return "\n".join([
+        f"home team = {home_label}, slots 1-11",
+        f"away team = {away_label}, slots 12-22",
+    ])
+
+
 def player_slot_map_from_working_dir(working_dir: Path) -> str:
-    rows: list[tuple[int, str]] = []
+    rows: list[tuple[int, str, str, str]] = []
+    home_team, away_team = team_names_from_working_dir(working_dir)
     for path in working_dir.glob("player_*.png"):
         match = re.match(r"player_(\d+)_([\s\S]+)\.png$", path.name, re.IGNORECASE)
         if not match:
@@ -312,9 +348,11 @@ def player_slot_map_from_working_dir(working_dir: Path) -> str:
         slot = to_int(match.group(1), 0)
         name = match.group(2).replace("_", " ").strip()
         if slot and name:
-            rows.append((slot, name))
+            team = "home" if slot <= 11 else "away"
+            team_name = home_team if team == "home" else away_team
+            rows.append((slot, team, team_name or team, name))
     rows.sort(key=lambda row: row[0])
-    return "\n".join(f"slot {slot}: {name}" for slot, name in rows)
+    return "\n".join(f"slot {slot}: team={team}, teamName={team_name}, player={name}" for slot, team, team_name, name in rows)
 
 
 def extract_scene_block(text: str, scene_index: int) -> str:
@@ -422,6 +460,10 @@ movement:
 
 Do not output JSON here. Do not skip scenes. If a scene has no obvious ball action, keep the ball owned by the most logical player and write a short hold/circulation movement.
 
+TEAM SIDE MAP:
+Use this as authoritative for which real team each slot belongs to.
+{team_side_map_from_working_dir(working_dir)}
+
 PLAYER SLOT MAP:
 {player_slot_map_from_working_dir(working_dir)}
 
@@ -458,6 +500,10 @@ This is the main prompt. Animate the ball according to this section. The rest is
 {input_data["ballPlannerOutput"]}
 
 Generate ONLY ball animation JSON for Scene {input_data["sceneIndex"]} of {input_data["sceneCount"]}: {input_data["sceneLabel"]}.
+
+TEAM SIDE MAP:
+Use this as authoritative for which real team each slot belongs to.
+{input_data["teamSideMap"]}
 
 PLAYER SLOT MAP:
 {input_data["playerSlotMap"]}
@@ -506,6 +552,7 @@ def make_prompt(payload: dict[str, Any], working_dir: Path) -> dict[str, Any]:
         "sceneContext": stringify(compact_context),
         "sourceBasePosition": first_string(scene_context.get("basePosition"), layout.get("scene_description")),
         "sourceMovement": first_string(scene_context.get("movement")),
+        "teamSideMap": team_side_map_from_working_dir(working_dir),
         "playerSlotMap": player_slot_map_from_working_dir(working_dir),
         "ballPlannerOutput": ball_planner_output_from_payload(payload, scene_index),
         "layoutJson": stringify(layout),
@@ -564,6 +611,123 @@ def find_ball_plan(payload: dict[str, Any]) -> dict[str, Any]:
     return {}
 
 
+def find_ball_marker_plan(payload: dict[str, Any]) -> dict[str, Any]:
+    for candidate in payload_candidates(payload):
+        if not isinstance(candidate, dict):
+            continue
+        if isinstance(candidate.get("scenes"), list):
+            return candidate
+        if isinstance(candidate.get("ballScenes"), list):
+            return {"schemaVersion": candidate.get("schemaVersion"), "scenes": candidate.get("ballScenes")}
+        if isinstance(candidate.get("ball_markers"), list) or isinstance(candidate.get("ballMarkers"), list):
+            return {"schemaVersion": candidate.get("schemaVersion"), "scenes": [candidate]}
+    return {}
+
+
+def normalize_target(value: Any) -> str:
+    if isinstance(value, int) and 1 <= value <= 22:
+        return f"slot_{value}"
+    text = first_string(value)
+    if not text:
+        return ""
+    slot_match = re.search(r"\bslot[_\s-]*(\d{1,2})\b", text, re.IGNORECASE)
+    if slot_match:
+        slot = to_int(slot_match.group(1), 0)
+        if 1 <= slot <= 22:
+            return f"slot_{slot}"
+    if re.fullmatch(r"\d{1,2}", text.strip()):
+        slot = to_int(text, 0)
+        if 1 <= slot <= 22:
+            return f"slot_{slot}"
+    cleaned = text.strip().lower()
+    cleaned = cleaned.replace(" ", "_").replace("-", "_")
+    cleaned = re.sub(r"[^a-z0-9_]+", "", cleaned)
+    aliases = {
+        "center_spot": "kickoff_spot",
+        "centre_spot": "kickoff_spot",
+        "kick_off_spot": "kickoff_spot",
+        "kickoff": "kickoff_spot",
+        "away_goal": "away_goal_back",
+        "home_goal": "home_goal_back",
+        "goal_line": "away_goal_back",
+        "goalline": "away_goal_back",
+        "net": "away_goal_back",
+        "away_net": "away_goal_back",
+        "home_net": "home_goal_back",
+        "away_penalty": "away_penalty_spot",
+        "home_penalty": "home_penalty_spot",
+        "top_left": "top_left_corner",
+        "top_right": "top_right_corner",
+        "bottom_left": "bottom_left_corner",
+        "bottom_right": "bottom_right_corner",
+    }
+    return aliases.get(cleaned, cleaned)
+
+
+def normalize_marker_time(value: Any, fallback: float = 0.0) -> float:
+    if isinstance(value, str):
+        match = re.search(r"-?\d+(?:\.\d+)?", value)
+        if match:
+            return round(to_float(match.group(0), fallback), 3)
+    return round(to_float(value, fallback), 3)
+
+
+def normalize_scene_markers(scene: dict[str, Any]) -> tuple[int, str, list[dict[str, Any]]]:
+    scene_index = to_int(scene.get("sceneIndex") or scene.get("scene_index") or scene.get("index"), 0)
+    scene_label = first_string(scene.get("sceneLabel"), scene.get("scene_label"), scene.get("label"), scene.get("title"), f"Scene {scene_index}")
+    base_target = normalize_target(
+        scene.get("basePosition")
+        or scene.get("base_position")
+        or scene.get("base")
+        or scene.get("start")
+        or scene.get("target")
+    )
+    rows = as_list(scene.get("markers")) or as_list(scene.get("ballMarkers")) or as_list(scene.get("ball_markers")) or as_list(scene.get("movements")) or as_list(scene.get("ballMovements")) or as_list(scene.get("ball_movements"))
+    markers: list[dict[str, Any]] = []
+    if base_target:
+        markers.append({
+            "time": 0.0,
+            "comment": base_target,
+            "label": first_string(scene.get("baseLabel"), scene.get("base_label"), "ball base position"),
+            "action": "base",
+        })
+    for index, row in enumerate(rows, start=1):
+        if not isinstance(row, dict):
+            continue
+        target = normalize_target(
+            row.get("target")
+            or row.get("targetNode")
+            or row.get("target_node")
+            or row.get("comment")
+            or row.get("layer")
+            or row.get("slot")
+            or row.get("targetSlot")
+            or row.get("target_slot")
+        )
+        if not target:
+            continue
+        time_value = row.get("time")
+        if time_value is None:
+            time_value = row.get("t")
+        if time_value is None:
+            time_value = row.get("t1")
+        if time_value is None:
+            time_value = row.get("arriveTime") or row.get("arrive_time")
+        markers.append({
+            "time": normalize_marker_time(time_value, float(index)),
+            "comment": target,
+            "label": first_string(row.get("label"), row.get("description"), row.get("action"), f"ball marker {index}"),
+            "action": first_string(row.get("action"), row.get("type"), ""),
+        })
+    markers.sort(key=lambda item: item["time"])
+    deduped: list[dict[str, Any]] = []
+    for marker in markers:
+        if deduped and abs(deduped[-1]["time"] - marker["time"]) < 0.001 and deduped[-1]["comment"] == marker["comment"]:
+            continue
+        deduped.append(marker)
+    return scene_index, scene_label, deduped
+
+
 def normalize_ball_plan(plan: dict[str, Any]) -> dict[str, Any]:
     ball = plan.get("ball") if isinstance(plan.get("ball"), dict) else {}
     rows = as_list(ball.get("movements")) or as_list(plan.get("ball_movements")) or as_list(plan.get("ballMovements"))
@@ -592,7 +756,75 @@ def normalize_ball_plan(plan: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def apply_ball_markers(payload: dict[str, Any], working_dir: Path, plan: dict[str, Any]) -> dict[str, Any]:
+    pairs = scene_pairs_from_files(working_dir)
+    pair_by_index = {to_int(pair.get("sceneIndex"), 0): pair for pair in pairs}
+    applied: list[dict[str, Any]] = []
+    skipped: list[dict[str, Any]] = []
+    for scene in as_list(plan.get("scenes")):
+        if not isinstance(scene, dict):
+            continue
+        scene_index, scene_label, markers = normalize_scene_markers(scene)
+        pair = pair_by_index.get(scene_index)
+        if not pair:
+            skipped.append({"sceneIndex": scene_index, "sceneLabel": scene_label, "reason": "no matching scene pair"})
+            continue
+        layout_path = Path(first_string(pair.get("layoutJsonPath"))).resolve()
+        movement_value = first_string(pair.get("movementJsonPath"))
+        movement_path = Path(movement_value).resolve() if movement_value else infer_movement_path(working_dir, layout_path, scene_index)
+        if movement_path.exists():
+            movement_json = read_json_file(movement_path)
+        else:
+            movement_json = {
+                "schemaVersion": "footbmac.movement.v1",
+                "id": f"scene_{scene_index:02d}_movement",
+                "name": f"Scene {scene_index:02d} movement - {scene_label}",
+                "duration": 2.5,
+                "source": "FootBMac Ball Marker Apply",
+                "sceneIndex": scene_index,
+                "sceneLabel": scene_label,
+                "movements": [],
+                "passes": [],
+            }
+        movement_json["ballMarkers"] = markers
+        movement_json["ballPassDuration"] = to_float(plan.get("passDuration") or plan.get("pass_duration"), 0.25)
+        movement_json["ball"] = {
+            "schemaVersion": "footbmac.ballMarkers.v1",
+            "visible": bool(plan.get("visible", True)),
+            "size": to_int(plan.get("size"), 54),
+            "markerDriven": True,
+            "updatedAt": datetime.now(timezone.utc).isoformat(),
+        }
+        write_json_file(movement_path, movement_json)
+        applied.append({
+            "sceneIndex": scene_index,
+            "sceneLabel": scene_label,
+            "layoutJsonPath": str(layout_path),
+            "movementJsonPath": str(movement_path),
+            "markerCount": len(markers),
+        })
+    if not applied:
+        raise SystemExit("No all-scene ball marker JSON was found in Ball JSON Maker output.")
+    return {
+        "status": "BALL_MARKERS_APPLIED",
+        "message": "Ball marker instructions were merged into all matching scene movement JSON files.",
+        "workingDirectory": str(working_dir),
+        "sceneCount": len(pairs),
+        "appliedCount": len(applied),
+        "skippedCount": len(skipped),
+        "allBallApplied": len(applied) >= len(pairs) if pairs else False,
+        "isFinalScene": True,
+        "applied": applied,
+        "skipped": skipped,
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+
+
 def apply_ball(payload: dict[str, Any], working_dir: Path) -> dict[str, Any]:
+    marker_plan = find_ball_marker_plan(payload)
+    if marker_plan:
+        return apply_ball_markers(payload, working_dir, marker_plan)
+
     source_item = source_item_from_payload(payload)
     scene_index = to_int(source_item.get("sceneIndex"), 0)
     scene_count = to_int(source_item.get("sceneCount"), scene_index)

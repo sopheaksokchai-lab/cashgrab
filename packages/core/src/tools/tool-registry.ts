@@ -159,21 +159,22 @@ export const BOARDROOM_TOOLS: BoardroomTool[] = [
     parameters: objectSchema({
       workingDirectory: { type: "string", description: "FootbMac working folder. Blank uses FootbMac Working Dir\\session_<session id>." },
       outputFolder: { type: "string", description: "FootbMac working folder alias." },
+      mode: { type: "string", enum: ["prompt", "scene_objects"], description: "prompt creates old per-scene text prompts; scene_objects passes only scene_title, description, starting_position, ending_position JSON objects." },
       coordinateContext: { type: "string", description: "Optional coordinate and slot-mapping context to include in every per-scene prompt." },
       pythonCommand: { type: "string", description: "Optional Python executable name/path. Defaults to python." },
     }),
   },
   {
     id: "footbmac_scene_prompt_feeder_ball",
-    label: "FootbMac Scene Prompt Feeder Ball",
-    description: "Create ball-only scene prompts after layout/movement JSON exists, then merge returned ball JSON into each scene movement file.",
-    parameters: objectSchema({
-      workingDirectory: { type: "string", description: "FootbMac working folder. Blank uses FootbMac Working Dir\\session_<session id>." },
-      outputFolder: { type: "string", description: "FootbMac working folder alias." },
-      mode: { type: "string", enum: ["plan", "prompt", "prompt_all", "apply"], description: "plan creates the all-scene ball-planner prompt; prompt creates one ball JSON-maker prompt; prompt_all creates one prompt per scene; apply merges returned ball JSON into scene movement JSON." },
-      pythonCommand: { type: "string", description: "Optional Python executable name/path. Defaults to python." },
-    }),
-  },
+      label: "FootbMac Scene Prompt Feeder Ball",
+      description: "Create ball-only scene prompts after layout/movement JSON exists, or merge all-scene marker-based ball JSON into scene movement files.",
+      parameters: objectSchema({
+        workingDirectory: { type: "string", description: "FootbMac working folder. Blank uses FootbMac Working Dir\\session_<session id>." },
+        outputFolder: { type: "string", description: "FootbMac working folder alias." },
+        mode: { type: "string", enum: ["plan", "prompt", "prompt_all", "apply"], description: "plan creates the all-scene ball-planner prompt; prompt/prompt_all are legacy per-scene prompt modes; apply merges all-scene ballMarkers into movement JSON." },
+        pythonCommand: { type: "string", description: "Optional Python executable name/path. Defaults to python." },
+      }),
+    },
   {
     id: "footbmac_scene_pair_splitter",
     label: "FootbMac Scene Pair Splitter",
@@ -181,6 +182,7 @@ export const BOARDROOM_TOOLS: BoardroomTool[] = [
     parameters: objectSchema({
       workingDirectory: { type: "string", description: "FootbMac working folder. Blank uses FootbMac Working Dir\\session_<session id>." },
       outputFolder: { type: "string", description: "FootbMac working folder alias." },
+      mode: { type: "string", enum: ["base_positions", "start_end"], description: "base_positions uses old base_positions/movements input; start_end writes starting_position as layout and middle-motion JSON as movement." },
       movementDuration: { type: "number", description: "Default duration for each per-scene movement JSON. Defaults to 2.5 seconds." },
       pythonCommand: { type: "string", description: "Optional Python executable name/path. Defaults to python." },
     }),

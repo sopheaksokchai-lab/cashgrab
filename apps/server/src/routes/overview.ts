@@ -3,6 +3,32 @@ import { prisma } from "@repo/database";
 
 export const overviewRouter = Router();
 
+const WORKFLOW_CONFIG_RE = /<!-- CASHGRAB_WORKFLOW_CONFIG\s*([\s\S]*?)\s*CASHGRAB_WORKFLOW_CONFIG -->/m;
+
+function extractWorkflowConfig(description?: string | null) {
+  const match = String(description ?? "").match(WORKFLOW_CONFIG_RE);
+  if (!match) return {};
+  try {
+    const parsed = JSON.parse(match[1]);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function stripWorkflowConfig(description?: string | null) {
+  return String(description ?? "").replace(WORKFLOW_CONFIG_RE, "").trim();
+}
+
+function workflowResponse(workflow: any) {
+  const config = extractWorkflowConfig(workflow.description);
+  return {
+    ...workflow,
+    description: stripWorkflowConfig(workflow.description),
+    workingDirectory: typeof config.workingDirectory === "string" ? config.workingDirectory : "",
+  };
+}
+
 /**
  * AGENTS — the roster with computed status: an agent that produced a ledger
  * event in the last 20 seconds shows BUSY, otherwise IDLE.
@@ -70,7 +96,7 @@ overviewRouter.get("/workflows", async (_req, res) => {
       where: { isActive: true },
       orderBy: [{ name: "asc" }],
     });
-    res.json(workflows);
+    res.json(workflows.map(workflowResponse));
   } catch (error) {
     console.error("Failed to load workflows", error);
     res.json([]);

@@ -569,6 +569,8 @@ async function runFootbMacScenePromptFeeder(args: any, context: ToolExecutionCon
     nestedData.coordinate_context,
   );
   if (coordinateContext) workerArgs.push("--coordinate-context", coordinateContext);
+  const mode = firstString(args?.mode, args?.feederMode, inputData.mode, inputData.feederMode, nestedData.mode, nestedData.feederMode);
+  if (mode) workerArgs.push("--mode", mode);
   return runPythonJsonWorker("footbmac_scene_prompt_feeder.py", workerArgs, args);
 }
 
@@ -638,9 +640,16 @@ async function runFootbMacScenePairSplitter(args: any, context: ToolExecutionCon
     workingDirectory,
     "--movement-duration",
     String(args?.movementDuration || args?.movement_duration || inputData.movementDuration || 2.5),
-    "--input-json",
-    JSON.stringify({ ...inputPayload, ...args, workingDirectory, workflowBranchKey: context.branchKey }),
   ];
+  const inputFile = await writeWorkerInputFile(
+    workingDirectory,
+    "footbmac_scene_pair_splitter",
+    { ...inputPayload, ...args, workingDirectory, workflowBranchKey: context.branchKey },
+    context
+  );
+  workerArgs.push("--input-json-file", inputFile);
+  const mode = firstString(args?.mode, args?.splitterMode, inputData.mode, inputData.splitterMode, nestedData.mode, nestedData.splitterMode);
+  if (mode) workerArgs.push("--mode", mode);
   return runPythonJsonWorker("footbmac_scene_pair_splitter.py", workerArgs, args);
 }
 

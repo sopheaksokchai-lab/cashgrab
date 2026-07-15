@@ -28,6 +28,85 @@ def read_json_input(value: str = "", file_path: str = "") -> dict[str, Any]:
     return read_json_arg(value)
 
 
+def parse_json_object_from_text(value: Any) -> dict[str, Any]:
+    if not isinstance(value, str) or not value.strip():
+        return {}
+    text = value.strip()
+    candidates = [text]
+    fence = re.search(r"```(?:json)?\s*([\s\S]*?)```", text, re.IGNORECASE)
+    if fence:
+        candidates.append(fence.group(1).strip())
+    start = text.find("{")
+    end = text.rfind("}")
+    if start >= 0 and end > start:
+        candidates.append(text[start : end + 1])
+    for candidate in candidates:
+        try:
+            parsed = json.loads(candidate)
+            if isinstance(parsed, dict):
+                return parsed
+        except json.JSONDecodeError:
+            continue
+    return {}
+
+
+def parse_complete_scene_objects_from_text(value: Any) -> dict[str, Any]:
+    if not isinstance(value, str) or not value.strip():
+        return {}
+
+    text = value.strip()
+    fence = re.search(r"```(?:json)?\s*([\s\S]*?)```", text, re.IGNORECASE)
+    if fence:
+        text = fence.group(1).strip()
+
+    scenes_match = re.search(r'"scenes"\s*:\s*\[', text)
+    if not scenes_match:
+        return {}
+
+    scenes: list[dict[str, Any]] = []
+    index = scenes_match.end()
+    depth = 0
+    object_start = -1
+    in_string = False
+    escape = False
+
+    while index < len(text):
+        char = text[index]
+        if in_string:
+            if escape:
+                escape = False
+            elif char == "\\":
+                escape = True
+            elif char == '"':
+                in_string = False
+            index += 1
+            continue
+
+        if char == '"':
+            in_string = True
+        elif char == "{":
+            if depth == 0:
+                object_start = index
+            depth += 1
+        elif char == "}":
+            if depth > 0:
+                depth -= 1
+                if depth == 0 and object_start >= 0:
+                    candidate = text[object_start : index + 1]
+                    try:
+                        parsed = json.loads(candidate)
+                    except json.JSONDecodeError:
+                        parsed = None
+                    if isinstance(parsed, dict):
+                        scenes.append(parsed)
+                    object_start = -1
+        elif char == "]" and depth == 0:
+            break
+        index += 1
+
+    return {"scenes": scenes} if scenes else {}
+
+
 def first_string(*values: Any) -> str:
     for value in values:
         if isinstance(value, str) and value.strip():
@@ -94,6 +173,104 @@ def best_scene_text(payload: dict[str, Any]) -> str:
         reverse=True,
     )
     return scored[0]
+
+
+def scene_position_payload(payload: dict[str, Any]) -> dict[str, Any]:
+    input_payload = payload.get("inputPayload") if isinstance(payload.get("inputPayload"), dict) else {}
+    data = payload.get("data") if isinstance(payload.get("data"), dict) else {}
+    content_obj = payload.get("content") if isinstance(payload.get("content"), dict) else {}
+    input_data = input_payload.get("data") if isinstance(input_payload.get("data"), dict) else {}
+    input_content_obj = input_payload.get("content") if isinstance(input_payload.get("content"), dict) else {}
+    previous = input_payload.get("previousPayload") if isinstance(input_payload.get("previousPayload"), dict) else {}
+    candidates = [
+        payload,
+        data,
+        content_obj,
+        input_payload,
+        input_data,
+        input_content_obj,
+        previous,
+        parse_json_object_from_text(payload.get("raw")),
+        parse_json_object_from_text(payload.get("content")),
+        parse_json_object_from_text(payload.get("message")),
+        parse_json_object_from_text(payload.get("finalMessage")),
+        parse_json_object_from_text(input_payload.get("raw")),
+        parse_json_object_from_text(input_payload.get("content")),
+        parse_json_object_from_text(input_payload.get("message")),
+        parse_json_object_from_text(input_payload.get("finalMessage")),
+        parse_complete_scene_objects_from_text(payload.get("raw")),
+        parse_complete_scene_objects_from_text(payload.get("content")),
+        parse_complete_scene_objects_from_text(payload.get("message")),
+        parse_complete_scene_objects_from_text(payload.get("finalMessage")),
+        parse_complete_scene_objects_from_text(input_payload.get("raw")),
+        parse_complete_scene_objects_from_text(input_payload.get("content")),
+        parse_complete_scene_objects_from_text(input_payload.get("message")),
+        parse_complete_scene_objects_from_text(input_payload.get("finalMessage")),
+    ]
+    for candidate in candidates:
+        if isinstance(candidate, dict) and isinstance(candidate.get("scenes"), list):
+            return candidate
+    return {}
+
+
+def compact_scene_object(scene: dict[str, Any], fallback_index: int) -> dict[str, Any]:
+    scene_number = scene.get("scene_number", scene.get("sceneIndex", scene.get("scene_index", fallback_index)))
+    scene_title = first_string(scene.get("scene_title"), scene.get("title"), scene.get("label"), f"Scene {scene_number}")
+    return {
+        "scene_title": scene_title,
+        "description": first_string(scene.get("description"), scene.get("scene_description")),
+        "starting_position": scene.get("starting_position") if isinstance(scene.get("starting_position"), dict) else {},
+        "ending_position": scene.get("ending_position") if isinstance(scene.get("ending_position"), dict) else {},
+    }
+
+
+def emit_scene_objects(payload: dict[str, Any], working_directory: Path, prompt_file_name: str) -> int:
+    source = scene_position_payload(payload)
+    scenes = source.get("scenes") if isinstance(source.get("scenes"), list) else []
+    scene_objects: list[dict[str, Any]] = []
+    for index, scene in enumerate(scenes, start=1):
+        if not isinstance(scene, dict):
+            continue
+        item = compact_scene_object(scene, index)
+        if not item["starting_position"] or not item["ending_position"]:
+            continue
+        scene_objects.append(item)
+    if not scene_objects:
+        raise SystemExit(json.dumps({
+            "status": "ERROR",
+            "message": "No scenes with starting_position and ending_position were found in Anthropic Test output.",
+            "workingDirectory": str(working_directory),
+        }, ensure_ascii=False))
+
+    object_dir = working_directory / "scene_objects"
+    object_dir.mkdir(parents=True, exist_ok=True)
+    prompts: list[dict[str, Any]] = []
+    for index, item in enumerate(scene_objects, start=1):
+        object_path = object_dir / f"{index:02d}_{sanitize_file_part(item['scene_title'], f'scene_{index:02d}')}.json"
+        object_path.write_text(json.dumps(item, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        prompts.append({
+            "id": f"scene_{index:02d}",
+            "sceneIndex": index,
+            "sceneCount": len(scene_objects),
+            "title": item["scene_title"],
+            "objectPath": str(object_path),
+            "content": item,
+        })
+
+    manifest = {
+        "status": "READY_SCENE_OBJECTS",
+        "message": "Scene planner output was split into per-scene JSON objects for the next agent.",
+        "workingDirectory": str(working_directory),
+        "sceneCount": len(scene_objects),
+        "promptCount": len(prompts),
+        "prompts": prompts,
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+    manifest_path = working_directory / prompt_file_name
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    manifest["manifestPath"] = str(manifest_path)
+    print(json.dumps(manifest, ensure_ascii=False))
+    return 0
 
 
 def clean_label(value: str, fallback: str) -> str:
@@ -166,7 +343,14 @@ def prompt_for_scene(scene: dict[str, Any], scene_count: int, coordinate_context
         if not scene["hasMovement"]
         else "Convert only the described movement for this scene into movements_to_next_scene. Use absolute target x/y coordinates, not dx/dy."
     )
-    return f"""You are the FootBMac Animation JSON Maker.
+    return f"""MAIN SCENE REFERENCE - USE THIS ABOVE EVERYTHING ELSE
+Scene {scene["sceneIndex"]} base position:
+{scene["basePosition"]}
+
+Scene {scene["sceneIndex"]} movement:
+{scene["movement"]}
+
+You are the FootBMac Animation JSON Maker.
 
 Generate JSON for exactly ONE scene only: Scene {scene["sceneIndex"]} of {scene_count}, "{scene["title"]}".
 
@@ -199,12 +383,6 @@ Hard rules:
 
 Coordinate / slot context:
 {coordinate_context}
-
-Scene {scene["sceneIndex"]} base position:
-{scene["basePosition"]}
-
-Scene {scene["sceneIndex"]} movement:
-{scene["movement"]}
 """
 
 
@@ -222,12 +400,16 @@ def main() -> int:
     parser.add_argument("--input-json", default="")
     parser.add_argument("--input-json-file", default="")
     parser.add_argument("--coordinate-context", default="")
+    parser.add_argument("--mode", default="prompt")
     parser.add_argument("--prompt-file-name", default="scene_prompt_feeder_manifest.json")
     args = parser.parse_args()
 
     payload = read_json_input(args.input_json, args.input_json_file)
     working_directory = Path(args.working_directory)
     working_directory.mkdir(parents=True, exist_ok=True)
+
+    if args.mode in {"scene_objects", "objects", "json_objects"}:
+        return emit_scene_objects(payload, working_directory, args.prompt_file_name)
 
     source_text = best_scene_text(payload)
     scenes = parse_scene_blocks(source_text)
