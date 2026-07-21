@@ -36,6 +36,7 @@ async function openRunSession(source) {
 async function refreshAgents(options = {}) {
   return isolate('agents refresh', async () => {
     state.localModels = (await api.localModels()).models || [];
+    state.tools = (await api.adminTools()).tools || state.tools || [];
     state.agents = await api.agents();
     setHTML('sysDb', '<span class="ok">CONNECTED</span>');
     renderAgentCards('agentCards');

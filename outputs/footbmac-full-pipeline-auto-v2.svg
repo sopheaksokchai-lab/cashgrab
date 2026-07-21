@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1350" viewBox="0 0 2400 1350" role="img" aria-labelledby="title desc">
+  <title id="title">FootbMac Full Pipeline Auto V2 Workflow</title>
+  <desc id="desc">A left-to-right workflow diagram showing research, script, scene planning, ball movement planning, JSON application, and MP4 rendering.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"/>
+    </marker>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.14"/>
+    </filter>
+    <style>
+      .bg { fill: #faf6eb; }
+      .title { font-family: Arial, Helvetica, sans-serif; font-size: 54px; font-weight: 800; fill: #111827; }
+      .subtitle { font-family: Arial, Helvetica, sans-serif; font-size: 24px; fill: #5b6472; }
+      .lane-title { font-family: Arial, Helvetica, sans-serif; font-size: 22px; font-weight: 700; fill: #5b6472; letter-spacing: .04em; }
+      .node-title { font-family: Arial, Helvetica, sans-serif; font-size: 28px; font-weight: 800; fill: #ffffff; text-anchor: middle; }
+      .node-sub { font-family: Arial, Helvetica, sans-serif; font-size: 18px; fill: #dbeafe; text-anchor: middle; }
+      .tool-title { fill: #071014; }
+      .tool-sub { fill: #0f3f46; }
+      .merge-title { fill: #111827; }
+      .merge-sub { fill: #4b3200; }
+      .edge { fill: none; stroke: #0f172a; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
+      .edge-soft { fill: none; stroke: #64748b; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); opacity: .85; }
+      .agent { fill: #255b89; stroke: #0e2238; stroke-width: 4; filter: url(#shadow); }
+      .tool { fill: #00d6d6; stroke: #006b6b; stroke-width: 4; filter: url(#shadow); }
+      .merge { fill: #ffb020; stroke: #7a4c00; stroke-width: 4; filter: url(#shadow); }
+      .output { fill: #b51c76; stroke: #5e0e3e; stroke-width: 4; filter: url(#shadow); }
+      .artifact { fill: #ffffff; stroke: #d7dee8; stroke-width: 3; }
+      .accent-cyan { fill: #00d6d6; }
+      .accent-magenta { fill: #e80082; }
+      .accent-gold { fill: #ffb020; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="2400" height="1350"/>
+  <rect class="accent-cyan" x="96" y="88" width="180" height="10" rx="5"/>
+  <text class="title" x="96" y="166">FootbMac Full Pipeline Auto V2</text>
+  <text class="subtitle" x="96" y="216">Research → script → scene plan → animation JSON → ball movement logic → rendered MP4 output</text>
+
+  <text class="lane-title" x="116" y="312">INPUTS</text>
+  <text class="lane-title" x="446" y="312">SCRIPT</text>
+  <text class="lane-title" x="1016" y="312">SCENE PIPELINE</text>
+  <text class="lane-title" x="1594" y="312">BALL MOVEMENT</text>
+  <text class="lane-title" x="2078" y="312">OUTPUT</text>
+
+  <!-- Main nodes -->
+  <g id="researcher">
+    <rect class="agent" x="96" y="440" width="260" height="120" rx="22"/>
+    <text class="node-title" x="226" y="492">Complete</text>
+    <text class="node-title" x="226" y="526">Researcher</text>
+    <text class="node-sub" x="226" y="552">Agent</text>
+  </g>
+
+  <g id="lineup">
+    <rect class="tool" x="96" y="646" width="260" height="110" rx="22"/>
+    <text class="node-title tool-title" x="226" y="694">Lineup Viewer</text>
+    <text class="node-title tool-title" x="226" y="728">Assets</text>
+    <text class="node-sub tool-sub" x="226" y="750">Tool</text>
+  </g>
+
+  <g id="scriptwriter">
+    <rect class="agent" x="450" y="440" width="250" height="120" rx="22"/>
+    <text class="node-title" x="575" y="508">ScriptWriter</text>
+    <text class="node-sub" x="575" y="538">Agent</text>
+  </g>
+
+  <g id="script-editor">
+    <rect class="agent" x="780" y="440" width="250" height="120" rx="22"/>
+    <text class="node-title" x="905" y="492">Script</text>
+    <text class="node-title" x="905" y="526">Editor</text>
+    <text class="node-sub" x="905" y="552">Agent</text>
+  </g>
+
+  <g id="scene-planner">
+    <rect class="agent" x="1110" y="440" width="286" height="120" rx="22"/>
+    <text class="node-title" x="1253" y="488">Scene Planner</text>
+    <text class="node-sub" x="1253" y="522">Anthropic Test</text>
+  </g>
+
+  <g id="scene-prompt-feeder">
+    <rect class="tool" x="1480" y="440" width="278" height="120" rx="22"/>
+    <text class="node-title tool-title" x="1619" y="488">Scene Prompt</text>
+    <text class="node-title tool-title" x="1619" y="522">Feeder</text>
+    <text class="node-sub tool-sub" x="1619" y="550">Tool</text>
+  </g>
+
+  <g id="animation-json">
+    <rect class="agent" x="1842" y="440" width="286" height="120" rx="22"/>
+    <text class="node-title" x="1985" y="488">Anthropic</text>
+    <text class="node-title" x="1985" y="522">Json Maker</text>
+    <text class="node-sub" x="1985" y="550">Agent</text>
+  </g>
+
+  <g id="scene-pair-splitter">
+    <rect class="tool" x="1842" y="690" width="286" height="120" rx="22"/>
+    <text class="node-title tool-title" x="1985" y="738">Scene Pair</text>
+    <text class="node-title tool-title" x="1985" y="772">Splitter</text>
+    <text class="node-sub tool-sub" x="1985" y="800">Tool</text>
+  </g>
+
+  <g id="ball-merge">
+    <path class="merge" d="M1619 690 L1762 750 L1619 810 L1476 750 Z"/>
+    <text class="node-title merge-title" x="1619" y="742">Ball Context</text>
+    <text class="node-title merge-title" x="1619" y="776">Merge</text>
+    <text class="node-sub merge-sub" x="1619" y="806">requires 3 inputs</text>
+  </g>
+
+  <g id="ball-prompt-builder">
+    <rect class="tool" x="1110" y="880" width="286" height="120" rx="22"/>
+    <text class="node-title tool-title" x="1253" y="928">Ball Plan</text>
+    <text class="node-title tool-title" x="1253" y="962">Prompt Builder</text>
+    <text class="node-sub tool-sub" x="1253" y="990">Tool</text>
+  </g>
+
+  <g id="ball-planner">
+    <rect class="agent" x="1480" y="880" width="278" height="120" rx="22"/>
+    <text class="node-title" x="1619" y="928">Ball Planner</text>
+    <text class="node-sub" x="1619" y="962">Anthropic Test</text>
+    <text class="node-sub" x="1619" y="990">Football</text>
+  </g>
+
+  <g id="ball-fanout">
+    <rect class="tool" x="1842" y="880" width="286" height="120" rx="22"/>
+    <text class="node-title tool-title" x="1985" y="928">Ball Prompt</text>
+    <text class="node-title tool-title" x="1985" y="962">Fanout Builder</text>
+    <text class="node-sub tool-sub" x="1985" y="990">Tool</text>
+  </g>
+
+  <g id="ball-json">
+    <rect class="agent" x="1842" y="1080" width="286" height="120" rx="22"/>
+    <text class="node-title" x="1985" y="1128">Anthropic Ball</text>
+    <text class="node-title" x="1985" y="1162">Json Maker</text>
+    <text class="node-sub" x="1985" y="1190">Agent</text>
+  </g>
+
+  <g id="ball-apply">
+    <rect class="tool" x="2170" y="1080" width="170" height="120" rx="22"/>
+    <text class="node-title tool-title" x="2255" y="1128">Ball JSON</text>
+    <text class="node-title tool-title" x="2255" y="1162">Apply</text>
+    <text class="node-sub tool-sub" x="2255" y="1190">Tool</text>
+  </g>
+
+  <g id="mp4-renderer">
+    <rect class="output" x="2170" y="440" width="170" height="120" rx="22"/>
+    <text class="node-title" x="2255" y="488">MP4 Batch</text>
+    <text class="node-title" x="2255" y="522">Renderer</text>
+    <text class="node-sub" x="2255" y="550">Output</text>
+  </g>
+
+  <!-- Edges -->
+  <path class="edge-soft" d="M226 560 C226 590 226 610 226 646"/>
+  <path class="edge" d="M356 500 C390 500 416 500 450 500"/>
+  <path class="edge" d="M700 500 C730 500 750 500 780 500"/>
+  <path class="edge" d="M1030 500 C1060 500 1080 500 1110 500"/>
+  <path class="edge" d="M1396 500 C1428 500 1450 500 1480 500"/>
+  <path class="edge" d="M1758 500 C1790 500 1812 500 1842 500"/>
+  <path class="edge" d="M1985 560 C1985 602 1985 648 1985 690"/>
+
+  <path class="edge-soft" d="M905 560 C905 690 1290 750 1476 750"/>
+  <path class="edge-soft" d="M1253 560 C1253 650 1370 716 1476 742"/>
+  <path class="edge-soft" d="M1842 750 C1815 750 1788 750 1762 750"/>
+
+  <path class="edge" d="M1476 750 C1335 780 1253 815 1253 880"/>
+  <path class="edge" d="M1396 940 C1428 940 1450 940 1480 940"/>
+  <path class="edge" d="M1758 940 C1792 940 1812 940 1842 940"/>
+  <path class="edge" d="M1619 1000 C1619 1090 1760 1140 1842 1140"/>
+  <path class="edge" d="M1985 1000 C1985 1030 1985 1050 1985 1080"/>
+  <path class="edge" d="M2128 1140 C2144 1140 2155 1140 2170 1140"/>
+  <path class="edge" d="M2255 1080 C2255 898 2255 742 2255 560"/>
+
+  <!-- Legend -->
+  <g transform="translate(96 1215)">
+    <rect class="artifact" x="0" y="0" width="650" height="66" rx="16"/>
+    <circle cx="38" cy="33" r="13" fill="#255b89"/>
+    <text class="subtitle" x="62" y="42">Agent</text>
+    <circle cx="170" cy="33" r="13" fill="#00d6d6"/>
+    <text class="subtitle" x="194" y="42">Tool</text>
+    <circle cx="296" cy="33" r="13" fill="#ffb020"/>
+    <text class="subtitle" x="320" y="42">Merge</text>
+    <circle cx="438" cy="33" r="13" fill="#b51c76"/>
+    <text class="subtitle" x="462" y="42">Rendered output</text>
+  </g>
+</svg>

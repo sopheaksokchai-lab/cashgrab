@@ -426,7 +426,34 @@ export const ModelName = {
   AgentRuntimeLease: 'AgentRuntimeLease',
   LlmCallQueue: 'LlmCallQueue',
   ProviderLimitEvent: 'ProviderLimitEvent',
-  WorkflowMergeGate: 'WorkflowMergeGate'
+  WorkflowMergeGate: 'WorkflowMergeGate',
+  FootbMacResearchRun: 'FootbMacResearchRun',
+  FootbMacFixture: 'FootbMacFixture',
+  FootbMacSource: 'FootbMacSource',
+  FootbMacPhase: 'FootbMacPhase',
+  FootbMacAnalysisType: 'FootbMacAnalysisType',
+  FootbMacEventType: 'FootbMacEventType',
+  FootbMacAssignmentStatus: 'FootbMacAssignmentStatus',
+  FootbMacRecordType: 'FootbMacRecordType',
+  FootbMacPageType: 'FootbMacPageType',
+  FootbMacSourcePageProfile: 'FootbMacSourcePageProfile',
+  FootbMacAccessStatus: 'FootbMacAccessStatus',
+  FootbMacSourceIssueType: 'FootbMacSourceIssueType',
+  FootbMacArtifactType: 'FootbMacArtifactType',
+  FootbMacExtractionMethod: 'FootbMacExtractionMethod',
+  FootbMacSourceSearchAttempt: 'FootbMacSourceSearchAttempt',
+  FootbMacSourcePage: 'FootbMacSourcePage',
+  FootbMacRawSourceArtifact: 'FootbMacRawSourceArtifact',
+  FootbMacRawSourceText: 'FootbMacRawSourceText',
+  FootbMacSourceFragment: 'FootbMacSourceFragment',
+  FootbMacMatchMetadataBlock: 'FootbMacMatchMetadataBlock',
+  FootbMacMatchEvent: 'FootbMacMatchEvent',
+  FootbMacAnalysisBlock: 'FootbMacAnalysisBlock',
+  FootbMacTeamSheet: 'FootbMacTeamSheet',
+  FootbMacStatsBlock: 'FootbMacStatsBlock',
+  FootbMacVisualEvidence: 'FootbMacVisualEvidence',
+  FootbMacSourceAudit: 'FootbMacSourceAudit',
+  FootbMacScriptWriterPacket: 'FootbMacScriptWriterPacket'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -442,7 +469,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentConfig" | "workflow" | "workflowStage" | "workflowStagePolicy" | "workflowStagePermissionRule" | "organizationUnit" | "humanAgent" | "humanDevice" | "humanActivityEvent" | "fileSource" | "fileInventoryItem" | "workflowFileBinding" | "connectorProfile" | "connectorSyncJob" | "connectorPermissionScope" | "externalPrincipalMap" | "externalResourceMap" | "externalActionCatalog" | "externalActionExecution" | "extractionJob" | "cleanRecord" | "mappingRule" | "humanTask" | "accessRule" | "auditTrailEntry" | "businessArtifact" | "workflowPermissionAction" | "fileVersionSnapshot" | "conflictEvent" | "syncSchedule" | "providerAccount" | "appSetting" | "workflowTrigger" | "orchestrationLine" | "workflowNode" | "workflowConnection" | "centralDataLedger" | "workflowTask" | "workflowNodeTask" | "agentRuntimeLease" | "llmCallQueue" | "providerLimitEvent" | "workflowMergeGate"
+    modelProps: "agentConfig" | "workflow" | "workflowStage" | "workflowStagePolicy" | "workflowStagePermissionRule" | "organizationUnit" | "humanAgent" | "humanDevice" | "humanActivityEvent" | "fileSource" | "fileInventoryItem" | "workflowFileBinding" | "connectorProfile" | "connectorSyncJob" | "connectorPermissionScope" | "externalPrincipalMap" | "externalResourceMap" | "externalActionCatalog" | "externalActionExecution" | "extractionJob" | "cleanRecord" | "mappingRule" | "humanTask" | "accessRule" | "auditTrailEntry" | "businessArtifact" | "workflowPermissionAction" | "fileVersionSnapshot" | "conflictEvent" | "syncSchedule" | "providerAccount" | "appSetting" | "workflowTrigger" | "orchestrationLine" | "workflowNode" | "workflowConnection" | "centralDataLedger" | "workflowTask" | "workflowNodeTask" | "agentRuntimeLease" | "llmCallQueue" | "providerLimitEvent" | "workflowMergeGate" | "footbMacResearchRun" | "footbMacFixture" | "footbMacSource" | "footbMacPhase" | "footbMacAnalysisType" | "footbMacEventType" | "footbMacAssignmentStatus" | "footbMacRecordType" | "footbMacPageType" | "footbMacSourcePageProfile" | "footbMacAccessStatus" | "footbMacSourceIssueType" | "footbMacArtifactType" | "footbMacExtractionMethod" | "footbMacSourceSearchAttempt" | "footbMacSourcePage" | "footbMacRawSourceArtifact" | "footbMacRawSourceText" | "footbMacSourceFragment" | "footbMacMatchMetadataBlock" | "footbMacMatchEvent" | "footbMacAnalysisBlock" | "footbMacTeamSheet" | "footbMacStatsBlock" | "footbMacVisualEvidence" | "footbMacSourceAudit" | "footbMacScriptWriterPacket"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3628,6 +3655,2004 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    FootbMacResearchRun: {
+      payload: Prisma.$FootbMacResearchRunPayload<ExtArgs>
+      fields: Prisma.FootbMacResearchRunFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacResearchRunFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacResearchRunPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacResearchRunFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacResearchRunPayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacResearchRunFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacResearchRunPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacResearchRunFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacResearchRunPayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacResearchRunFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacResearchRunPayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacResearchRunCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacResearchRunPayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacResearchRunCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacResearchRunCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacResearchRunPayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacResearchRunDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacResearchRunPayload>
+        }
+        update: {
+          args: Prisma.FootbMacResearchRunUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacResearchRunPayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacResearchRunDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacResearchRunUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacResearchRunUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacResearchRunPayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacResearchRunUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacResearchRunPayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacResearchRunAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacResearchRun>
+        }
+        groupBy: {
+          args: Prisma.FootbMacResearchRunGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacResearchRunGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacResearchRunCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacResearchRunCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacFixture: {
+      payload: Prisma.$FootbMacFixturePayload<ExtArgs>
+      fields: Prisma.FootbMacFixtureFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacFixtureFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacFixturePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacFixtureFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacFixturePayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacFixtureFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacFixturePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacFixtureFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacFixturePayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacFixtureFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacFixturePayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacFixtureCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacFixturePayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacFixtureCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacFixtureCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacFixturePayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacFixtureDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacFixturePayload>
+        }
+        update: {
+          args: Prisma.FootbMacFixtureUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacFixturePayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacFixtureDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacFixtureUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacFixtureUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacFixturePayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacFixtureUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacFixturePayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacFixtureAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacFixture>
+        }
+        groupBy: {
+          args: Prisma.FootbMacFixtureGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacFixtureGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacFixtureCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacFixtureCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacSource: {
+      payload: Prisma.$FootbMacSourcePayload<ExtArgs>
+      fields: Prisma.FootbMacSourceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacSourceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacSourceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacSourceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacSourceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacSourceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacSourceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacSourceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacSourceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacSourceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePayload>
+        }
+        update: {
+          args: Prisma.FootbMacSourceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacSourceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacSourceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacSourceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacSourceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacSourceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacSource>
+        }
+        groupBy: {
+          args: Prisma.FootbMacSourceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacSourceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacSourceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacSourceCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacPhase: {
+      payload: Prisma.$FootbMacPhasePayload<ExtArgs>
+      fields: Prisma.FootbMacPhaseFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacPhaseFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPhasePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacPhaseFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPhasePayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacPhaseFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPhasePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacPhaseFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPhasePayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacPhaseFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPhasePayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacPhaseCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPhasePayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacPhaseCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacPhaseCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPhasePayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacPhaseDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPhasePayload>
+        }
+        update: {
+          args: Prisma.FootbMacPhaseUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPhasePayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacPhaseDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacPhaseUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacPhaseUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPhasePayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacPhaseUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPhasePayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacPhaseAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacPhase>
+        }
+        groupBy: {
+          args: Prisma.FootbMacPhaseGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacPhaseGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacPhaseCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacPhaseCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacAnalysisType: {
+      payload: Prisma.$FootbMacAnalysisTypePayload<ExtArgs>
+      fields: Prisma.FootbMacAnalysisTypeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacAnalysisTypeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisTypePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacAnalysisTypeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisTypePayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacAnalysisTypeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisTypePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacAnalysisTypeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisTypePayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacAnalysisTypeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisTypePayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacAnalysisTypeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisTypePayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacAnalysisTypeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacAnalysisTypeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisTypePayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacAnalysisTypeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisTypePayload>
+        }
+        update: {
+          args: Prisma.FootbMacAnalysisTypeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisTypePayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacAnalysisTypeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacAnalysisTypeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacAnalysisTypeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisTypePayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacAnalysisTypeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisTypePayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacAnalysisTypeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacAnalysisType>
+        }
+        groupBy: {
+          args: Prisma.FootbMacAnalysisTypeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacAnalysisTypeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacAnalysisTypeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacAnalysisTypeCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacEventType: {
+      payload: Prisma.$FootbMacEventTypePayload<ExtArgs>
+      fields: Prisma.FootbMacEventTypeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacEventTypeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacEventTypePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacEventTypeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacEventTypePayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacEventTypeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacEventTypePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacEventTypeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacEventTypePayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacEventTypeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacEventTypePayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacEventTypeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacEventTypePayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacEventTypeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacEventTypeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacEventTypePayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacEventTypeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacEventTypePayload>
+        }
+        update: {
+          args: Prisma.FootbMacEventTypeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacEventTypePayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacEventTypeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacEventTypeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacEventTypeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacEventTypePayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacEventTypeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacEventTypePayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacEventTypeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacEventType>
+        }
+        groupBy: {
+          args: Prisma.FootbMacEventTypeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacEventTypeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacEventTypeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacEventTypeCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacAssignmentStatus: {
+      payload: Prisma.$FootbMacAssignmentStatusPayload<ExtArgs>
+      fields: Prisma.FootbMacAssignmentStatusFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacAssignmentStatusFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAssignmentStatusPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacAssignmentStatusFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAssignmentStatusPayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacAssignmentStatusFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAssignmentStatusPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacAssignmentStatusFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAssignmentStatusPayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacAssignmentStatusFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAssignmentStatusPayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacAssignmentStatusCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAssignmentStatusPayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacAssignmentStatusCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacAssignmentStatusCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAssignmentStatusPayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacAssignmentStatusDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAssignmentStatusPayload>
+        }
+        update: {
+          args: Prisma.FootbMacAssignmentStatusUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAssignmentStatusPayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacAssignmentStatusDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacAssignmentStatusUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacAssignmentStatusUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAssignmentStatusPayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacAssignmentStatusUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAssignmentStatusPayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacAssignmentStatusAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacAssignmentStatus>
+        }
+        groupBy: {
+          args: Prisma.FootbMacAssignmentStatusGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacAssignmentStatusGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacAssignmentStatusCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacAssignmentStatusCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacRecordType: {
+      payload: Prisma.$FootbMacRecordTypePayload<ExtArgs>
+      fields: Prisma.FootbMacRecordTypeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacRecordTypeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRecordTypePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacRecordTypeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRecordTypePayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacRecordTypeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRecordTypePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacRecordTypeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRecordTypePayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacRecordTypeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRecordTypePayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacRecordTypeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRecordTypePayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacRecordTypeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacRecordTypeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRecordTypePayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacRecordTypeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRecordTypePayload>
+        }
+        update: {
+          args: Prisma.FootbMacRecordTypeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRecordTypePayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacRecordTypeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacRecordTypeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacRecordTypeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRecordTypePayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacRecordTypeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRecordTypePayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacRecordTypeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacRecordType>
+        }
+        groupBy: {
+          args: Prisma.FootbMacRecordTypeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacRecordTypeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacRecordTypeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacRecordTypeCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacPageType: {
+      payload: Prisma.$FootbMacPageTypePayload<ExtArgs>
+      fields: Prisma.FootbMacPageTypeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacPageTypeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPageTypePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacPageTypeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPageTypePayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacPageTypeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPageTypePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacPageTypeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPageTypePayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacPageTypeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPageTypePayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacPageTypeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPageTypePayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacPageTypeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacPageTypeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPageTypePayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacPageTypeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPageTypePayload>
+        }
+        update: {
+          args: Prisma.FootbMacPageTypeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPageTypePayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacPageTypeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacPageTypeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacPageTypeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPageTypePayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacPageTypeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacPageTypePayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacPageTypeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacPageType>
+        }
+        groupBy: {
+          args: Prisma.FootbMacPageTypeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacPageTypeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacPageTypeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacPageTypeCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacSourcePageProfile: {
+      payload: Prisma.$FootbMacSourcePageProfilePayload<ExtArgs>
+      fields: Prisma.FootbMacSourcePageProfileFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacSourcePageProfileFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePageProfilePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacSourcePageProfileFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePageProfilePayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacSourcePageProfileFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePageProfilePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacSourcePageProfileFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePageProfilePayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacSourcePageProfileFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePageProfilePayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacSourcePageProfileCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePageProfilePayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacSourcePageProfileCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacSourcePageProfileCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePageProfilePayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacSourcePageProfileDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePageProfilePayload>
+        }
+        update: {
+          args: Prisma.FootbMacSourcePageProfileUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePageProfilePayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacSourcePageProfileDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacSourcePageProfileUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacSourcePageProfileUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePageProfilePayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacSourcePageProfileUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePageProfilePayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacSourcePageProfileAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacSourcePageProfile>
+        }
+        groupBy: {
+          args: Prisma.FootbMacSourcePageProfileGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacSourcePageProfileGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacSourcePageProfileCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacSourcePageProfileCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacAccessStatus: {
+      payload: Prisma.$FootbMacAccessStatusPayload<ExtArgs>
+      fields: Prisma.FootbMacAccessStatusFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacAccessStatusFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAccessStatusPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacAccessStatusFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAccessStatusPayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacAccessStatusFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAccessStatusPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacAccessStatusFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAccessStatusPayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacAccessStatusFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAccessStatusPayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacAccessStatusCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAccessStatusPayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacAccessStatusCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacAccessStatusCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAccessStatusPayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacAccessStatusDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAccessStatusPayload>
+        }
+        update: {
+          args: Prisma.FootbMacAccessStatusUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAccessStatusPayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacAccessStatusDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacAccessStatusUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacAccessStatusUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAccessStatusPayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacAccessStatusUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAccessStatusPayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacAccessStatusAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacAccessStatus>
+        }
+        groupBy: {
+          args: Prisma.FootbMacAccessStatusGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacAccessStatusGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacAccessStatusCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacAccessStatusCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacSourceIssueType: {
+      payload: Prisma.$FootbMacSourceIssueTypePayload<ExtArgs>
+      fields: Prisma.FootbMacSourceIssueTypeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacSourceIssueTypeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceIssueTypePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacSourceIssueTypeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceIssueTypePayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacSourceIssueTypeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceIssueTypePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacSourceIssueTypeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceIssueTypePayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacSourceIssueTypeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceIssueTypePayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacSourceIssueTypeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceIssueTypePayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacSourceIssueTypeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacSourceIssueTypeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceIssueTypePayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacSourceIssueTypeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceIssueTypePayload>
+        }
+        update: {
+          args: Prisma.FootbMacSourceIssueTypeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceIssueTypePayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacSourceIssueTypeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacSourceIssueTypeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacSourceIssueTypeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceIssueTypePayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacSourceIssueTypeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceIssueTypePayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacSourceIssueTypeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacSourceIssueType>
+        }
+        groupBy: {
+          args: Prisma.FootbMacSourceIssueTypeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacSourceIssueTypeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacSourceIssueTypeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacSourceIssueTypeCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacArtifactType: {
+      payload: Prisma.$FootbMacArtifactTypePayload<ExtArgs>
+      fields: Prisma.FootbMacArtifactTypeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacArtifactTypeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacArtifactTypePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacArtifactTypeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacArtifactTypePayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacArtifactTypeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacArtifactTypePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacArtifactTypeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacArtifactTypePayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacArtifactTypeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacArtifactTypePayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacArtifactTypeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacArtifactTypePayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacArtifactTypeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacArtifactTypeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacArtifactTypePayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacArtifactTypeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacArtifactTypePayload>
+        }
+        update: {
+          args: Prisma.FootbMacArtifactTypeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacArtifactTypePayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacArtifactTypeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacArtifactTypeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacArtifactTypeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacArtifactTypePayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacArtifactTypeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacArtifactTypePayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacArtifactTypeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacArtifactType>
+        }
+        groupBy: {
+          args: Prisma.FootbMacArtifactTypeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacArtifactTypeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacArtifactTypeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacArtifactTypeCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacExtractionMethod: {
+      payload: Prisma.$FootbMacExtractionMethodPayload<ExtArgs>
+      fields: Prisma.FootbMacExtractionMethodFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacExtractionMethodFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacExtractionMethodPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacExtractionMethodFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacExtractionMethodPayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacExtractionMethodFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacExtractionMethodPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacExtractionMethodFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacExtractionMethodPayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacExtractionMethodFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacExtractionMethodPayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacExtractionMethodCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacExtractionMethodPayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacExtractionMethodCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacExtractionMethodCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacExtractionMethodPayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacExtractionMethodDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacExtractionMethodPayload>
+        }
+        update: {
+          args: Prisma.FootbMacExtractionMethodUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacExtractionMethodPayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacExtractionMethodDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacExtractionMethodUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacExtractionMethodUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacExtractionMethodPayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacExtractionMethodUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacExtractionMethodPayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacExtractionMethodAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacExtractionMethod>
+        }
+        groupBy: {
+          args: Prisma.FootbMacExtractionMethodGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacExtractionMethodGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacExtractionMethodCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacExtractionMethodCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacSourceSearchAttempt: {
+      payload: Prisma.$FootbMacSourceSearchAttemptPayload<ExtArgs>
+      fields: Prisma.FootbMacSourceSearchAttemptFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacSourceSearchAttemptFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceSearchAttemptPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacSourceSearchAttemptFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceSearchAttemptPayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacSourceSearchAttemptFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceSearchAttemptPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacSourceSearchAttemptFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceSearchAttemptPayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacSourceSearchAttemptFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceSearchAttemptPayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacSourceSearchAttemptCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceSearchAttemptPayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacSourceSearchAttemptCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacSourceSearchAttemptCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceSearchAttemptPayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacSourceSearchAttemptDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceSearchAttemptPayload>
+        }
+        update: {
+          args: Prisma.FootbMacSourceSearchAttemptUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceSearchAttemptPayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacSourceSearchAttemptDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacSourceSearchAttemptUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacSourceSearchAttemptUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceSearchAttemptPayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacSourceSearchAttemptUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceSearchAttemptPayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacSourceSearchAttemptAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacSourceSearchAttempt>
+        }
+        groupBy: {
+          args: Prisma.FootbMacSourceSearchAttemptGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacSourceSearchAttemptGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacSourceSearchAttemptCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacSourceSearchAttemptCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacSourcePage: {
+      payload: Prisma.$FootbMacSourcePagePayload<ExtArgs>
+      fields: Prisma.FootbMacSourcePageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacSourcePageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacSourcePageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePagePayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacSourcePageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacSourcePageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePagePayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacSourcePageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePagePayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacSourcePageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePagePayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacSourcePageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacSourcePageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePagePayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacSourcePageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePagePayload>
+        }
+        update: {
+          args: Prisma.FootbMacSourcePageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePagePayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacSourcePageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacSourcePageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacSourcePageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePagePayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacSourcePageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourcePagePayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacSourcePageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacSourcePage>
+        }
+        groupBy: {
+          args: Prisma.FootbMacSourcePageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacSourcePageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacSourcePageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacSourcePageCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacRawSourceArtifact: {
+      payload: Prisma.$FootbMacRawSourceArtifactPayload<ExtArgs>
+      fields: Prisma.FootbMacRawSourceArtifactFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacRawSourceArtifactFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceArtifactPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacRawSourceArtifactFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceArtifactPayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacRawSourceArtifactFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceArtifactPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacRawSourceArtifactFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceArtifactPayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacRawSourceArtifactFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceArtifactPayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacRawSourceArtifactCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceArtifactPayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacRawSourceArtifactCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacRawSourceArtifactCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceArtifactPayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacRawSourceArtifactDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceArtifactPayload>
+        }
+        update: {
+          args: Prisma.FootbMacRawSourceArtifactUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceArtifactPayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacRawSourceArtifactDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacRawSourceArtifactUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacRawSourceArtifactUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceArtifactPayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacRawSourceArtifactUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceArtifactPayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacRawSourceArtifactAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacRawSourceArtifact>
+        }
+        groupBy: {
+          args: Prisma.FootbMacRawSourceArtifactGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacRawSourceArtifactGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacRawSourceArtifactCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacRawSourceArtifactCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacRawSourceText: {
+      payload: Prisma.$FootbMacRawSourceTextPayload<ExtArgs>
+      fields: Prisma.FootbMacRawSourceTextFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacRawSourceTextFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceTextPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacRawSourceTextFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceTextPayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacRawSourceTextFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceTextPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacRawSourceTextFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceTextPayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacRawSourceTextFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceTextPayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacRawSourceTextCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceTextPayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacRawSourceTextCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacRawSourceTextCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceTextPayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacRawSourceTextDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceTextPayload>
+        }
+        update: {
+          args: Prisma.FootbMacRawSourceTextUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceTextPayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacRawSourceTextDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacRawSourceTextUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacRawSourceTextUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceTextPayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacRawSourceTextUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacRawSourceTextPayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacRawSourceTextAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacRawSourceText>
+        }
+        groupBy: {
+          args: Prisma.FootbMacRawSourceTextGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacRawSourceTextGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacRawSourceTextCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacRawSourceTextCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacSourceFragment: {
+      payload: Prisma.$FootbMacSourceFragmentPayload<ExtArgs>
+      fields: Prisma.FootbMacSourceFragmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacSourceFragmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceFragmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacSourceFragmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceFragmentPayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacSourceFragmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceFragmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacSourceFragmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceFragmentPayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacSourceFragmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceFragmentPayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacSourceFragmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceFragmentPayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacSourceFragmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacSourceFragmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceFragmentPayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacSourceFragmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceFragmentPayload>
+        }
+        update: {
+          args: Prisma.FootbMacSourceFragmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceFragmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacSourceFragmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacSourceFragmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacSourceFragmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceFragmentPayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacSourceFragmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceFragmentPayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacSourceFragmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacSourceFragment>
+        }
+        groupBy: {
+          args: Prisma.FootbMacSourceFragmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacSourceFragmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacSourceFragmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacSourceFragmentCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacMatchMetadataBlock: {
+      payload: Prisma.$FootbMacMatchMetadataBlockPayload<ExtArgs>
+      fields: Prisma.FootbMacMatchMetadataBlockFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacMatchMetadataBlockFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchMetadataBlockPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacMatchMetadataBlockFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchMetadataBlockPayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacMatchMetadataBlockFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchMetadataBlockPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacMatchMetadataBlockFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchMetadataBlockPayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacMatchMetadataBlockFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchMetadataBlockPayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacMatchMetadataBlockCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchMetadataBlockPayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacMatchMetadataBlockCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacMatchMetadataBlockCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchMetadataBlockPayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacMatchMetadataBlockDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchMetadataBlockPayload>
+        }
+        update: {
+          args: Prisma.FootbMacMatchMetadataBlockUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchMetadataBlockPayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacMatchMetadataBlockDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacMatchMetadataBlockUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacMatchMetadataBlockUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchMetadataBlockPayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacMatchMetadataBlockUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchMetadataBlockPayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacMatchMetadataBlockAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacMatchMetadataBlock>
+        }
+        groupBy: {
+          args: Prisma.FootbMacMatchMetadataBlockGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacMatchMetadataBlockGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacMatchMetadataBlockCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacMatchMetadataBlockCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacMatchEvent: {
+      payload: Prisma.$FootbMacMatchEventPayload<ExtArgs>
+      fields: Prisma.FootbMacMatchEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacMatchEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacMatchEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchEventPayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacMatchEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacMatchEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchEventPayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacMatchEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchEventPayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacMatchEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchEventPayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacMatchEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacMatchEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchEventPayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacMatchEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchEventPayload>
+        }
+        update: {
+          args: Prisma.FootbMacMatchEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacMatchEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacMatchEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacMatchEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacMatchEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacMatchEventPayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacMatchEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacMatchEvent>
+        }
+        groupBy: {
+          args: Prisma.FootbMacMatchEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacMatchEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacMatchEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacMatchEventCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacAnalysisBlock: {
+      payload: Prisma.$FootbMacAnalysisBlockPayload<ExtArgs>
+      fields: Prisma.FootbMacAnalysisBlockFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacAnalysisBlockFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisBlockPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacAnalysisBlockFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisBlockPayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacAnalysisBlockFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisBlockPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacAnalysisBlockFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisBlockPayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacAnalysisBlockFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisBlockPayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacAnalysisBlockCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisBlockPayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacAnalysisBlockCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacAnalysisBlockCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisBlockPayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacAnalysisBlockDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisBlockPayload>
+        }
+        update: {
+          args: Prisma.FootbMacAnalysisBlockUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisBlockPayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacAnalysisBlockDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacAnalysisBlockUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacAnalysisBlockUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisBlockPayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacAnalysisBlockUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacAnalysisBlockPayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacAnalysisBlockAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacAnalysisBlock>
+        }
+        groupBy: {
+          args: Prisma.FootbMacAnalysisBlockGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacAnalysisBlockGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacAnalysisBlockCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacAnalysisBlockCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacTeamSheet: {
+      payload: Prisma.$FootbMacTeamSheetPayload<ExtArgs>
+      fields: Prisma.FootbMacTeamSheetFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacTeamSheetFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacTeamSheetPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacTeamSheetFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacTeamSheetPayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacTeamSheetFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacTeamSheetPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacTeamSheetFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacTeamSheetPayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacTeamSheetFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacTeamSheetPayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacTeamSheetCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacTeamSheetPayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacTeamSheetCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacTeamSheetCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacTeamSheetPayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacTeamSheetDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacTeamSheetPayload>
+        }
+        update: {
+          args: Prisma.FootbMacTeamSheetUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacTeamSheetPayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacTeamSheetDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacTeamSheetUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacTeamSheetUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacTeamSheetPayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacTeamSheetUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacTeamSheetPayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacTeamSheetAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacTeamSheet>
+        }
+        groupBy: {
+          args: Prisma.FootbMacTeamSheetGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacTeamSheetGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacTeamSheetCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacTeamSheetCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacStatsBlock: {
+      payload: Prisma.$FootbMacStatsBlockPayload<ExtArgs>
+      fields: Prisma.FootbMacStatsBlockFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacStatsBlockFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacStatsBlockPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacStatsBlockFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacStatsBlockPayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacStatsBlockFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacStatsBlockPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacStatsBlockFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacStatsBlockPayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacStatsBlockFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacStatsBlockPayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacStatsBlockCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacStatsBlockPayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacStatsBlockCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacStatsBlockCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacStatsBlockPayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacStatsBlockDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacStatsBlockPayload>
+        }
+        update: {
+          args: Prisma.FootbMacStatsBlockUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacStatsBlockPayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacStatsBlockDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacStatsBlockUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacStatsBlockUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacStatsBlockPayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacStatsBlockUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacStatsBlockPayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacStatsBlockAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacStatsBlock>
+        }
+        groupBy: {
+          args: Prisma.FootbMacStatsBlockGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacStatsBlockGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacStatsBlockCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacStatsBlockCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacVisualEvidence: {
+      payload: Prisma.$FootbMacVisualEvidencePayload<ExtArgs>
+      fields: Prisma.FootbMacVisualEvidenceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacVisualEvidenceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacVisualEvidencePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacVisualEvidenceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacVisualEvidencePayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacVisualEvidenceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacVisualEvidencePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacVisualEvidenceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacVisualEvidencePayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacVisualEvidenceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacVisualEvidencePayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacVisualEvidenceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacVisualEvidencePayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacVisualEvidenceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacVisualEvidenceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacVisualEvidencePayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacVisualEvidenceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacVisualEvidencePayload>
+        }
+        update: {
+          args: Prisma.FootbMacVisualEvidenceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacVisualEvidencePayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacVisualEvidenceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacVisualEvidenceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacVisualEvidenceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacVisualEvidencePayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacVisualEvidenceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacVisualEvidencePayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacVisualEvidenceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacVisualEvidence>
+        }
+        groupBy: {
+          args: Prisma.FootbMacVisualEvidenceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacVisualEvidenceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacVisualEvidenceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacVisualEvidenceCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacSourceAudit: {
+      payload: Prisma.$FootbMacSourceAuditPayload<ExtArgs>
+      fields: Prisma.FootbMacSourceAuditFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacSourceAuditFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceAuditPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacSourceAuditFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceAuditPayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacSourceAuditFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceAuditPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacSourceAuditFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceAuditPayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacSourceAuditFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceAuditPayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacSourceAuditCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceAuditPayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacSourceAuditCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacSourceAuditCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceAuditPayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacSourceAuditDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceAuditPayload>
+        }
+        update: {
+          args: Prisma.FootbMacSourceAuditUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceAuditPayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacSourceAuditDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacSourceAuditUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacSourceAuditUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceAuditPayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacSourceAuditUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacSourceAuditPayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacSourceAuditAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacSourceAudit>
+        }
+        groupBy: {
+          args: Prisma.FootbMacSourceAuditGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacSourceAuditGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacSourceAuditCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacSourceAuditCountAggregateOutputType> | number
+        }
+      }
+    }
+    FootbMacScriptWriterPacket: {
+      payload: Prisma.$FootbMacScriptWriterPacketPayload<ExtArgs>
+      fields: Prisma.FootbMacScriptWriterPacketFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FootbMacScriptWriterPacketFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacScriptWriterPacketPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FootbMacScriptWriterPacketFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacScriptWriterPacketPayload>
+        }
+        findFirst: {
+          args: Prisma.FootbMacScriptWriterPacketFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacScriptWriterPacketPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FootbMacScriptWriterPacketFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacScriptWriterPacketPayload>
+        }
+        findMany: {
+          args: Prisma.FootbMacScriptWriterPacketFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacScriptWriterPacketPayload>[]
+        }
+        create: {
+          args: Prisma.FootbMacScriptWriterPacketCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacScriptWriterPacketPayload>
+        }
+        createMany: {
+          args: Prisma.FootbMacScriptWriterPacketCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FootbMacScriptWriterPacketCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacScriptWriterPacketPayload>[]
+        }
+        delete: {
+          args: Prisma.FootbMacScriptWriterPacketDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacScriptWriterPacketPayload>
+        }
+        update: {
+          args: Prisma.FootbMacScriptWriterPacketUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacScriptWriterPacketPayload>
+        }
+        deleteMany: {
+          args: Prisma.FootbMacScriptWriterPacketDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FootbMacScriptWriterPacketUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FootbMacScriptWriterPacketUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacScriptWriterPacketPayload>[]
+        }
+        upsert: {
+          args: Prisma.FootbMacScriptWriterPacketUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FootbMacScriptWriterPacketPayload>
+        }
+        aggregate: {
+          args: Prisma.FootbMacScriptWriterPacketAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFootbMacScriptWriterPacket>
+        }
+        groupBy: {
+          args: Prisma.FootbMacScriptWriterPacketGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacScriptWriterPacketGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FootbMacScriptWriterPacketCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FootbMacScriptWriterPacketCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4531,6 +6556,469 @@ export const WorkflowMergeGateScalarFieldEnum = {
 export type WorkflowMergeGateScalarFieldEnum = (typeof WorkflowMergeGateScalarFieldEnum)[keyof typeof WorkflowMergeGateScalarFieldEnum]
 
 
+export const FootbMacResearchRunScalarFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  workflowId: 'workflowId',
+  taskId: 'taskId',
+  agentId: 'agentId',
+  fixturePrompt: 'fixturePrompt',
+  status: 'status',
+  modelName: 'modelName',
+  allowedTools: 'allowedTools',
+  toolConfig: 'toolConfig',
+  inputPayload: 'inputPayload',
+  outputPayload: 'outputPayload',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  errorMessage: 'errorMessage',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacResearchRunScalarFieldEnum = (typeof FootbMacResearchRunScalarFieldEnum)[keyof typeof FootbMacResearchRunScalarFieldEnum]
+
+
+export const FootbMacFixtureScalarFieldEnum = {
+  id: 'id',
+  fixtureKey: 'fixtureKey',
+  fixturePrompt: 'fixturePrompt',
+  homeTeam: 'homeTeam',
+  awayTeam: 'awayTeam',
+  competition: 'competition',
+  year: 'year',
+  matchDate: 'matchDate',
+  stage: 'stage',
+  venue: 'venue',
+  finalScore: 'finalScore',
+  homeScore: 'homeScore',
+  awayScore: 'awayScore',
+  neutralVenue: 'neutralVenue',
+  canonicalState: 'canonicalState',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacFixtureScalarFieldEnum = (typeof FootbMacFixtureScalarFieldEnum)[keyof typeof FootbMacFixtureScalarFieldEnum]
+
+
+export const FootbMacSourceScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  platform: 'platform',
+  baseUrl: 'baseUrl',
+  sourceGroup: 'sourceGroup',
+  priority: 'priority',
+  notes: 'notes',
+  searchTemplates: 'searchTemplates',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacSourceScalarFieldEnum = (typeof FootbMacSourceScalarFieldEnum)[keyof typeof FootbMacSourceScalarFieldEnum]
+
+
+export const FootbMacPhaseScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type FootbMacPhaseScalarFieldEnum = (typeof FootbMacPhaseScalarFieldEnum)[keyof typeof FootbMacPhaseScalarFieldEnum]
+
+
+export const FootbMacAnalysisTypeScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type FootbMacAnalysisTypeScalarFieldEnum = (typeof FootbMacAnalysisTypeScalarFieldEnum)[keyof typeof FootbMacAnalysisTypeScalarFieldEnum]
+
+
+export const FootbMacEventTypeScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type FootbMacEventTypeScalarFieldEnum = (typeof FootbMacEventTypeScalarFieldEnum)[keyof typeof FootbMacEventTypeScalarFieldEnum]
+
+
+export const FootbMacAssignmentStatusScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type FootbMacAssignmentStatusScalarFieldEnum = (typeof FootbMacAssignmentStatusScalarFieldEnum)[keyof typeof FootbMacAssignmentStatusScalarFieldEnum]
+
+
+export const FootbMacRecordTypeScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type FootbMacRecordTypeScalarFieldEnum = (typeof FootbMacRecordTypeScalarFieldEnum)[keyof typeof FootbMacRecordTypeScalarFieldEnum]
+
+
+export const FootbMacPageTypeScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type FootbMacPageTypeScalarFieldEnum = (typeof FootbMacPageTypeScalarFieldEnum)[keyof typeof FootbMacPageTypeScalarFieldEnum]
+
+
+export const FootbMacSourcePageProfileScalarFieldEnum = {
+  id: 'id',
+  sourceId: 'sourceId',
+  profileName: 'profileName',
+  pageTypeId: 'pageTypeId',
+  primaryDataType: 'primaryDataType',
+  secondaryDataTypes: 'secondaryDataTypes',
+  feedsRecordTypes: 'feedsRecordTypes',
+  searchTemplates: 'searchTemplates',
+  acceptWhen: 'acceptWhen',
+  rejectWhen: 'rejectWhen',
+  fetchStrategy: 'fetchStrategy',
+  priority: 'priority',
+  isActive: 'isActive',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacSourcePageProfileScalarFieldEnum = (typeof FootbMacSourcePageProfileScalarFieldEnum)[keyof typeof FootbMacSourcePageProfileScalarFieldEnum]
+
+
+export const FootbMacAccessStatusScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type FootbMacAccessStatusScalarFieldEnum = (typeof FootbMacAccessStatusScalarFieldEnum)[keyof typeof FootbMacAccessStatusScalarFieldEnum]
+
+
+export const FootbMacSourceIssueTypeScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type FootbMacSourceIssueTypeScalarFieldEnum = (typeof FootbMacSourceIssueTypeScalarFieldEnum)[keyof typeof FootbMacSourceIssueTypeScalarFieldEnum]
+
+
+export const FootbMacArtifactTypeScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type FootbMacArtifactTypeScalarFieldEnum = (typeof FootbMacArtifactTypeScalarFieldEnum)[keyof typeof FootbMacArtifactTypeScalarFieldEnum]
+
+
+export const FootbMacExtractionMethodScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type FootbMacExtractionMethodScalarFieldEnum = (typeof FootbMacExtractionMethodScalarFieldEnum)[keyof typeof FootbMacExtractionMethodScalarFieldEnum]
+
+
+export const FootbMacSourceSearchAttemptScalarFieldEnum = {
+  id: 'id',
+  runId: 'runId',
+  fixtureId: 'fixtureId',
+  sourceId: 'sourceId',
+  query: 'query',
+  toolUsed: 'toolUsed',
+  searchEngine: 'searchEngine',
+  statusId: 'statusId',
+  resultCount: 'resultCount',
+  selectedUrl: 'selectedUrl',
+  rejectionReason: 'rejectionReason',
+  rawResults: 'rawResults',
+  createdAt: 'createdAt'
+} as const
+
+export type FootbMacSourceSearchAttemptScalarFieldEnum = (typeof FootbMacSourceSearchAttemptScalarFieldEnum)[keyof typeof FootbMacSourceSearchAttemptScalarFieldEnum]
+
+
+export const FootbMacSourcePageScalarFieldEnum = {
+  id: 'id',
+  fixtureId: 'fixtureId',
+  sourceId: 'sourceId',
+  searchAttemptId: 'searchAttemptId',
+  url: 'url',
+  canonicalUrl: 'canonicalUrl',
+  title: 'title',
+  author: 'author',
+  publishedAt: 'publishedAt',
+  pageTypeId: 'pageTypeId',
+  accessStatusId: 'accessStatusId',
+  exactFixtureMatch: 'exactFixtureMatch',
+  sourceMatchConfidence: 'sourceMatchConfidence',
+  isProtected: 'isProtected',
+  sourceMetadata: 'sourceMetadata',
+  fetchedAt: 'fetchedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacSourcePageScalarFieldEnum = (typeof FootbMacSourcePageScalarFieldEnum)[keyof typeof FootbMacSourcePageScalarFieldEnum]
+
+
+export const FootbMacRawSourceArtifactScalarFieldEnum = {
+  id: 'id',
+  sourcePageId: 'sourcePageId',
+  artifactTypeId: 'artifactTypeId',
+  storagePath: 'storagePath',
+  contentHash: 'contentHash',
+  byteLength: 'byteLength',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+} as const
+
+export type FootbMacRawSourceArtifactScalarFieldEnum = (typeof FootbMacRawSourceArtifactScalarFieldEnum)[keyof typeof FootbMacRawSourceArtifactScalarFieldEnum]
+
+
+export const FootbMacRawSourceTextScalarFieldEnum = {
+  id: 'id',
+  sourcePageId: 'sourcePageId',
+  extractionMethodId: 'extractionMethodId',
+  text: 'text',
+  textHash: 'textHash',
+  charCount: 'charCount',
+  language: 'language',
+  createdAt: 'createdAt'
+} as const
+
+export type FootbMacRawSourceTextScalarFieldEnum = (typeof FootbMacRawSourceTextScalarFieldEnum)[keyof typeof FootbMacRawSourceTextScalarFieldEnum]
+
+
+export const FootbMacSourceFragmentScalarFieldEnum = {
+  id: 'id',
+  runId: 'runId',
+  sourceId: 'sourceId',
+  sourceName: 'sourceName',
+  sourceUrl: 'sourceUrl',
+  sourcePageId: 'sourcePageId',
+  rawSourceTextId: 'rawSourceTextId',
+  fragmentIndex: 'fragmentIndex',
+  sectionTitle: 'sectionTitle',
+  fragmentText: 'fragmentText',
+  fragmentHash: 'fragmentHash',
+  assignmentStatusId: 'assignmentStatusId',
+  primaryRecordTypeId: 'primaryRecordTypeId',
+  confidence: 'confidence',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacSourceFragmentScalarFieldEnum = (typeof FootbMacSourceFragmentScalarFieldEnum)[keyof typeof FootbMacSourceFragmentScalarFieldEnum]
+
+
+export const FootbMacMatchMetadataBlockScalarFieldEnum = {
+  id: 'id',
+  fixtureId: 'fixtureId',
+  runId: 'runId',
+  sourceId: 'sourceId',
+  sourceName: 'sourceName',
+  sourcePageId: 'sourcePageId',
+  sourceFragmentId: 'sourceFragmentId',
+  homeTeam: 'homeTeam',
+  awayTeam: 'awayTeam',
+  competition: 'competition',
+  year: 'year',
+  stage: 'stage',
+  matchDate: 'matchDate',
+  venue: 'venue',
+  score: 'score',
+  quoteText: 'quoteText',
+  sourceUrl: 'sourceUrl',
+  confidence: 'confidence',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+} as const
+
+export type FootbMacMatchMetadataBlockScalarFieldEnum = (typeof FootbMacMatchMetadataBlockScalarFieldEnum)[keyof typeof FootbMacMatchMetadataBlockScalarFieldEnum]
+
+
+export const FootbMacMatchEventScalarFieldEnum = {
+  id: 'id',
+  fixtureId: 'fixtureId',
+  runId: 'runId',
+  sourceId: 'sourceId',
+  sourceName: 'sourceName',
+  eventKey: 'eventKey',
+  eventTypeId: 'eventTypeId',
+  minute: 'minute',
+  phaseId: 'phaseId',
+  team: 'team',
+  player: 'player',
+  eventSummary: 'eventSummary',
+  sourcePageId: 'sourcePageId',
+  sourceFragmentId: 'sourceFragmentId',
+  quoteText: 'quoteText',
+  sourceUrl: 'sourceUrl',
+  confidence: 'confidence',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacMatchEventScalarFieldEnum = (typeof FootbMacMatchEventScalarFieldEnum)[keyof typeof FootbMacMatchEventScalarFieldEnum]
+
+
+export const FootbMacAnalysisBlockScalarFieldEnum = {
+  id: 'id',
+  fixtureId: 'fixtureId',
+  runId: 'runId',
+  sourceId: 'sourceId',
+  sourceName: 'sourceName',
+  sourcePageId: 'sourcePageId',
+  sourceFragmentId: 'sourceFragmentId',
+  analysisTypeId: 'analysisTypeId',
+  phaseId: 'phaseId',
+  timeAnchor: 'timeAnchor',
+  eventId: 'eventId',
+  eventLink: 'eventLink',
+  team: 'team',
+  claim: 'claim',
+  evidenceSummary: 'evidenceSummary',
+  quoteText: 'quoteText',
+  sourceUrl: 'sourceUrl',
+  confidence: 'confidence',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacAnalysisBlockScalarFieldEnum = (typeof FootbMacAnalysisBlockScalarFieldEnum)[keyof typeof FootbMacAnalysisBlockScalarFieldEnum]
+
+
+export const FootbMacTeamSheetScalarFieldEnum = {
+  id: 'id',
+  fixtureId: 'fixtureId',
+  runId: 'runId',
+  sourceId: 'sourceId',
+  sourceName: 'sourceName',
+  sourcePageId: 'sourcePageId',
+  sourceFragmentId: 'sourceFragmentId',
+  teamName: 'teamName',
+  side: 'side',
+  formation: 'formation',
+  defenders: 'defenders',
+  midfielders: 'midfielders',
+  forwards: 'forwards',
+  baseShape: 'baseShape',
+  lineup: 'lineup',
+  quoteText: 'quoteText',
+  sourceUrl: 'sourceUrl',
+  confidence: 'confidence',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacTeamSheetScalarFieldEnum = (typeof FootbMacTeamSheetScalarFieldEnum)[keyof typeof FootbMacTeamSheetScalarFieldEnum]
+
+
+export const FootbMacStatsBlockScalarFieldEnum = {
+  id: 'id',
+  fixtureId: 'fixtureId',
+  runId: 'runId',
+  sourceId: 'sourceId',
+  sourceName: 'sourceName',
+  sourcePageId: 'sourcePageId',
+  sourceFragmentId: 'sourceFragmentId',
+  phaseId: 'phaseId',
+  timeAnchor: 'timeAnchor',
+  teamName: 'teamName',
+  statName: 'statName',
+  statValue: 'statValue',
+  numericValue: 'numericValue',
+  statUnit: 'statUnit',
+  quoteText: 'quoteText',
+  sourceUrl: 'sourceUrl',
+  confidence: 'confidence',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacStatsBlockScalarFieldEnum = (typeof FootbMacStatsBlockScalarFieldEnum)[keyof typeof FootbMacStatsBlockScalarFieldEnum]
+
+
+export const FootbMacVisualEvidenceScalarFieldEnum = {
+  id: 'id',
+  fixtureId: 'fixtureId',
+  runId: 'runId',
+  sourceId: 'sourceId',
+  sourceName: 'sourceName',
+  sourcePageId: 'sourcePageId',
+  sourceFragmentId: 'sourceFragmentId',
+  artifactId: 'artifactId',
+  phaseId: 'phaseId',
+  eventId: 'eventId',
+  evidenceType: 'evidenceType',
+  caption: 'caption',
+  description: 'description',
+  sourceUrl: 'sourceUrl',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+} as const
+
+export type FootbMacVisualEvidenceScalarFieldEnum = (typeof FootbMacVisualEvidenceScalarFieldEnum)[keyof typeof FootbMacVisualEvidenceScalarFieldEnum]
+
+
+export const FootbMacSourceAuditScalarFieldEnum = {
+  id: 'id',
+  runId: 'runId',
+  fixtureId: 'fixtureId',
+  sourceId: 'sourceId',
+  sourcePageId: 'sourcePageId',
+  accessStatusId: 'accessStatusId',
+  issueTypeId: 'issueTypeId',
+  message: 'message',
+  details: 'details',
+  createdAt: 'createdAt'
+} as const
+
+export type FootbMacSourceAuditScalarFieldEnum = (typeof FootbMacSourceAuditScalarFieldEnum)[keyof typeof FootbMacSourceAuditScalarFieldEnum]
+
+
+export const FootbMacScriptWriterPacketScalarFieldEnum = {
+  id: 'id',
+  fixtureId: 'fixtureId',
+  runId: 'runId',
+  packetType: 'packetType',
+  status: 'status',
+  payload: 'payload',
+  storagePath: 'storagePath',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacScriptWriterPacketScalarFieldEnum = (typeof FootbMacScriptWriterPacketScalarFieldEnum)[keyof typeof FootbMacScriptWriterPacketScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -5010,6 +7498,33 @@ export type GlobalOmitConfig = {
   llmCallQueue?: Prisma.LlmCallQueueOmit
   providerLimitEvent?: Prisma.ProviderLimitEventOmit
   workflowMergeGate?: Prisma.WorkflowMergeGateOmit
+  footbMacResearchRun?: Prisma.FootbMacResearchRunOmit
+  footbMacFixture?: Prisma.FootbMacFixtureOmit
+  footbMacSource?: Prisma.FootbMacSourceOmit
+  footbMacPhase?: Prisma.FootbMacPhaseOmit
+  footbMacAnalysisType?: Prisma.FootbMacAnalysisTypeOmit
+  footbMacEventType?: Prisma.FootbMacEventTypeOmit
+  footbMacAssignmentStatus?: Prisma.FootbMacAssignmentStatusOmit
+  footbMacRecordType?: Prisma.FootbMacRecordTypeOmit
+  footbMacPageType?: Prisma.FootbMacPageTypeOmit
+  footbMacSourcePageProfile?: Prisma.FootbMacSourcePageProfileOmit
+  footbMacAccessStatus?: Prisma.FootbMacAccessStatusOmit
+  footbMacSourceIssueType?: Prisma.FootbMacSourceIssueTypeOmit
+  footbMacArtifactType?: Prisma.FootbMacArtifactTypeOmit
+  footbMacExtractionMethod?: Prisma.FootbMacExtractionMethodOmit
+  footbMacSourceSearchAttempt?: Prisma.FootbMacSourceSearchAttemptOmit
+  footbMacSourcePage?: Prisma.FootbMacSourcePageOmit
+  footbMacRawSourceArtifact?: Prisma.FootbMacRawSourceArtifactOmit
+  footbMacRawSourceText?: Prisma.FootbMacRawSourceTextOmit
+  footbMacSourceFragment?: Prisma.FootbMacSourceFragmentOmit
+  footbMacMatchMetadataBlock?: Prisma.FootbMacMatchMetadataBlockOmit
+  footbMacMatchEvent?: Prisma.FootbMacMatchEventOmit
+  footbMacAnalysisBlock?: Prisma.FootbMacAnalysisBlockOmit
+  footbMacTeamSheet?: Prisma.FootbMacTeamSheetOmit
+  footbMacStatsBlock?: Prisma.FootbMacStatsBlockOmit
+  footbMacVisualEvidence?: Prisma.FootbMacVisualEvidenceOmit
+  footbMacSourceAudit?: Prisma.FootbMacSourceAuditOmit
+  footbMacScriptWriterPacket?: Prisma.FootbMacScriptWriterPacketOmit
 }
 
 /* Types for Logging */

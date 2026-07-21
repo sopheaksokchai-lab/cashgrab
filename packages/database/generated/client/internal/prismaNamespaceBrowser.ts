@@ -93,7 +93,34 @@ export const ModelName = {
   AgentRuntimeLease: 'AgentRuntimeLease',
   LlmCallQueue: 'LlmCallQueue',
   ProviderLimitEvent: 'ProviderLimitEvent',
-  WorkflowMergeGate: 'WorkflowMergeGate'
+  WorkflowMergeGate: 'WorkflowMergeGate',
+  FootbMacResearchRun: 'FootbMacResearchRun',
+  FootbMacFixture: 'FootbMacFixture',
+  FootbMacSource: 'FootbMacSource',
+  FootbMacPhase: 'FootbMacPhase',
+  FootbMacAnalysisType: 'FootbMacAnalysisType',
+  FootbMacEventType: 'FootbMacEventType',
+  FootbMacAssignmentStatus: 'FootbMacAssignmentStatus',
+  FootbMacRecordType: 'FootbMacRecordType',
+  FootbMacPageType: 'FootbMacPageType',
+  FootbMacSourcePageProfile: 'FootbMacSourcePageProfile',
+  FootbMacAccessStatus: 'FootbMacAccessStatus',
+  FootbMacSourceIssueType: 'FootbMacSourceIssueType',
+  FootbMacArtifactType: 'FootbMacArtifactType',
+  FootbMacExtractionMethod: 'FootbMacExtractionMethod',
+  FootbMacSourceSearchAttempt: 'FootbMacSourceSearchAttempt',
+  FootbMacSourcePage: 'FootbMacSourcePage',
+  FootbMacRawSourceArtifact: 'FootbMacRawSourceArtifact',
+  FootbMacRawSourceText: 'FootbMacRawSourceText',
+  FootbMacSourceFragment: 'FootbMacSourceFragment',
+  FootbMacMatchMetadataBlock: 'FootbMacMatchMetadataBlock',
+  FootbMacMatchEvent: 'FootbMacMatchEvent',
+  FootbMacAnalysisBlock: 'FootbMacAnalysisBlock',
+  FootbMacTeamSheet: 'FootbMacTeamSheet',
+  FootbMacStatsBlock: 'FootbMacStatsBlock',
+  FootbMacVisualEvidence: 'FootbMacVisualEvidence',
+  FootbMacSourceAudit: 'FootbMacSourceAudit',
+  FootbMacScriptWriterPacket: 'FootbMacScriptWriterPacket'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -974,6 +1001,469 @@ export const WorkflowMergeGateScalarFieldEnum = {
 } as const
 
 export type WorkflowMergeGateScalarFieldEnum = (typeof WorkflowMergeGateScalarFieldEnum)[keyof typeof WorkflowMergeGateScalarFieldEnum]
+
+
+export const FootbMacResearchRunScalarFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  workflowId: 'workflowId',
+  taskId: 'taskId',
+  agentId: 'agentId',
+  fixturePrompt: 'fixturePrompt',
+  status: 'status',
+  modelName: 'modelName',
+  allowedTools: 'allowedTools',
+  toolConfig: 'toolConfig',
+  inputPayload: 'inputPayload',
+  outputPayload: 'outputPayload',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  errorMessage: 'errorMessage',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacResearchRunScalarFieldEnum = (typeof FootbMacResearchRunScalarFieldEnum)[keyof typeof FootbMacResearchRunScalarFieldEnum]
+
+
+export const FootbMacFixtureScalarFieldEnum = {
+  id: 'id',
+  fixtureKey: 'fixtureKey',
+  fixturePrompt: 'fixturePrompt',
+  homeTeam: 'homeTeam',
+  awayTeam: 'awayTeam',
+  competition: 'competition',
+  year: 'year',
+  matchDate: 'matchDate',
+  stage: 'stage',
+  venue: 'venue',
+  finalScore: 'finalScore',
+  homeScore: 'homeScore',
+  awayScore: 'awayScore',
+  neutralVenue: 'neutralVenue',
+  canonicalState: 'canonicalState',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacFixtureScalarFieldEnum = (typeof FootbMacFixtureScalarFieldEnum)[keyof typeof FootbMacFixtureScalarFieldEnum]
+
+
+export const FootbMacSourceScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  platform: 'platform',
+  baseUrl: 'baseUrl',
+  sourceGroup: 'sourceGroup',
+  priority: 'priority',
+  notes: 'notes',
+  searchTemplates: 'searchTemplates',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacSourceScalarFieldEnum = (typeof FootbMacSourceScalarFieldEnum)[keyof typeof FootbMacSourceScalarFieldEnum]
+
+
+export const FootbMacPhaseScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type FootbMacPhaseScalarFieldEnum = (typeof FootbMacPhaseScalarFieldEnum)[keyof typeof FootbMacPhaseScalarFieldEnum]
+
+
+export const FootbMacAnalysisTypeScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type FootbMacAnalysisTypeScalarFieldEnum = (typeof FootbMacAnalysisTypeScalarFieldEnum)[keyof typeof FootbMacAnalysisTypeScalarFieldEnum]
+
+
+export const FootbMacEventTypeScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type FootbMacEventTypeScalarFieldEnum = (typeof FootbMacEventTypeScalarFieldEnum)[keyof typeof FootbMacEventTypeScalarFieldEnum]
+
+
+export const FootbMacAssignmentStatusScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type FootbMacAssignmentStatusScalarFieldEnum = (typeof FootbMacAssignmentStatusScalarFieldEnum)[keyof typeof FootbMacAssignmentStatusScalarFieldEnum]
+
+
+export const FootbMacRecordTypeScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type FootbMacRecordTypeScalarFieldEnum = (typeof FootbMacRecordTypeScalarFieldEnum)[keyof typeof FootbMacRecordTypeScalarFieldEnum]
+
+
+export const FootbMacPageTypeScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type FootbMacPageTypeScalarFieldEnum = (typeof FootbMacPageTypeScalarFieldEnum)[keyof typeof FootbMacPageTypeScalarFieldEnum]
+
+
+export const FootbMacSourcePageProfileScalarFieldEnum = {
+  id: 'id',
+  sourceId: 'sourceId',
+  profileName: 'profileName',
+  pageTypeId: 'pageTypeId',
+  primaryDataType: 'primaryDataType',
+  secondaryDataTypes: 'secondaryDataTypes',
+  feedsRecordTypes: 'feedsRecordTypes',
+  searchTemplates: 'searchTemplates',
+  acceptWhen: 'acceptWhen',
+  rejectWhen: 'rejectWhen',
+  fetchStrategy: 'fetchStrategy',
+  priority: 'priority',
+  isActive: 'isActive',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacSourcePageProfileScalarFieldEnum = (typeof FootbMacSourcePageProfileScalarFieldEnum)[keyof typeof FootbMacSourcePageProfileScalarFieldEnum]
+
+
+export const FootbMacAccessStatusScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type FootbMacAccessStatusScalarFieldEnum = (typeof FootbMacAccessStatusScalarFieldEnum)[keyof typeof FootbMacAccessStatusScalarFieldEnum]
+
+
+export const FootbMacSourceIssueTypeScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type FootbMacSourceIssueTypeScalarFieldEnum = (typeof FootbMacSourceIssueTypeScalarFieldEnum)[keyof typeof FootbMacSourceIssueTypeScalarFieldEnum]
+
+
+export const FootbMacArtifactTypeScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type FootbMacArtifactTypeScalarFieldEnum = (typeof FootbMacArtifactTypeScalarFieldEnum)[keyof typeof FootbMacArtifactTypeScalarFieldEnum]
+
+
+export const FootbMacExtractionMethodScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type FootbMacExtractionMethodScalarFieldEnum = (typeof FootbMacExtractionMethodScalarFieldEnum)[keyof typeof FootbMacExtractionMethodScalarFieldEnum]
+
+
+export const FootbMacSourceSearchAttemptScalarFieldEnum = {
+  id: 'id',
+  runId: 'runId',
+  fixtureId: 'fixtureId',
+  sourceId: 'sourceId',
+  query: 'query',
+  toolUsed: 'toolUsed',
+  searchEngine: 'searchEngine',
+  statusId: 'statusId',
+  resultCount: 'resultCount',
+  selectedUrl: 'selectedUrl',
+  rejectionReason: 'rejectionReason',
+  rawResults: 'rawResults',
+  createdAt: 'createdAt'
+} as const
+
+export type FootbMacSourceSearchAttemptScalarFieldEnum = (typeof FootbMacSourceSearchAttemptScalarFieldEnum)[keyof typeof FootbMacSourceSearchAttemptScalarFieldEnum]
+
+
+export const FootbMacSourcePageScalarFieldEnum = {
+  id: 'id',
+  fixtureId: 'fixtureId',
+  sourceId: 'sourceId',
+  searchAttemptId: 'searchAttemptId',
+  url: 'url',
+  canonicalUrl: 'canonicalUrl',
+  title: 'title',
+  author: 'author',
+  publishedAt: 'publishedAt',
+  pageTypeId: 'pageTypeId',
+  accessStatusId: 'accessStatusId',
+  exactFixtureMatch: 'exactFixtureMatch',
+  sourceMatchConfidence: 'sourceMatchConfidence',
+  isProtected: 'isProtected',
+  sourceMetadata: 'sourceMetadata',
+  fetchedAt: 'fetchedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacSourcePageScalarFieldEnum = (typeof FootbMacSourcePageScalarFieldEnum)[keyof typeof FootbMacSourcePageScalarFieldEnum]
+
+
+export const FootbMacRawSourceArtifactScalarFieldEnum = {
+  id: 'id',
+  sourcePageId: 'sourcePageId',
+  artifactTypeId: 'artifactTypeId',
+  storagePath: 'storagePath',
+  contentHash: 'contentHash',
+  byteLength: 'byteLength',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+} as const
+
+export type FootbMacRawSourceArtifactScalarFieldEnum = (typeof FootbMacRawSourceArtifactScalarFieldEnum)[keyof typeof FootbMacRawSourceArtifactScalarFieldEnum]
+
+
+export const FootbMacRawSourceTextScalarFieldEnum = {
+  id: 'id',
+  sourcePageId: 'sourcePageId',
+  extractionMethodId: 'extractionMethodId',
+  text: 'text',
+  textHash: 'textHash',
+  charCount: 'charCount',
+  language: 'language',
+  createdAt: 'createdAt'
+} as const
+
+export type FootbMacRawSourceTextScalarFieldEnum = (typeof FootbMacRawSourceTextScalarFieldEnum)[keyof typeof FootbMacRawSourceTextScalarFieldEnum]
+
+
+export const FootbMacSourceFragmentScalarFieldEnum = {
+  id: 'id',
+  runId: 'runId',
+  sourceId: 'sourceId',
+  sourceName: 'sourceName',
+  sourceUrl: 'sourceUrl',
+  sourcePageId: 'sourcePageId',
+  rawSourceTextId: 'rawSourceTextId',
+  fragmentIndex: 'fragmentIndex',
+  sectionTitle: 'sectionTitle',
+  fragmentText: 'fragmentText',
+  fragmentHash: 'fragmentHash',
+  assignmentStatusId: 'assignmentStatusId',
+  primaryRecordTypeId: 'primaryRecordTypeId',
+  confidence: 'confidence',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacSourceFragmentScalarFieldEnum = (typeof FootbMacSourceFragmentScalarFieldEnum)[keyof typeof FootbMacSourceFragmentScalarFieldEnum]
+
+
+export const FootbMacMatchMetadataBlockScalarFieldEnum = {
+  id: 'id',
+  fixtureId: 'fixtureId',
+  runId: 'runId',
+  sourceId: 'sourceId',
+  sourceName: 'sourceName',
+  sourcePageId: 'sourcePageId',
+  sourceFragmentId: 'sourceFragmentId',
+  homeTeam: 'homeTeam',
+  awayTeam: 'awayTeam',
+  competition: 'competition',
+  year: 'year',
+  stage: 'stage',
+  matchDate: 'matchDate',
+  venue: 'venue',
+  score: 'score',
+  quoteText: 'quoteText',
+  sourceUrl: 'sourceUrl',
+  confidence: 'confidence',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+} as const
+
+export type FootbMacMatchMetadataBlockScalarFieldEnum = (typeof FootbMacMatchMetadataBlockScalarFieldEnum)[keyof typeof FootbMacMatchMetadataBlockScalarFieldEnum]
+
+
+export const FootbMacMatchEventScalarFieldEnum = {
+  id: 'id',
+  fixtureId: 'fixtureId',
+  runId: 'runId',
+  sourceId: 'sourceId',
+  sourceName: 'sourceName',
+  eventKey: 'eventKey',
+  eventTypeId: 'eventTypeId',
+  minute: 'minute',
+  phaseId: 'phaseId',
+  team: 'team',
+  player: 'player',
+  eventSummary: 'eventSummary',
+  sourcePageId: 'sourcePageId',
+  sourceFragmentId: 'sourceFragmentId',
+  quoteText: 'quoteText',
+  sourceUrl: 'sourceUrl',
+  confidence: 'confidence',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacMatchEventScalarFieldEnum = (typeof FootbMacMatchEventScalarFieldEnum)[keyof typeof FootbMacMatchEventScalarFieldEnum]
+
+
+export const FootbMacAnalysisBlockScalarFieldEnum = {
+  id: 'id',
+  fixtureId: 'fixtureId',
+  runId: 'runId',
+  sourceId: 'sourceId',
+  sourceName: 'sourceName',
+  sourcePageId: 'sourcePageId',
+  sourceFragmentId: 'sourceFragmentId',
+  analysisTypeId: 'analysisTypeId',
+  phaseId: 'phaseId',
+  timeAnchor: 'timeAnchor',
+  eventId: 'eventId',
+  eventLink: 'eventLink',
+  team: 'team',
+  claim: 'claim',
+  evidenceSummary: 'evidenceSummary',
+  quoteText: 'quoteText',
+  sourceUrl: 'sourceUrl',
+  confidence: 'confidence',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacAnalysisBlockScalarFieldEnum = (typeof FootbMacAnalysisBlockScalarFieldEnum)[keyof typeof FootbMacAnalysisBlockScalarFieldEnum]
+
+
+export const FootbMacTeamSheetScalarFieldEnum = {
+  id: 'id',
+  fixtureId: 'fixtureId',
+  runId: 'runId',
+  sourceId: 'sourceId',
+  sourceName: 'sourceName',
+  sourcePageId: 'sourcePageId',
+  sourceFragmentId: 'sourceFragmentId',
+  teamName: 'teamName',
+  side: 'side',
+  formation: 'formation',
+  defenders: 'defenders',
+  midfielders: 'midfielders',
+  forwards: 'forwards',
+  baseShape: 'baseShape',
+  lineup: 'lineup',
+  quoteText: 'quoteText',
+  sourceUrl: 'sourceUrl',
+  confidence: 'confidence',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacTeamSheetScalarFieldEnum = (typeof FootbMacTeamSheetScalarFieldEnum)[keyof typeof FootbMacTeamSheetScalarFieldEnum]
+
+
+export const FootbMacStatsBlockScalarFieldEnum = {
+  id: 'id',
+  fixtureId: 'fixtureId',
+  runId: 'runId',
+  sourceId: 'sourceId',
+  sourceName: 'sourceName',
+  sourcePageId: 'sourcePageId',
+  sourceFragmentId: 'sourceFragmentId',
+  phaseId: 'phaseId',
+  timeAnchor: 'timeAnchor',
+  teamName: 'teamName',
+  statName: 'statName',
+  statValue: 'statValue',
+  numericValue: 'numericValue',
+  statUnit: 'statUnit',
+  quoteText: 'quoteText',
+  sourceUrl: 'sourceUrl',
+  confidence: 'confidence',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacStatsBlockScalarFieldEnum = (typeof FootbMacStatsBlockScalarFieldEnum)[keyof typeof FootbMacStatsBlockScalarFieldEnum]
+
+
+export const FootbMacVisualEvidenceScalarFieldEnum = {
+  id: 'id',
+  fixtureId: 'fixtureId',
+  runId: 'runId',
+  sourceId: 'sourceId',
+  sourceName: 'sourceName',
+  sourcePageId: 'sourcePageId',
+  sourceFragmentId: 'sourceFragmentId',
+  artifactId: 'artifactId',
+  phaseId: 'phaseId',
+  eventId: 'eventId',
+  evidenceType: 'evidenceType',
+  caption: 'caption',
+  description: 'description',
+  sourceUrl: 'sourceUrl',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+} as const
+
+export type FootbMacVisualEvidenceScalarFieldEnum = (typeof FootbMacVisualEvidenceScalarFieldEnum)[keyof typeof FootbMacVisualEvidenceScalarFieldEnum]
+
+
+export const FootbMacSourceAuditScalarFieldEnum = {
+  id: 'id',
+  runId: 'runId',
+  fixtureId: 'fixtureId',
+  sourceId: 'sourceId',
+  sourcePageId: 'sourcePageId',
+  accessStatusId: 'accessStatusId',
+  issueTypeId: 'issueTypeId',
+  message: 'message',
+  details: 'details',
+  createdAt: 'createdAt'
+} as const
+
+export type FootbMacSourceAuditScalarFieldEnum = (typeof FootbMacSourceAuditScalarFieldEnum)[keyof typeof FootbMacSourceAuditScalarFieldEnum]
+
+
+export const FootbMacScriptWriterPacketScalarFieldEnum = {
+  id: 'id',
+  fixtureId: 'fixtureId',
+  runId: 'runId',
+  packetType: 'packetType',
+  status: 'status',
+  payload: 'payload',
+  storagePath: 'storagePath',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FootbMacScriptWriterPacketScalarFieldEnum = (typeof FootbMacScriptWriterPacketScalarFieldEnum)[keyof typeof FootbMacScriptWriterPacketScalarFieldEnum]
 
 
 export const SortOrder = {

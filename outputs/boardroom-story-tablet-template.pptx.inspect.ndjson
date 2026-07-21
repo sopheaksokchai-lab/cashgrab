@@ -1,0 +1,136 @@
+{"kind":"deck","id":"pr/idqb2u","name":"Deck"}
+{"kind":"layout","layoutId":"718ba1b3-0fe1-4965-a7a6-d7b8077bffac","name":"Master","type":"master"}
+{"kind":"layout","layoutId":"8e400583-0b72-4aca-8386-805d90116187","name":"Title Slide","type":"title"}
+{"kind":"slide","id":"sl/1c2azt","slide":1,"title":"BOARDROOM: AI AGENTS WORKFLOW ORCHESTRATION PLATFORM","textShapes":5}
+{"kind":"shape","id":"sh/ni50ful4","slide":1,"name":"red-band","bbox":[0,0,1280,720]}
+{"kind":"shape","id":"sh/oje18z2p","slide":1,"name":"paper-panel","bbox":[58,58,1164,604]}
+{"kind":"shape","id":"sh/9knih43u","slide":1,"name":"cyan-line","bbox":[58,58,18,604]}
+{"kind":"textbox","id":"sh/etwz2547","slide":1,"name":"eyebrow","text":"BOARDROOM: AI AGENTS WORKFLOW ORCHESTRATION PLATFORM","textPreview":"BOARDROOM: AI AGENTS WORKFLOW ORCHESTRATION PLATFORM","textChars":52,"textLines":1,"bbox":[106,102,760,34]}
+{"kind":"textbox","id":"sh/zu50bals","slide":1,"name":"title","text":"What I’m Building, and Why It Matters","textPreview":"What I’m Building, and Why It Matters","textChars":37,"textLines":1,"bbox":[104,178,650,230]}
+{"kind":"textbox","id":"sh/0veh4fmd","slide":1,"name":"subtitle","text":"[One sentence about the world I see changing]","textPreview":"[One sentence about the world I see changing]","textChars":45,"textLines":1,"bbox":[108,438,570,70]}
+{"kind":"textbox","id":"sh/1wnidk3y","slide":1,"name":"presenter","text":"[Your name]  |  [Company / project]  |  [Contact]","textPreview":"[Your name]  |  [Company / project]  |  [Contact]","textChars":49,"textLines":1,"bbox":[108,584,600,34]}
+{"kind":"shape","id":"sh/rql07alw","slide":1,"name":"image-border","bbox":[789,78,300,542]}
+{"kind":"textbox","id":"sh/nmp43etg","slide":1,"name":"visual-note","text":"Real output from FootbMac","textPreview":"Real output from FootbMac","textChars":25,"textLines":1,"bbox":[818,626,240,24]}
+{"kind":"image","id":"im/fatgrud8","slide":1,"name":"","alt":"tactical_board_preview.png","bbox":[800,88,278,520]}
+{"kind":"notes","id":"nt/1c2azt","slide":1,"text":""}
+{"kind":"slide","id":"sl/aj6cbp","slide":2,"title":"The world is drowning in outputs, but people still need meaning","textShapes":8}
+{"kind":"shape","id":"sh/sfm54vyp","slide":2,"name":"accent-rule","bbox":[64,56,120,6]}
+{"kind":"textbox","id":"sh/redobqh4","slide":2,"name":"title","text":"The world is drowning in outputs, but people still need meaning","textPreview":"The world is drowning in outputs, but people still need meaning","textChars":63,"textLines":1,"bbox":[64,90,930,100]}
+{"kind":"textbox","id":"sh/qd4n2lgj","slide":2,"name":"subtitle","text":"[Name the tension in the room: why does this matter now?]","textPreview":"[Name the tension in the room: why does this matter now?]","textChars":57,"textLines":1,"bbox":[64,198,870,56]}
+{"kind":"shape","id":"sh/14f6h0z6","slide":2,"name":"block-What people see","bbox":[74,302,350,210]}
+{"kind":"shape","id":"sh/03658fy1","slide":2,"name":"block-accent-What people see","bbox":[74,302,8,210]}
+{"kind":"textbox","id":"sh/f2xofahg","slide":2,"name":"block-title-What people see","text":"What people see","textPreview":"What people see","textChars":15,"textLines":1,"bbox":[100,326,300,34]}
+{"kind":"textbox","id":"sh/e1on65gv","slide":2,"name":"block-body-What people see","text":"[FILL: noise, clips, data, dashboards, content, ideas]","textPreview":"[FILL: noise, clips, data, dashboards, content, ideas]","textChars":54,"textLines":1,"bbox":[100,374,300,120]}
+{"kind":"shape","id":"sh/h8bm5gz2","slide":2,"name":"block-What people need","bbox":[464,302,350,210]}
+{"kind":"shape","id":"sh/g725wbih","slide":2,"name":"block-accent-What people need","bbox":[464,302,8,210]}
+{"kind":"textbox","id":"sh/ehsv61cz","slide":2,"name":"block-title-What people need","text":"What people need","textPreview":"What people need","textChars":16,"textLines":1,"bbox":[490,326,300,34]}
+{"kind":"textbox","id":"sh/fi1cf6dk","slide":2,"name":"block-body-What people need","text":"[FILL: clarity, story, decisions, momentum, proof]","textPreview":"[FILL: clarity, story, decisions, momentum, proof]","textChars":50,"textLines":1,"bbox":[490,374,300,120]}
+{"kind":"shape","id":"sh/0jad8ru5","slide":2,"name":"block-The gap","bbox":[854,302,350,210]}
+{"kind":"shape","id":"sh/1kjuhwbq","slide":2,"name":"block-accent-The gap","bbox":[854,302,8,210]}
+{"kind":"textbox","id":"sh/25sva1cb","slide":2,"name":"block-title-The gap","text":"The gap","textPreview":"The gap","textChars":7,"textLines":1,"bbox":[880,326,300,34]}
+{"kind":"textbox","id":"sh/n61wj6tw","slide":2,"name":"block-body-The gap","text":"[FILL: the missing bridge you are building]","textPreview":"[FILL: the missing bridge you are building]","textChars":43,"textLines":1,"bbox":[880,374,300,120]}
+{"kind":"notes","id":"nt/aj6cbp","slide":2,"text":""}
+{"kind":"slide","id":"sl/qvvns3","slide":3,"title":"Boardroom began as a way to turn raw work into visible value","textShapes":8}
+{"kind":"shape","id":"sh/9ovat4ja","slide":3,"name":"accent-rule","bbox":[64,56,120,6]}
+{"kind":"textbox","id":"sh/mlkbypkj","slide":3,"name":"title","text":"Boardroom began as a way to turn raw work into visible value","textPreview":"Boardroom began as a way to turn raw work into visible value","textChars":60,"textLines":1,"bbox":[64,90,930,100]}
+{"kind":"textbox","id":"sh/7mdsru14","slide":3,"name":"subtitle","text":"[FILL: the personal origin story, in plain language]","textPreview":"[FILL: the personal origin story, in plain language]","textChars":52,"textLines":1,"bbox":[64,198,870,56]}
+{"kind":"textbox","id":"sh/wbmt4jil","slide":3,"name":"origin-prompt","text":"I kept seeing this pattern:","textPreview":"I kept seeing this pattern:","textChars":27,"textLines":1,"bbox":[92,292,410,44]}
+{"kind":"textbox","id":"sh/hcvax4j6","slide":3,"name":"origin-line-1","text":"1. [Raw material appears]","textPreview":"1. [Raw material appears]","textChars":25,"textLines":1,"bbox":[112,360,520,38]}
+{"kind":"textbox","id":"sh/u94b29kv","slide":3,"name":"origin-line-2","text":"2. [People struggle to shape it]","textPreview":"2. [People struggle to shape it]","textChars":32,"textLines":1,"bbox":[112,418,540,38]}
+{"kind":"textbox","id":"sh/vadsve10","slide":3,"name":"origin-line-3","text":"3. [Boardroom turns it into something visible]","textPreview":"3. [Boardroom turns it into something visible]","textChars":46,"textLines":1,"bbox":[112,476,690,38]}
+{"kind":"shape","id":"sh/cf29sf2h","slide":3,"name":"boardroom-word","bbox":[780,304,430,180]}
+{"kind":"textbox","id":"sh/xgbalkj2","slide":3,"name":"boardroom-name","text":"Boardroom","textPreview":"Boardroom","textChars":9,"textLines":1,"bbox":[828,342,334,50]}
+{"kind":"textbox","id":"sh/tsfytw3u","slide":3,"name":"boardroom-note","text":"AI Agents Workflow orchestration platform","textPreview":"AI Agents Workflow orchestration platform","textChars":41,"textLines":1,"bbox":[820,408,350,42]}
+{"kind":"notes","id":"nt/qvvns3","slide":3,"text":""}
+{"kind":"slide","id":"sl/w5e8gi","slide":4,"title":"I use football because the story is instantly visible","textShapes":3}
+{"kind":"shape","id":"sh/hwj25o7q","slide":4,"name":"accent-rule","bbox":[64,56,120,6]}
+{"kind":"textbox","id":"sh/ut83atoz","slide":4,"name":"title","text":"I use football because the story is instantly visible","textPreview":"I use football because the story is instantly visible","textChars":53,"textLines":1,"bbox":[64,90,930,100]}
+{"kind":"textbox","id":"sh/vuhk3ypk","slide":4,"name":"subtitle","text":"[FILL: why this demo makes the larger idea easy to understand]","textPreview":"[FILL: why this demo makes the larger idea easy to understand]","textChars":62,"textLines":1,"bbox":[64,198,870,56]}
+{"kind":"textbox","id":"sh/knql4z6x","slide":4,"name":"caption","text":"These are not mockups. They are workflow outputs you can point at.","textPreview":"These are not mockups. They are workflow outputs you can point at.","textChars":66,"textLines":1,"bbox":[108,646,1050,34]}
+{"kind":"image","id":"im/hw7a5g7u","slide":4,"name":"","alt":"tactical_board_preview.png","bbox":[82,250,242,390]}
+{"kind":"image","id":"im/gvy9wb6p","slide":4,"name":"","alt":"tactical_board_preview.png","bbox":[370,250,242,390]}
+{"kind":"image","id":"im/fup83qp4","slide":4,"name":"","alt":"tactical_board_preview.png","bbox":[658,250,242,390]}
+{"kind":"image","id":"im/utgrul8j","slide":4,"name":"","alt":"tactical_board_preview.png","bbox":[946,250,242,390]}
+{"kind":"notes","id":"nt/w5e8gi","slide":4,"text":""}
+{"kind":"slide","id":"sl/4ijtrn","slide":5,"title":"The real idea is not a football board","textShapes":8}
+{"kind":"shape","id":"sh/5c3u9gny","slide":5,"name":"accent-rule","bbox":[64,56,120,6]}
+{"kind":"textbox","id":"sh/i9svelon","slide":5,"name":"title","text":"The real idea is not a football board","textPreview":"The real idea is not a football board","textChars":37,"textLines":1,"bbox":[64,90,930,100]}
+{"kind":"textbox","id":"sh/ja1c7q58","slide":5,"name":"subtitle","text":"It is a repeatable way to move from messy inputs to a communicable result.","textPreview":"It is a repeatable way to move from messy inputs to a communicable result.","textChars":74,"textLines":1,"bbox":[64,198,870,56]}
+{"kind":"shape","id":"sh/sfudkv6p","slide":5,"name":"block-Input","bbox":[86,300,320,210]}
+{"kind":"shape","id":"sh/tg3ud0na","slide":5,"name":"block-accent-Input","bbox":[86,300,8,210]}
+{"kind":"textbox","id":"sh/6dcviloj","slide":5,"name":"block-title-Input","text":"Input","textPreview":"Input","textChars":5,"textLines":1,"bbox":[112,324,270,34]}
+{"kind":"textbox","id":"sh/7elcbq54","slide":5,"name":"block-body-Input","text":"[FILL: what comes in]\nclips, data, instructions, files, context","textPreview":"[FILL: what comes in] | clips, data, instructions, files, context","textChars":63,"textLines":2,"bbox":[112,372,270,120]}
+{"kind":"shape","id":"sh/8jat8r6l","slide":5,"name":"block-Human direction","bbox":[480,300,320,210]}
+{"kind":"shape","id":"sh/9kju1wnq","slide":5,"name":"block-accent-Human direction","bbox":[480,300,8,210]}
+{"kind":"textbox","id":"sh/9g3q5of2","slide":5,"name":"block-title-Human direction","text":"Human direction","textPreview":"Human direction","textChars":15,"textLines":1,"bbox":[506,324,270,34]}
+{"kind":"textbox","id":"sh/8fapcjyx","slide":5,"name":"block-body-Human direction","text":"[FILL: your role]\ntaste, judgment, audience, decision","textPreview":"[FILL: your role] | taste, judgment, audience, decision","textChars":53,"textLines":2,"bbox":[506,372,270,120]}
+{"kind":"shape","id":"sh/ne18jexc","slide":5,"name":"block-Visible output","bbox":[874,300,320,210]}
+{"kind":"shape","id":"sh/mds7a9gr","slide":5,"name":"block-accent-Visible output","bbox":[874,300,8,210]}
+{"kind":"textbox","id":"sh/xk3q98fe","slide":5,"name":"block-title-Visible output","text":"Visible output","textPreview":"Visible output","textChars":14,"textLines":1,"bbox":[900,324,270,34]}
+{"kind":"textbox","id":"sh/wjupg3yt","slide":5,"name":"block-body-Visible output","text":"[FILL: what comes out]\nstory, deck, video, workflow, proof","textPreview":"[FILL: what comes out] | story, deck, video, workflow, proof","textChars":58,"textLines":2,"bbox":[900,372,270,120]}
+{"kind":"shape","id":"sh/vil87yx8","slide":5,"name":"accent-rule","bbox":[405,398,74,4]}
+{"kind":"shape","id":"sh/ahc7etgn","slide":5,"name":"accent-rule","bbox":[800,398,74,4]}
+{"kind":"notes","id":"nt/4ijtrn","slide":5,"text":""}
+{"kind":"slide","id":"sl/ay4pnq","slide":6,"title":"For you, this is about [their pressure], not my software","textShapes":8}
+{"kind":"shape","id":"sh/3yhcnqhs","slide":6,"name":"accent-rule","bbox":[64,56,120,6]}
+{"kind":"textbox","id":"sh/4zqdgvyd","slide":6,"name":"title","text":"For you, this is about [their pressure], not my software","textPreview":"For you, this is about [their pressure], not my software","textChars":56,"textLines":1,"bbox":[64,90,930,100]}
+{"kind":"textbox","id":"sh/p0zup0zy","slide":6,"name":"subtitle","text":"[FILL: say back their world before making your ask]","textPreview":"[FILL: say back their world before making your ask]","textChars":51,"textLines":1,"bbox":[64,198,870,56]}
+{"kind":"shape","id":"sh/q18vilgj","slide":6,"name":"block-Their world","bbox":[88,286,326,250]}
+{"kind":"shape","id":"sh/r2hcrqho","slide":6,"name":"block-accent-Their world","bbox":[88,286,8,250]}
+{"kind":"textbox","id":"sh/c3qdkvy9","slide":6,"name":"block-title-Their world","text":"Their world","textPreview":"Their world","textChars":11,"textLines":1,"bbox":[114,310,276,34]}
+{"kind":"textbox","id":"sh/dozut0zu","slide":6,"name":"block-body-Their world","text":"[FILL: what they care about]\nmarket, audience, deal flow, content, speed","textPreview":"[FILL: what they care about] | market, audience, deal flow, content, speed","textChars":72,"textLines":2,"bbox":[114,358,276,160]}
+{"kind":"shape","id":"sh/654b61gz","slide":6,"name":"block-The friction","bbox":[476,286,326,250]}
+{"kind":"shape","id":"sh/76xcf6hk","slide":6,"name":"block-accent-The friction","bbox":[476,286,8,250]}
+{"kind":"textbox","id":"sh/z21ozahg","slide":6,"name":"block-title-The friction","text":"The friction","textPreview":"The friction","textChars":12,"textLines":1,"bbox":[502,310,276,34]}
+{"kind":"textbox","id":"sh/y1s76p0v","slide":6,"name":"block-body-The friction","text":"[FILL: what is hard today]\ntime, clarity, workflows, trust, distribution","textPreview":"[FILL: what is hard today] | time, clarity, workflows, trust, distribution","textChars":72,"textLines":2,"bbox":[502,358,276,160]}
+{"kind":"shape","id":"sh/l4361kz6","slide":6,"name":"block-The bridge","bbox":[864,286,326,250]}
+{"kind":"shape","id":"sh/k3ap8fi1","slide":6,"name":"block-accent-The bridge","bbox":[864,286,8,250]}
+{"kind":"textbox","id":"sh/by1ovah4","slide":6,"name":"block-title-The bridge","text":"The bridge","textPreview":"The bridge","textChars":10,"textLines":1,"bbox":[890,310,276,34]}
+{"kind":"textbox","id":"sh/ads7250j","slide":6,"name":"block-body-The bridge","text":"[FILL: how your work connects]\nproof, prototype, collaboration, leverage","textPreview":"[FILL: how your work connects] | proof, prototype, collaboration, leverage","textChars":72,"textLines":2,"bbox":[890,358,276,160]}
+{"kind":"notes","id":"nt/ay4pnq","slide":6,"text":""}
+{"kind":"slide","id":"sl/pbsts5","slide":7,"title":"The vision: small teams become media machines","textShapes":3}
+{"kind":"shape","id":"sh/lory9oza","slide":7,"name":"accent-rule","bbox":[64,56,120,6]}
+{"kind":"textbox","id":"sh/yl0fe9gz","slide":7,"name":"title","text":"The vision: small teams become media machines","textPreview":"The vision: small teams become media machines","textChars":45,"textLines":1,"bbox":[64,90,930,100]}
+{"kind":"textbox","id":"sh/jm9g7ehk","slide":7,"name":"subtitle","text":"[FILL: your biggest belief, stated simply]","textPreview":"[FILL: your biggest belief, stated simply]","textChars":42,"textLines":1,"bbox":[64,198,870,56]}
+{"kind":"shape","id":"sh/wjyxczyt","slide":7,"name":"vision-panel","bbox":[76,276,670,282]}
+{"kind":"textbox","id":"sh/xk7e54ze","slide":7,"name":"vision-statement","text":"[FILL: In the future, every serious operator will need a way to turn their raw knowledge into compelling media, software, and decisions without waiting on a big production team.]","textPreview":"[FILL: In the future, every serious operator will need a way to turn their raw knowledge into compelling media, software, and decisions w...","textChars":178,"textLines":1,"bbox":[122,328,578,180]}
+{"kind":"shape","id":"sh/bipw3eh8","slide":7,"name":"vision-border","bbox":[828,236,258,368]}
+{"kind":"image","id":"im/j2do7a5s","slide":7,"name":"","alt":"tactical_board_preview.png","bbox":[842,250,230,340]}
+{"kind":"notes","id":"nt/pbsts5","slide":7,"text":""}
+{"kind":"slide","id":"sl/78p9qy","slide":8,"title":"I’m reaching out because [specific reason]","textShapes":8}
+{"kind":"shape","id":"sh/ozilcjad","slide":8,"name":"accent-rule","bbox":[64,56,120,6]}
+{"kind":"textbox","id":"sh/3y9kjet8","slide":8,"name":"title","text":"I’m reaching out because [specific reason]","textPreview":"I’m reaching out because [specific reason]","textChars":42,"textLines":1,"bbox":[64,90,930,100]}
+{"kind":"textbox","id":"sh/2x03a9sn","slide":8,"name":"subtitle","text":"[FILL: make the ask clean, small, and respectful]","textPreview":"[FILL: make the ask clean, small, and respectful]","textChars":49,"textLines":1,"bbox":[64,198,870,56]}
+{"kind":"shape","id":"sh/1wr2h4b2","slide":8,"name":"block-I think you might see","bbox":[92,286,330,244]}
+{"kind":"shape","id":"sh/gvil8zah","slide":8,"name":"block-accent-I think you might see","bbox":[92,286,8,244]}
+{"kind":"textbox","id":"sh/fu9kfutw","slide":8,"name":"block-title-I think you might see","text":"I think you might see","textPreview":"I think you might see","textChars":21,"textLines":1,"bbox":[118,310,280,34]}
+{"kind":"textbox","id":"sh/etg36psb","slide":8,"name":"block-body-I think you might see","text":"[FILL: the angle they uniquely understand]","textPreview":"[FILL: the angle they uniquely understand]","textChars":42,"textLines":1,"bbox":[118,358,280,154]}
+{"kind":"shape","id":"sh/lsbmt8r6","slide":8,"name":"block-I’m looking for","bbox":[476,286,330,244]}
+{"kind":"shape","id":"sh/0r2lk3al","slide":8,"name":"block-accent-I’m looking for","bbox":[476,286,8,244]}
+{"kind":"textbox","id":"sh/qxwvy18j","slide":8,"name":"block-title-I’m looking for","text":"I’m looking for","textPreview":"I’m looking for","textChars":15,"textLines":1,"bbox":[502,310,280,34]}
+{"kind":"textbox","id":"sh/by5c7694","slide":8,"name":"block-body-I’m looking for","text":"[FILL: feedback / intro / pilot / partner / customer / investor]","textPreview":"[FILL: feedback / intro / pilot / partner / customer / investor]","textChars":64,"textLines":1,"bbox":[502,358,280,154]}
+{"kind":"shape","id":"sh/czed0bqp","slide":8,"name":"block-A useful next step","bbox":[860,286,330,244]}
+{"kind":"shape","id":"sh/d0nu9gra","slide":8,"name":"block-accent-A useful next step","bbox":[860,286,8,244]}
+{"kind":"textbox","id":"sh/29cvu18n","slide":8,"name":"block-title-A useful next step","text":"A useful next step","textPreview":"A useful next step","textChars":18,"textLines":1,"bbox":[886,310,280,34]}
+{"kind":"textbox","id":"sh/3ulc3698","slide":8,"name":"block-body-A useful next step","text":"[FILL: one concrete low-friction action]","textPreview":"[FILL: one concrete low-friction action]","textChars":40,"textLines":1,"bbox":[886,358,280,154]}
+{"kind":"notes","id":"nt/78p9qy","slide":8,"text":""}
+{"kind":"slide","id":"sl/rexqfa","slide":9,"title":"The conversation I’m hoping for","textShapes":5}
+{"kind":"shape","id":"sh/ny94rqxs","slide":9,"name":"accent-rule","bbox":[64,56,120,6]}
+{"kind":"textbox","id":"sh/8zi50ved","slide":9,"name":"title","text":"The conversation I’m hoping for","textPreview":"The conversation I’m hoping for","textChars":31,"textLines":1,"bbox":[64,90,930,100]}
+{"kind":"textbox","id":"sh/90rmt0fy","slide":9,"name":"subtitle","text":"[FILL: choose three questions before every meeting]","textPreview":"[FILL: choose three questions before every meeting]","textChars":51,"textLines":1,"bbox":[64,198,870,56]}
+{"kind":"textbox","id":"sh/ytgnulwb","slide":9,"name":"q1","text":"1. [What part of this feels real to you?]","textPreview":"1. [What part of this feels real to you?]","textChars":41,"textLines":1,"bbox":[114,304,900,48]}
+{"kind":"textbox","id":"sh/zu94nqxw","slide":9,"name":"q2","text":"2. [Where would this break in your world?]","textPreview":"2. [Where would this break in your world?]","textChars":42,"textLines":1,"bbox":[114,398,900,48]}
+{"kind":"textbox","id":"sh/0vi5wbeh","slide":9,"name":"q3","text":"3. [Who else should I learn from?]","textPreview":"3. [Who else should I learn from?]","textChars":34,"textLines":1,"bbox":[114,492,900,48]}
+{"kind":"shape","id":"sh/lwrmpgf2","slide":9,"name":"accent-rule","bbox":[88,350,44,5]}
+{"kind":"shape","id":"sh/q5g3q1wf","slide":9,"name":"accent-rule","bbox":[88,444,44,5]}
+{"kind":"shape","id":"sh/r6p4j6x0","slide":9,"name":"accent-rule","bbox":[88,538,44,5]}
+{"kind":"notes","id":"nt/rexqfa","slide":9,"text":""}
+{"kind":"slide","id":"sl/avlsu9","slide":10,"title":"If this resonates, the next step is simple","textShapes":4}
+{"kind":"shape","id":"sh/ut4fe1o7","slide":10,"name":"accent-rule","bbox":[64,56,120,6]}
+{"kind":"textbox","id":"sh/hwvy9g7y","slide":10,"name":"title","text":"If this resonates, the next step is simple","textPreview":"If this resonates, the next step is simple","textChars":42,"textLines":1,"bbox":[64,90,930,100]}
+{"kind":"textbox","id":"sh/gvmxgb6d","slide":10,"name":"subtitle","text":"[FILL: the clean closing line]","textPreview":"[FILL: the clean closing line]","textChars":30,"textLines":1,"bbox":[64,198,870,56]}
+{"kind":"shape","id":"sh/2x4filoj","slide":10,"name":"closing-border","bbox":[766,198,334,392]}
+{"kind":"textbox","id":"sh/p0fydg7u","slide":10,"name":"next-step","text":"[FILL: I’d love to show you one workflow, get your read, and see if there is one useful next person or next experiment.]","textPreview":"[FILL: I’d love to show you one workflow, get your read, and see if there is one useful next person or next experiment.]","textChars":120,"textLines":1,"bbox":[88,280,560,170]}
+{"kind":"textbox","id":"sh/4zmxkb6p","slide":10,"name":"contact","text":"[Name]\n[Phone / WhatsApp]\n[Email]\n[LinkedIn / site]","textPreview":"[Name] | [Phone / WhatsApp] | [Email] | [LinkedIn / site]","textChars":51,"textLines":4,"bbox":[92,506,450,104]}
+{"kind":"image","id":"im/6tgje1w7","slide":10,"name":"","alt":"tactical_board_preview.png","bbox":[782,214,302,360]}
+{"kind":"notes","id":"nt/avlsu9","slide":10,"text":""}

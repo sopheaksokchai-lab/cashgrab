@@ -443,6 +443,7 @@ async function runOpenAIResponses(req: LlmTurnRequest, mapping = openAiToolMappi
   if (hasValue(req.user)) body.user = req.user;
   if (hasValue(req.serviceTier)) body.service_tier = req.serviceTier;
   if (hasValue(req.parallelToolCalls)) body.parallel_tool_calls = req.parallelToolCalls;
+  if (hasValue(req.responseFormat) && isPlainObject(req.responseFormat)) body.text = { format: req.responseFormat };
 
   const mode = toolChoiceMode(req.toolChoice);
   if (["auto", "required", "none"].includes(mode)) body.tool_choice = mode;

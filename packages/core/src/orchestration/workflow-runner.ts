@@ -357,6 +357,19 @@ function appendCompletionSummary(message: string, completions: any[]) {
   return (base ? base + "\n\n" : "") + lines.join("\n");
 }
 
+function unwrapJsonMarkdownFence(message: string) {
+  const trimmed = String(message || "").trim();
+  const match = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+  if (!match) return message;
+  const candidate = match[1].trim();
+  try {
+    JSON.parse(candidate);
+    return candidate;
+  } catch {
+    return message;
+  }
+}
+
 export class WorkflowRunner {
   private readonly sessionId: string;
   private readonly orchestrator: MultiAgentOrchestrator;
@@ -1952,7 +1965,7 @@ export class WorkflowRunner {
     const result = {
       sessionId: this.sessionId,
       agentId: agent.id,
-      message: reply?.content ?? "",
+      message: unwrapJsonMarkdownFence(reply?.content ?? ""),
     };
 
     await logSessionEvent(this.sessionId, "DIRECT_TURN_COMPLETED", result);

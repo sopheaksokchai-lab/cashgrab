@@ -26,9 +26,9 @@ const ARTIFACT_SCHEMAS = ["", "market_directory", "custom"];
 const TRIGGER_TYPES = ["MANUAL", "TELEGRAM", "WEBHOOK", "UPLOAD_COMPLETE", "RANDOM_INTERVAL", "SCHEDULED"];
 const MEMORY_RECIPES = [
   ["", "none"],
-  ["PLAY_BY_PLAY_TIMELINE", "Use Play-by-Play Timeline"],
-  ["REPORT_TIMELINE", "Use Report Timeline"],
-  ["BOTH_TIMELINES", "Use Both Timelines"],
+  ["PLAY_BY_PLAY_TIMELINE", "Use MatchEvents"],
+  ["REPORT_TIMELINE", "Use MatchAnalysis"],
+  ["BOTH_TIMELINES", "Use MatchEvents + MatchAnalysis"],
   ["SOURCES", "Use Sources"],
   ["FORMATIONS", "Use Formation Data"],
   ["CUSTOM", "Custom Field Names"]
@@ -49,9 +49,9 @@ const MEMORY_MERGES = [
 ];
 const MEMORY_DEDUPE = [
   ["", "none"],
-  ["timeline", "timeline duplicates"],
-  ["report_timeline", "report timeline duplicates"],
-  ["both_timelines", "timeline + report duplicates"],
+  ["timeline", "MatchEvents duplicates"],
+  ["report_timeline", "MatchAnalysis duplicates"],
+  ["both_timelines", "MatchEvents + MatchAnalysis duplicates"],
   ["hash_object", "exact object duplicates"]
 ];
 const MEMORY_INPUT_MODES = [
@@ -361,8 +361,8 @@ function renderNodeWorkflowTable() {
     + '<label>Node Input' + selectPairs('nodeMemoryInputMode', MEMORY_INPUT_MODES, '', true) + '</label>'
     + '<label>Combine' + selectPairs('nodeMemoryMerge', MEMORY_MERGES, '', true) + '</label>'
     + '<label>Duplicates' + selectPairs('nodeMemoryDedupe', MEMORY_DEDUPE, '', true) + '</label>'
-    + '<label>Output Name<input class="editor-input optional-param" id="nodeMemoryOutputKey" placeholder="ReportTimeline, Timeline, researchContext"></label>'
-    + '<label>Custom Fields<input class="editor-input optional-param" id="nodeMemoryCustomFields" placeholder="ReportTimeline, TimelineReport"></label>'
+    + '<label>Output Name<input class="editor-input optional-param" id="nodeMemoryOutputKey" placeholder="MatchAnalysis, MatchEvents, researchContext"></label>'
+    + '<label>Custom Fields<input class="editor-input optional-param" id="nodeMemoryCustomFields" placeholder="MatchAnalysis, MatchEvents"></label>'
     + '<label>Include Source<select class="editor-input optional-param" id="nodeMemoryIncludeSource"><option value="">none</option><option value="true">true</option><option value="false">false</option></select></label>'
     + '<details class="wide"><summary>Advanced Input Builder JSON</summary><textarea class="editor-textarea optional-param" id="nodeInputBuilder" placeholder="Optional. Used only when Memory Recipe is none."></textarea></details>'
     + '<label class="wide">Config JSON<textarea class="editor-textarea optional-param" id="nodeConfig" placeholder="{ &quot;action&quot;: &quot;create_row&quot; }"></textarea></label>'
@@ -619,9 +619,9 @@ function nodeConfigWithoutInputBuilder(config) {
 }
 
 function fieldNamesForRecipe(recipe) {
-  if (recipe === 'PLAY_BY_PLAY_TIMELINE') return ['Timeline'];
-  if (recipe === 'REPORT_TIMELINE') return ['ReportTimeline', 'TimelineReport', 'timelinereport'];
-  if (recipe === 'BOTH_TIMELINES') return ['Timeline', 'ReportTimeline', 'TimelineReport', 'timelinereport'];
+  if (recipe === 'PLAY_BY_PLAY_TIMELINE') return ['MatchEvents', 'Timeline'];
+  if (recipe === 'REPORT_TIMELINE') return ['MatchAnalysis', 'ReportTimeline', 'TimelineReport', 'timelinereport'];
+  if (recipe === 'BOTH_TIMELINES') return ['MatchEvents', 'MatchAnalysis', 'Timeline', 'ReportTimeline', 'TimelineReport', 'timelinereport'];
   if (recipe === 'SOURCES') return ['SourcesAccessed', 'SourcesUnaccessed'];
   if (recipe === 'FORMATIONS') return ['HomeTeam', 'AwayTeam'];
   if (recipe === 'CUSTOM') return parseCsv(getValue('nodeMemoryCustomFields'));
@@ -633,8 +633,8 @@ function parseCsv(value) {
 }
 
 function dedupeConfig(kind) {
-  if (kind === 'timeline') return { enabled: true, keys: ['minute', 'eventType', 'player', 'description'], mode: 'exact' };
-  if (kind === 'report_timeline') return { enabled: true, keys: ['minute', 'theme', 'team', 'description'], mode: 'exact' };
+  if (kind === 'timeline') return { enabled: true, keys: ['minute', 'eventType', 'player', 'evidenceSummary'], mode: 'exact' };
+  if (kind === 'report_timeline') return { enabled: true, keys: ['minute', 'theme', 'team', 'evidenceSummary'], mode: 'exact' };
   if (kind === 'hash_object') return { enabled: true, mode: 'hash_object' };
   return undefined;
 }
@@ -662,18 +662,18 @@ function buildInputBuilderFromRecipe() {
   const dedupeKind = getValue('nodeMemoryDedupe');
   if (recipe === 'BOTH_TIMELINES' && dedupeKind === 'both_timelines') {
     const reportCollector = {
-      names: ['ReportTimeline', 'TimelineReport', 'timelinereport'],
+      names: ['MatchAnalysis', 'ReportTimeline', 'TimelineReport', 'timelinereport'],
       source,
       merge: merge || undefined,
-      outputKey: 'ReportTimeline',
+      outputKey: 'MatchAnalysis',
       includeSource: includeSource === '' ? undefined : includeSource === 'true',
       dedupe: dedupeConfig('report_timeline')
     };
     const timelineCollector = {
-      names: ['Timeline'],
+      names: ['MatchEvents', 'Timeline'],
       source,
       merge: merge || undefined,
-      outputKey: 'Timeline',
+      outputKey: 'MatchEvents',
       includeSource: includeSource === '' ? undefined : includeSource === 'true',
       dedupe: dedupeConfig('timeline')
     };
@@ -699,8 +699,8 @@ function buildInputBuilderFromRecipe() {
 function recipeForInputBuilder(builder) {
   const collectors = Array.isArray(builder?.collectFields) ? builder.collectFields : (builder?.collectFields ? [builder.collectFields] : []);
   const names = collectors.flatMap(collector => collector?.names || collector?.fields || []).map(name => String(name).toLowerCase());
-  const hasTimeline = names.includes('timeline');
-  const hasReport = names.some(name => ['reporttimeline', 'timelinereport'].includes(name));
+  const hasTimeline = names.some(name => ['matchevents', 'timeline'].includes(name));
+  const hasReport = names.some(name => ['matchanalysis', 'reporttimeline', 'timelinereport'].includes(name));
   if (hasTimeline && hasReport) return 'BOTH_TIMELINES';
   if (hasTimeline) return 'PLAY_BY_PLAY_TIMELINE';
   if (hasReport) return 'REPORT_TIMELINE';

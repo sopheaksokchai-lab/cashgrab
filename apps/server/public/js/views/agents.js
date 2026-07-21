@@ -8,18 +8,17 @@ let selectedAgentId = "";
 
 const TOOL_CATALOG = [
   { id: 'web_search', label: 'Web Search', description: 'Search web/current information' },
+  { id: 'footbmac_source_researcher', label: 'FootbMac Source Researcher', description: 'Search, read pages, use browser/OCR fallbacks, save full text files, and save structured research to FootbMacLab' },
   { id: 'footbmac_assets_collector_worker', label: 'FootbMac Assets Collector', description: 'Collect Lineup Viewer match assets' },
   { id: 'footbmac_animation_json_writer', label: 'FootbMac Animation JSON Writer', description: 'Write Animation JSON Maker output into the FootBMac working folder' },
   { id: 'footbmac_scene_prompt_feeder', label: 'FootbMac Scene Prompt Feeder', description: 'Split scene planner text into one JSON-maker prompt per scene' },
   { id: 'footbmac_scene_prompt_feeder_ball', label: 'FootbMac Scene Prompt Feeder Ball', description: 'Create ball-only prompts and merge returned ball movement into scene JSON' },
   { id: 'footbmac_scene_pair_splitter', label: 'FootbMac Scene Pair Splitter', description: 'Split scene/base-position JSON into matching layout and movement pairs' },
   { id: 'footbmac_mp4_batch_renderer', label: 'FootbMac MP4 Batch Renderer', description: 'Render layout/movement scene pairs directly into MP4 files' },
-  { id: 'data_analyzer', label: 'Data Analyzer', description: 'Inspect data, tables, files, and metrics' },
-  { id: 'semantic_router', label: 'Semantic Router', description: 'Classify intent and route work' },
-  { id: 'syntax_checker', label: 'Syntax Checker', description: 'Check code, types, lint, and structure' },
-  { id: 'bash_executor', label: 'Bash Executor', description: 'Run shell commands' },
-  { id: 'slack_notifier', label: 'Slack Notifier', description: 'Send external message output' },
-  { id: 'browser_control', label: 'Browser Control', description: 'Open, inspect, and operate browser pages' },
+  { id: 'footbmac_source_query_planner', label: 'FootbMac Source Query Planner', description: 'Build bounded source-specific search queries before web_search' },
+  { id: 'footbmac_source_page_reader', label: 'FootbMac Source Page Reader', description: 'Fetch, validate, and read text from one match page' },
+  { id: 'footbmac_source_text_packet_reader', label: 'FootbMac Source Text Packet Reader', description: 'Read every pending saved source-text packet before final JSON' },
+  { id: 'footbmac_source_packet_writer', label: 'FootbMac Source Packet Writer', description: 'Save accepted page reads and source audit CSV' },
   { id: 'folder_inventory_parser', label: 'Folder Inventory Parser', description: 'Scan folders/files and create a manifest for delegation planning' },
   { id: 'read_file_metadata', label: 'Read File Metadata', description: 'Read universal file dates plus Office metadata when available' },
   { id: 'read_docx_text', label: 'Read Word Text', description: 'Read indexed DOCX paragraphs before editing' },
@@ -52,6 +51,146 @@ const TOOL_CATALOG = [
   { id: 'create_audio_artifact', label: 'Create Audio', description: 'Create audio production spec artifacts' },
   { id: 'create_video_artifact', label: 'Create Video', description: 'Create video production spec artifacts' },
   { id: 'create_market_visual_pack', label: 'Create Market Visual Pack', description: 'Create bundled business-report visual specs' }
+];
+const TOOL_PACKS = [
+  {
+    id: 'web_search',
+    label: 'Web Search',
+    description: 'Native provider web search for discovery.',
+    toolIds: ['web_search'],
+    children: []
+  },
+  {
+    id: 'footbmac_source_researcher',
+    label: 'FootbMac Source Researcher',
+    description: 'One clean source-research pack that exposes search, page reading, browser/OCR fallbacks, saved text files, SQL rows, JSON, audit, and mandatory packet reading.',
+    toolIds: ['footbmac_source_researcher', 'footbmac_source_text_packet_reader'],
+    children: ['footbmac_source_query_planner', 'footbmac_source_page_reader', 'footbmac_source_text_packet_reader', 'footbmac_source_packet_writer']
+  },
+  {
+    id: 'footbmac_assets_collector_worker',
+    label: 'FootbMac Asset Collector',
+    description: 'Collect Lineup Viewer assets for a fixture.',
+    toolIds: ['footbmac_assets_collector_worker'],
+    children: []
+  },
+  {
+    id: 'footbmac_animation_pipeline',
+    label: 'FootbMac Animation Pipeline',
+    description: 'Animation, scene splitting, ball movement, AfterFX, and MP4 render tools.',
+    toolIds: [
+      'footbmac_animation_json_writer',
+      'footbmac_scene_prompt_feeder',
+      'footbmac_scene_prompt_feeder_ball',
+      'footbmac_scene_pair_splitter',
+      'footbmac_afterfx_import_worker',
+      'footbmac_afterfx_movement_applier',
+      'footbmac_mp4_batch_renderer'
+    ],
+    children: [
+      'footbmac_animation_json_writer',
+      'footbmac_scene_prompt_feeder',
+      'footbmac_scene_prompt_feeder_ball',
+      'footbmac_scene_pair_splitter',
+      'footbmac_afterfx_import_worker',
+      'footbmac_afterfx_movement_applier',
+      'footbmac_mp4_batch_renderer'
+    ]
+  },
+  {
+    id: 'file_migration_pipeline',
+    label: 'File Migration Pipeline',
+    description: 'Backup, list, intake, and feed uploaded files through worker queues.',
+    toolIds: ['file_migration_intake_worker', 'file_backup_worker', 'file_list_generator_worker', 'file_feeder_worker'],
+    children: ['file_migration_intake_worker', 'file_backup_worker', 'file_list_generator_worker', 'file_feeder_worker']
+  },
+  {
+    id: 'office_file_editor',
+    label: 'Office File Editor',
+    description: 'Read, edit, and verify Word, Excel, PowerPoint, and plain files.',
+    toolIds: [
+      'read_file_metadata',
+      'read_docx_metadata',
+      'read_docx_text',
+      'edit_docx_paragraphs',
+      'edit_docx_file',
+      'verify_docx_changed',
+      'read_xlsx_text',
+      'edit_xlsx_text',
+      'edit_xlsx_file',
+      'verify_xlsx_changed',
+      'read_pptx_text',
+      'edit_pptx_text',
+      'edit_pptx_file',
+      'verify_pptx_changed',
+      'read_plain_file',
+      'write_plain_file',
+      'edit_plain_file',
+      'verify_plain_file_changed'
+    ],
+    children: [
+      'read_file_metadata',
+      'read_docx_metadata',
+      'read_docx_text',
+      'edit_docx_paragraphs',
+      'edit_docx_file',
+      'verify_docx_changed',
+      'read_xlsx_text',
+      'edit_xlsx_text',
+      'edit_xlsx_file',
+      'verify_xlsx_changed',
+      'read_pptx_text',
+      'edit_pptx_text',
+      'edit_pptx_file',
+      'verify_pptx_changed',
+      'read_plain_file',
+      'write_plain_file',
+      'edit_plain_file',
+      'verify_plain_file_changed'
+    ]
+  },
+  {
+    id: 'folder_inventory_parser',
+    label: 'Folder Inventory',
+    description: 'Scan folders and create a compact manifest for delegation.',
+    toolIds: ['folder_inventory_parser'],
+    children: []
+  },
+  {
+    id: 'artifact_creator',
+    label: 'Artifact Creator',
+    description: 'Create chart, diagram, table, map, image, report, deck, workbook, audio, video, and market pack artifacts.',
+    toolIds: [
+      'create_chart_artifact',
+      'create_diagram_artifact',
+      'create_table_artifact',
+      'create_map_artifact',
+      'create_image_artifact',
+      'create_photoshop_artifact',
+      'create_pdf_report',
+      'create_docx_report',
+      'create_xlsx_workbook',
+      'create_pptx_deck',
+      'create_audio_artifact',
+      'create_video_artifact',
+      'create_market_visual_pack'
+    ],
+    children: [
+      'create_chart_artifact',
+      'create_diagram_artifact',
+      'create_table_artifact',
+      'create_map_artifact',
+      'create_image_artifact',
+      'create_photoshop_artifact',
+      'create_pdf_report',
+      'create_docx_report',
+      'create_xlsx_workbook',
+      'create_pptx_deck',
+      'create_audio_artifact',
+      'create_video_artifact',
+      'create_market_visual_pack'
+    ]
+  }
 ];
 const HIDDEN_TOOL_IDS = new Set(['workspace_read', 'file_writer']);
 
@@ -130,7 +269,14 @@ function agentSource() { return protectedAgents.length ? protectedAgents : state
 function selectedAgent() { return agentSource().find(agent => String(agent.id) === String(selectedAgentId)) || agentSource()[0]; }
 function parseTools(value) { return String(value || '').split(',').map(item => item.trim()).filter(Boolean); }
 function setAgentStatus(message, bad = false) { const el = $('#agentEditorStatus'); if (el) { el.textContent = message; el.className = 'editor-status' + (bad ? ' bad' : ''); } }
-function selectedTools() { return Array.from(document.querySelectorAll('.tool-check:checked')).map(input => input.value); }
+function selectedTools() {
+  const selected = new Set();
+  document.querySelectorAll('.tool-check:checked').forEach(input => {
+    const ids = parseTools(input.dataset.toolIds || input.value);
+    ids.forEach(id => selected.add(id));
+  });
+  return Array.from(selected);
+}
 function optionalNumber(id) { const value = $('#' + id)?.value; return value === undefined || value === '' ? undefined : Number(value); }
 function selectedArray(id) { const value = $('#' + id)?.value || ''; return value ? value.split(',').map(item => item.trim()).filter(Boolean) : undefined; }
 function jsonText(value) { return value === undefined || value === null || value === '' ? '' : JSON.stringify(value, null, 2); }
@@ -150,13 +296,65 @@ function renderSelectOptions(items, selected) {
 function renderValueLabelOptions(items, selected) {
   return items.map(item => '<option value="' + esc(item.value) + '"' + (item.value === (selected || '') ? ' selected' : '') + '>' + esc(item.label) + '</option>').join('');
 }
+function backendToolCatalog() {
+  const backendTools = (state.tools || []).map(tool => ({
+    id: String(tool.id || ''),
+    label: tool.label || prettyName(tool.id || ''),
+    description: tool.description || 'Backend Boardroom tool'
+  })).filter(tool => tool.id);
+  const catalog = [{ id: 'web_search', label: 'Web Search', description: 'Native provider web search for discovery' }];
+  const source = backendTools.length ? backendTools : TOOL_CATALOG.filter(tool => tool.id !== 'web_search');
+  const seen = new Set(catalog.map(tool => tool.id));
+  for (const tool of source) {
+    if (!seen.has(tool.id)) {
+      catalog.push(tool);
+      seen.add(tool.id);
+    }
+  }
+  return catalog;
+}
+function toolById(id, catalog = backendToolCatalog()) {
+  return catalog.find(tool => tool.id === id) || TOOL_CATALOG.find(tool => tool.id === id) || { id, label: prettyName(id), description: '' };
+}
+function toolPackCatalog() {
+  const backendIds = new Set(backendToolCatalog().map(tool => tool.id));
+  return TOOL_PACKS.map(pack => ({
+    ...pack,
+    toolIds: pack.toolIds.filter(id => id === 'web_search' || backendIds.has(id)),
+    children: (pack.children || []).filter(id => backendIds.has(id))
+  })).filter(pack => pack.toolIds.length);
+}
+function packChecked(pack, selected) {
+  return pack.toolIds.length > 0 && pack.toolIds.every(id => selected.has(id));
+}
+function renderToolOption(tool, selected, options = {}) {
+  const ids = options.toolIds || [tool.id];
+  const checked = options.checked === undefined ? selected.has(tool.id) : options.checked;
+  const childLabel = options.children?.length
+    ? 'Maps internally to: ' + options.children.map(id => toolById(id).label || id).join(', ')
+    : '';
+  const description = [tool.description, childLabel].filter(Boolean).join(' ');
+  return '<label class="tool-option' + (options.className ? ' ' + esc(options.className) : '') + '"><input type="checkbox" class="tool-check" value="' + esc(tool.id) + '" data-tool-ids="' + esc(ids.join(',')) + '"' + (checked ? ' checked' : '') + '><span><b>' + esc(tool.label) + '</b><small>' + esc(description) + '</small></span></label>';
+}
 function renderToolPicker(tools = []) {
   const visibleTools = tools.filter(tool => !HIDDEN_TOOL_IDS.has(tool));
   const selected = new Set(visibleTools);
-  const custom = visibleTools.filter(tool => !TOOL_CATALOG.some(item => item.id === tool));
+  const catalog = backendToolCatalog();
+  const packs = toolPackCatalog();
+  const knownToolIds = new Set(catalog.map(tool => tool.id));
+  const custom = visibleTools.filter(tool => !knownToolIds.has(tool));
   const chips = visibleTools.length ? visibleTools.map(tool => '<span class="tool-chip" data-tool="' + esc(tool) + '">' + esc(tool) + '</span>').join('') : '<span class="tool-empty">No tools selected</span>';
-  const rows = TOOL_CATALOG.map(tool => '<label class="tool-option"><input type="checkbox" class="tool-check" value="' + esc(tool.id) + '"' + (selected.has(tool.id) ? ' checked' : '') + '><span><b>' + esc(tool.label) + '</b><small>' + esc(tool.description) + '</small></span></label>').join('');
-  return '<div class="tool-picker" id="agentToolPicker"><div class="tool-chip-row" id="toolChipRow">' + chips + '</div><div class="tool-option-grid">' + rows + '</div><div class="custom-tool-row"><input class="editor-input" id="customToolInput" placeholder="custom_tool_id" value="' + esc(custom.join(', ')) + '"><button type="button" class="mini-btn" data-action="addCustomTool">Add</button></div></div>';
+  const packRows = packs.map(pack => renderToolOption(pack, selected, {
+    checked: packChecked(pack, selected),
+    toolIds: pack.toolIds,
+    children: pack.children,
+    className: 'tool-pack'
+  })).join('');
+  const advancedRows = catalog
+    .filter(tool => tool.id !== 'web_search')
+    .map(tool => renderToolOption(tool, selected, { className: 'advanced' }))
+    .join('');
+  return '<div class="tool-picker" id="agentToolPicker"><div class="tool-chip-row" id="toolChipRow">' + chips + '</div><div class="tool-option-grid">' + packRows + '</div><details class="tool-advanced"><summary>Advanced individual tools</summary><div class="tool-option-grid">' + advancedRows + '</div></details><div class="custom-tool-row"><input class="editor-input" id="customToolInput" placeholder="custom_tool_id" value="' + esc(custom.join(', ')) + '"><button type="button" class="mini-btn" data-action="addCustomTool">Add</button></div></div>';
 }
 function renderModelOptions(provider, selectedModel) {
   const catalog = { ...MODEL_CATALOG };

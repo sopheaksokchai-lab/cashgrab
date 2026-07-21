@@ -110,7 +110,7 @@ function valueKind(value) {
 
 function preferredField(name) {
   const normalized = String(name || "").toLowerCase();
-  return ["reporttimeline", "timeline", "fixture", "matchfixture"].includes(normalized);
+  return ["matchanalysis", "matchevents", "reporttimeline", "timeline", "fixture", "matchfixture", "competition", "year"].includes(normalized);
 }
 
 function discoverFields(document) {

@@ -256,3 +256,138 @@ export type ProviderLimitEvent = Prisma.ProviderLimitEventModel
  * 
  */
 export type WorkflowMergeGate = Prisma.WorkflowMergeGateModel
+/**
+ * Model FootbMacResearchRun
+ * 
+ */
+export type FootbMacResearchRun = Prisma.FootbMacResearchRunModel
+/**
+ * Model FootbMacFixture
+ * 
+ */
+export type FootbMacFixture = Prisma.FootbMacFixtureModel
+/**
+ * Model FootbMacSource
+ * 
+ */
+export type FootbMacSource = Prisma.FootbMacSourceModel
+/**
+ * Model FootbMacPhase
+ * 
+ */
+export type FootbMacPhase = Prisma.FootbMacPhaseModel
+/**
+ * Model FootbMacAnalysisType
+ * 
+ */
+export type FootbMacAnalysisType = Prisma.FootbMacAnalysisTypeModel
+/**
+ * Model FootbMacEventType
+ * 
+ */
+export type FootbMacEventType = Prisma.FootbMacEventTypeModel
+/**
+ * Model FootbMacAssignmentStatus
+ * 
+ */
+export type FootbMacAssignmentStatus = Prisma.FootbMacAssignmentStatusModel
+/**
+ * Model FootbMacRecordType
+ * 
+ */
+export type FootbMacRecordType = Prisma.FootbMacRecordTypeModel
+/**
+ * Model FootbMacPageType
+ * 
+ */
+export type FootbMacPageType = Prisma.FootbMacPageTypeModel
+/**
+ * Model FootbMacSourcePageProfile
+ * 
+ */
+export type FootbMacSourcePageProfile = Prisma.FootbMacSourcePageProfileModel
+/**
+ * Model FootbMacAccessStatus
+ * 
+ */
+export type FootbMacAccessStatus = Prisma.FootbMacAccessStatusModel
+/**
+ * Model FootbMacSourceIssueType
+ * 
+ */
+export type FootbMacSourceIssueType = Prisma.FootbMacSourceIssueTypeModel
+/**
+ * Model FootbMacArtifactType
+ * 
+ */
+export type FootbMacArtifactType = Prisma.FootbMacArtifactTypeModel
+/**
+ * Model FootbMacExtractionMethod
+ * 
+ */
+export type FootbMacExtractionMethod = Prisma.FootbMacExtractionMethodModel
+/**
+ * Model FootbMacSourceSearchAttempt
+ * 
+ */
+export type FootbMacSourceSearchAttempt = Prisma.FootbMacSourceSearchAttemptModel
+/**
+ * Model FootbMacSourcePage
+ * 
+ */
+export type FootbMacSourcePage = Prisma.FootbMacSourcePageModel
+/**
+ * Model FootbMacRawSourceArtifact
+ * 
+ */
+export type FootbMacRawSourceArtifact = Prisma.FootbMacRawSourceArtifactModel
+/**
+ * Model FootbMacRawSourceText
+ * 
+ */
+export type FootbMacRawSourceText = Prisma.FootbMacRawSourceTextModel
+/**
+ * Model FootbMacSourceFragment
+ * 
+ */
+export type FootbMacSourceFragment = Prisma.FootbMacSourceFragmentModel
+/**
+ * Model FootbMacMatchMetadataBlock
+ * 
+ */
+export type FootbMacMatchMetadataBlock = Prisma.FootbMacMatchMetadataBlockModel
+/**
+ * Model FootbMacMatchEvent
+ * 
+ */
+export type FootbMacMatchEvent = Prisma.FootbMacMatchEventModel
+/**
+ * Model FootbMacAnalysisBlock
+ * 
+ */
+export type FootbMacAnalysisBlock = Prisma.FootbMacAnalysisBlockModel
+/**
+ * Model FootbMacTeamSheet
+ * 
+ */
+export type FootbMacTeamSheet = Prisma.FootbMacTeamSheetModel
+/**
+ * Model FootbMacStatsBlock
+ * 
+ */
+export type FootbMacStatsBlock = Prisma.FootbMacStatsBlockModel
+/**
+ * Model FootbMacVisualEvidence
+ * 
+ */
+export type FootbMacVisualEvidence = Prisma.FootbMacVisualEvidenceModel
+/**
+ * Model FootbMacSourceAudit
+ * 
+ */
+export type FootbMacSourceAudit = Prisma.FootbMacSourceAuditModel
+/**
+ * Model FootbMacScriptWriterPacket
+ * 
+ */
+export type FootbMacScriptWriterPacket = Prisma.FootbMacScriptWriterPacketModel

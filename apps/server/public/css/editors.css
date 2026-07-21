@@ -85,6 +85,9 @@
 .tool-option input { margin-top: 2px; accent-color: #2ecc40; }
 .tool-option b { display: block; color: var(--text); font-size: 10px; }
 .tool-option small { display: block; color: var(--muted); font-size: 9px; line-height: 1.35; }
+.tool-option.tool-pack { border-color: #1c7f5a; background: #112018; }
+.tool-advanced { margin-top: 6px; border-top: 1px solid #333; padding-top: 6px; }
+.tool-advanced summary { color: var(--yellow); cursor: pointer; font-family: Consolas, monospace; font-size: 10px; margin-bottom: 6px; }
 .tool-option.custom { border-color: #416c81; }
 .custom-tool-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: start; margin-top: 6px; }
 .custom-tool-row .mini-btn { margin-top: 0; }

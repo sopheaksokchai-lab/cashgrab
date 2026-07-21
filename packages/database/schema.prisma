@@ -1317,3 +1317,675 @@ model WorkflowMergeGate {
   @@index([targetAgentId])
   @@index([status])
 }
+
+model FootbMacResearchRun {
+  id            String    @id @default(uuid())
+  sessionId     String?
+  workflowId    String?
+  taskId        String?
+  agentId       String?
+  fixturePrompt String
+  status        String    @default("created")
+  modelName     String?
+  allowedTools  String[]  @default([])
+  toolConfig    Json?
+  inputPayload  Json?
+  outputPayload Json?
+  startedAt     DateTime  @default(now())
+  completedAt   DateTime?
+  errorMessage  String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  searchAttempts      FootbMacSourceSearchAttempt[]
+  sourceAudits        FootbMacSourceAudit[]
+  scriptWriterPackets FootbMacScriptWriterPacket[]
+
+  @@index([sessionId])
+  @@index([workflowId])
+  @@index([taskId])
+  @@index([agentId])
+  @@index([status])
+  @@index([startedAt])
+}
+
+model FootbMacFixture {
+  id             String    @id @default(uuid())
+  fixtureKey     String    @unique
+  fixturePrompt  String?
+  homeTeam       String
+  awayTeam       String
+  competition    String
+  year           String
+  matchDate      DateTime?
+  stage          String?
+  venue          String?
+  finalScore     String?
+  homeScore      Int?
+  awayScore      Int?
+  neutralVenue   Boolean?
+  canonicalState Json?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  searchAttempts FootbMacSourceSearchAttempt[]
+  sourcePages    FootbMacSourcePage[]
+  metadataBlocks FootbMacMatchMetadataBlock[]
+  matchEvents    FootbMacMatchEvent[]
+  analysisBlocks FootbMacAnalysisBlock[]
+  teamSheets     FootbMacTeamSheet[]
+  statsBlocks    FootbMacStatsBlock[]
+  visualEvidence FootbMacVisualEvidence[]
+  sourceAudits   FootbMacSourceAudit[]
+  packets        FootbMacScriptWriterPacket[]
+
+  @@index([homeTeam])
+  @@index([awayTeam])
+  @@index([competition])
+  @@index([year])
+  @@index([matchDate])
+}
+
+model FootbMacSource {
+  id              String   @id
+  name            String   @unique
+  platform        String   @default("Web")
+  baseUrl         String
+  sourceGroup     String   @default("general")
+  priority        Int      @default(0)
+  notes           String   @default("")
+  searchTemplates String[] @default([])
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  searchAttempts FootbMacSourceSearchAttempt[]
+  pageProfiles   FootbMacSourcePageProfile[]
+  sourcePages    FootbMacSourcePage[]
+  sourceAudits   FootbMacSourceAudit[]
+
+  @@index([sourceGroup])
+  @@index([priority])
+  @@index([isActive])
+}
+
+model FootbMacPhase {
+  id          String @id
+  label       String
+  description String
+  sortOrder   Int
+
+  matchEvents    FootbMacMatchEvent[]
+  analysisBlocks FootbMacAnalysisBlock[]
+  statsBlocks    FootbMacStatsBlock[]
+  visualEvidence FootbMacVisualEvidence[]
+
+  @@index([sortOrder])
+}
+
+model FootbMacAnalysisType {
+  id          String @id
+  label       String
+  description String
+  sortOrder   Int
+
+  analysisBlocks FootbMacAnalysisBlock[]
+
+  @@index([sortOrder])
+}
+
+model FootbMacEventType {
+  id          String @id
+  label       String
+  description String
+  sortOrder   Int
+
+  matchEvents FootbMacMatchEvent[]
+
+  @@index([sortOrder])
+}
+
+model FootbMacAssignmentStatus {
+  id          String @id
+  label       String
+  description String
+  sortOrder   Int
+
+  fragments FootbMacSourceFragment[]
+
+  @@index([sortOrder])
+}
+
+model FootbMacRecordType {
+  id          String @id
+  label       String
+  description String
+  sortOrder   Int
+
+  fragments FootbMacSourceFragment[]
+
+  @@index([sortOrder])
+}
+
+model FootbMacPageType {
+  id          String @id
+  label       String
+  description String
+  sortOrder   Int
+
+  sourcePages    FootbMacSourcePage[]
+  pageProfiles   FootbMacSourcePageProfile[]
+
+  @@index([sortOrder])
+}
+
+model FootbMacSourcePageProfile {
+  id                 String   @id
+  sourceId           String
+  profileName        String
+  pageTypeId         String
+  primaryDataType    String
+  secondaryDataTypes String[] @default([])
+  feedsRecordTypes   String[] @default([])
+  searchTemplates    String[] @default([])
+  acceptWhen         String
+  rejectWhen         String
+  fetchStrategy      String   @default("api_then_chrome")
+  priority           Int      @default(0)
+  isActive           Boolean  @default(true)
+  notes              String   @default("")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  source   FootbMacSource   @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  pageType FootbMacPageType @relation(fields: [pageTypeId], references: [id], onDelete: Restrict)
+
+  @@unique([sourceId, profileName])
+  @@index([sourceId])
+  @@index([pageTypeId])
+  @@index([primaryDataType])
+  @@index([priority])
+  @@index([isActive])
+}
+
+model FootbMacAccessStatus {
+  id          String @id
+  label       String
+  description String
+  sortOrder   Int
+
+  searchAttempts FootbMacSourceSearchAttempt[]
+  sourcePages    FootbMacSourcePage[]
+  sourceAudits   FootbMacSourceAudit[]
+
+  @@index([sortOrder])
+}
+
+model FootbMacSourceIssueType {
+  id          String @id
+  label       String
+  description String
+  sortOrder   Int
+
+  sourceAudits FootbMacSourceAudit[]
+
+  @@index([sortOrder])
+}
+
+model FootbMacArtifactType {
+  id          String @id
+  label       String
+  description String
+  sortOrder   Int
+
+  rawArtifacts FootbMacRawSourceArtifact[]
+
+  @@index([sortOrder])
+}
+
+model FootbMacExtractionMethod {
+  id          String @id
+  label       String
+  description String
+  sortOrder   Int
+
+  rawTexts FootbMacRawSourceText[]
+
+  @@index([sortOrder])
+}
+
+model FootbMacSourceSearchAttempt {
+  id              String   @id @default(uuid())
+  runId           String?
+  fixtureId       String
+  sourceId        String
+  query           String
+  toolUsed        String
+  searchEngine    String?
+  statusId        String   @default("found")
+  resultCount     Int      @default(0)
+  selectedUrl     String?
+  rejectionReason String?
+  rawResults      Json?
+  createdAt       DateTime @default(now())
+
+  run         FootbMacResearchRun? @relation(fields: [runId], references: [id], onDelete: SetNull)
+  fixture     FootbMacFixture      @relation(fields: [fixtureId], references: [id], onDelete: Cascade)
+  source      FootbMacSource       @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  status      FootbMacAccessStatus @relation(fields: [statusId], references: [id], onDelete: Restrict)
+  sourcePages FootbMacSourcePage[]
+
+  @@index([runId])
+  @@index([fixtureId])
+  @@index([sourceId])
+  @@index([statusId])
+  @@index([createdAt])
+}
+
+model FootbMacSourcePage {
+  id                    String    @id @default(uuid())
+  fixtureId             String
+  sourceId              String
+  searchAttemptId       String?
+  url                   String
+  canonicalUrl          String?
+  title                 String?
+  author                String?
+  publishedAt           DateTime?
+  pageTypeId            String    @default("unknown")
+  accessStatusId        String    @default("found")
+  exactFixtureMatch     Boolean   @default(false)
+  sourceMatchConfidence Float?
+  isProtected           Boolean   @default(true)
+  sourceMetadata        Json?
+  fetchedAt             DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  fixture       FootbMacFixture              @relation(fields: [fixtureId], references: [id], onDelete: Cascade)
+  source        FootbMacSource               @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  searchAttempt FootbMacSourceSearchAttempt? @relation(fields: [searchAttemptId], references: [id], onDelete: SetNull)
+  pageType      FootbMacPageType             @relation(fields: [pageTypeId], references: [id], onDelete: Restrict)
+  accessStatus  FootbMacAccessStatus         @relation(fields: [accessStatusId], references: [id], onDelete: Restrict)
+  artifacts     FootbMacRawSourceArtifact[]
+  rawTexts      FootbMacRawSourceText[]
+  fragments     FootbMacSourceFragment[]
+  metadata      FootbMacMatchMetadataBlock[]
+  matchEvents   FootbMacMatchEvent[]
+  analyses      FootbMacAnalysisBlock[]
+  teamSheets    FootbMacTeamSheet[]
+  statsBlocks   FootbMacStatsBlock[]
+  visuals       FootbMacVisualEvidence[]
+  audits        FootbMacSourceAudit[]
+
+  @@unique([fixtureId, url])
+  @@index([sourceId])
+  @@index([searchAttemptId])
+  @@index([pageTypeId])
+  @@index([accessStatusId])
+  @@index([exactFixtureMatch])
+  @@index([isProtected])
+  @@index([publishedAt])
+}
+
+model FootbMacRawSourceArtifact {
+  id             String   @id @default(uuid())
+  sourcePageId   String
+  artifactTypeId String
+  storagePath    String?
+  contentHash    String?
+  byteLength     Int?
+  metadata       Json?
+  createdAt      DateTime @default(now())
+
+  sourcePage   FootbMacSourcePage  @relation(fields: [sourcePageId], references: [id], onDelete: Cascade)
+  artifactType FootbMacArtifactType @relation(fields: [artifactTypeId], references: [id], onDelete: Restrict)
+  visuals      FootbMacVisualEvidence[]
+
+  @@index([sourcePageId])
+  @@index([artifactTypeId])
+  @@index([contentHash])
+}
+
+model FootbMacRawSourceText {
+  id                 String   @id @default(uuid())
+  sourcePageId       String
+  extractionMethodId String
+  text               String
+  textHash           String?
+  charCount          Int?
+  language           String?
+  createdAt          DateTime @default(now())
+
+  sourcePage       FootbMacSourcePage       @relation(fields: [sourcePageId], references: [id], onDelete: Cascade)
+  extractionMethod FootbMacExtractionMethod @relation(fields: [extractionMethodId], references: [id], onDelete: Restrict)
+  fragments        FootbMacSourceFragment[]
+
+  @@index([sourcePageId])
+  @@index([extractionMethodId])
+  @@index([textHash])
+}
+
+model FootbMacSourceFragment {
+  id                  String   @id @default(uuid())
+  runId               String?
+  sourceId            String?
+  sourceName          String?
+  sourceUrl           String?
+  sourcePageId        String
+  rawSourceTextId     String?
+  fragmentIndex       Int
+  sectionTitle        String?
+  fragmentText        String
+  fragmentHash        String?
+  assignmentStatusId  String   @default("unassigned")
+  primaryRecordTypeId String?
+  confidence          Float?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  sourcePage        FootbMacSourcePage        @relation(fields: [sourcePageId], references: [id], onDelete: Cascade)
+  rawSourceText     FootbMacRawSourceText?    @relation(fields: [rawSourceTextId], references: [id], onDelete: SetNull)
+  assignmentStatus  FootbMacAssignmentStatus  @relation(fields: [assignmentStatusId], references: [id], onDelete: Restrict)
+  primaryRecordType FootbMacRecordType?       @relation(fields: [primaryRecordTypeId], references: [id], onDelete: SetNull)
+  metadataBlocks    FootbMacMatchMetadataBlock[]
+  matchEvents       FootbMacMatchEvent[]
+  analysisBlocks    FootbMacAnalysisBlock[]
+  teamSheets        FootbMacTeamSheet[]
+  statsBlocks       FootbMacStatsBlock[]
+  visualEvidence    FootbMacVisualEvidence[]
+
+  @@unique([sourcePageId, fragmentIndex])
+  @@index([runId])
+  @@index([sourceId])
+  @@index([sourceName])
+  @@index([sourceUrl])
+  @@index([sourcePageId])
+  @@index([rawSourceTextId])
+  @@index([assignmentStatusId])
+  @@index([primaryRecordTypeId])
+  @@index([fragmentHash])
+}
+
+model FootbMacMatchMetadataBlock {
+  id               String    @id @default(uuid())
+  fixtureId        String
+  runId            String?
+  sourceId         String?
+  sourceName       String?
+  sourcePageId     String?
+  sourceFragmentId String?
+  homeTeam         String?
+  awayTeam         String?
+  competition      String?
+  year             String?
+  stage            String?
+  matchDate        DateTime?
+  venue            String?
+  score            String?
+  quoteText        String?
+  sourceUrl        String?
+  confidence       Float?
+  metadata         Json?
+  createdAt        DateTime  @default(now())
+
+  fixture        FootbMacFixture        @relation(fields: [fixtureId], references: [id], onDelete: Cascade)
+  sourcePage     FootbMacSourcePage?    @relation(fields: [sourcePageId], references: [id], onDelete: SetNull)
+  sourceFragment FootbMacSourceFragment? @relation(fields: [sourceFragmentId], references: [id], onDelete: SetNull)
+
+  @@index([fixtureId])
+  @@index([runId])
+  @@index([sourceId])
+  @@index([sourceName])
+  @@index([sourcePageId])
+  @@index([sourceFragmentId])
+  @@index([matchDate])
+}
+
+model FootbMacMatchEvent {
+  id               String   @id @default(uuid())
+  fixtureId        String
+  runId            String?
+  sourceId         String?
+  sourceName       String?
+  eventKey         String
+  eventTypeId      String
+  minute           String?
+  phaseId          String?
+  team             String?
+  player           String?
+  eventSummary     String
+  sourcePageId     String?
+  sourceFragmentId String?
+  quoteText        String?
+  sourceUrl        String?
+  confidence       Float?
+  metadata         Json?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  fixture        FootbMacFixture         @relation(fields: [fixtureId], references: [id], onDelete: Cascade)
+  eventType      FootbMacEventType       @relation(fields: [eventTypeId], references: [id], onDelete: Restrict)
+  phase          FootbMacPhase?          @relation(fields: [phaseId], references: [id], onDelete: SetNull)
+  sourcePage     FootbMacSourcePage?     @relation(fields: [sourcePageId], references: [id], onDelete: SetNull)
+  sourceFragment FootbMacSourceFragment? @relation(fields: [sourceFragmentId], references: [id], onDelete: SetNull)
+  analysisBlocks FootbMacAnalysisBlock[]
+  visualEvidence FootbMacVisualEvidence[]
+
+  @@unique([fixtureId, eventKey])
+  @@index([fixtureId])
+  @@index([runId])
+  @@index([sourceId])
+  @@index([sourceName])
+  @@index([eventTypeId])
+  @@index([phaseId])
+  @@index([minute])
+  @@index([team])
+  @@index([player])
+  @@index([sourcePageId])
+  @@index([sourceFragmentId])
+}
+
+model FootbMacAnalysisBlock {
+  id               String   @id @default(uuid())
+  fixtureId        String
+  runId            String?
+  sourceId         String?
+  sourceName       String?
+  sourcePageId     String?
+  sourceFragmentId String?
+  analysisTypeId   String
+  phaseId          String
+  timeAnchor       String?
+  eventId          String?
+  eventLink        String?
+  team             String?
+  claim            String
+  evidenceSummary  String?
+  quoteText        String?
+  sourceUrl        String?
+  confidence       Float?
+  metadata         Json?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  fixture        FootbMacFixture         @relation(fields: [fixtureId], references: [id], onDelete: Cascade)
+  sourcePage     FootbMacSourcePage?     @relation(fields: [sourcePageId], references: [id], onDelete: SetNull)
+  sourceFragment FootbMacSourceFragment? @relation(fields: [sourceFragmentId], references: [id], onDelete: SetNull)
+  analysisType   FootbMacAnalysisType    @relation(fields: [analysisTypeId], references: [id], onDelete: Restrict)
+  phase          FootbMacPhase           @relation(fields: [phaseId], references: [id], onDelete: Restrict)
+  event          FootbMacMatchEvent?     @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  @@index([fixtureId])
+  @@index([runId])
+  @@index([sourceId])
+  @@index([sourceName])
+  @@index([sourcePageId])
+  @@index([sourceFragmentId])
+  @@index([analysisTypeId])
+  @@index([phaseId])
+  @@index([timeAnchor])
+  @@index([eventId])
+  @@index([eventLink])
+  @@index([team])
+}
+
+model FootbMacTeamSheet {
+  id               String   @id @default(uuid())
+  fixtureId        String
+  runId            String?
+  sourceId         String?
+  sourceName       String?
+  sourcePageId     String?
+  sourceFragmentId String?
+  teamName         String
+  side             String?
+  formation        String?
+  defenders        Int?
+  midfielders      Int?
+  forwards         Int?
+  baseShape        String?
+  lineup           Json?
+  quoteText        String?
+  sourceUrl        String?
+  confidence       Float?
+  metadata         Json?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  fixture        FootbMacFixture         @relation(fields: [fixtureId], references: [id], onDelete: Cascade)
+  sourcePage     FootbMacSourcePage?     @relation(fields: [sourcePageId], references: [id], onDelete: SetNull)
+  sourceFragment FootbMacSourceFragment? @relation(fields: [sourceFragmentId], references: [id], onDelete: SetNull)
+
+  @@index([fixtureId])
+  @@index([runId])
+  @@index([sourceId])
+  @@index([sourceName])
+  @@index([sourcePageId])
+  @@index([sourceFragmentId])
+  @@index([teamName])
+  @@index([formation])
+}
+
+model FootbMacStatsBlock {
+  id               String   @id @default(uuid())
+  fixtureId        String
+  runId            String?
+  sourceId         String?
+  sourceName       String?
+  sourcePageId     String?
+  sourceFragmentId String?
+  phaseId          String?
+  timeAnchor       String?
+  teamName         String?
+  statName         String
+  statValue        String
+  numericValue     Float?
+  statUnit         String?
+  quoteText        String?
+  sourceUrl        String?
+  confidence       Float?
+  metadata         Json?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  fixture        FootbMacFixture         @relation(fields: [fixtureId], references: [id], onDelete: Cascade)
+  sourcePage     FootbMacSourcePage?     @relation(fields: [sourcePageId], references: [id], onDelete: SetNull)
+  sourceFragment FootbMacSourceFragment? @relation(fields: [sourceFragmentId], references: [id], onDelete: SetNull)
+  phase          FootbMacPhase?          @relation(fields: [phaseId], references: [id], onDelete: SetNull)
+
+  @@index([fixtureId])
+  @@index([runId])
+  @@index([sourceId])
+  @@index([sourceName])
+  @@index([sourcePageId])
+  @@index([sourceFragmentId])
+  @@index([phaseId])
+  @@index([teamName])
+  @@index([statName])
+}
+
+model FootbMacVisualEvidence {
+  id               String   @id @default(uuid())
+  fixtureId        String
+  runId            String?
+  sourceId         String?
+  sourceName       String?
+  sourcePageId     String?
+  sourceFragmentId String?
+  artifactId       String?
+  phaseId          String?
+  eventId          String?
+  evidenceType     String
+  caption          String?
+  description      String?
+  sourceUrl        String?
+  metadata         Json?
+  createdAt        DateTime @default(now())
+
+  fixture        FootbMacFixture            @relation(fields: [fixtureId], references: [id], onDelete: Cascade)
+  sourcePage     FootbMacSourcePage?        @relation(fields: [sourcePageId], references: [id], onDelete: SetNull)
+  sourceFragment FootbMacSourceFragment?    @relation(fields: [sourceFragmentId], references: [id], onDelete: SetNull)
+  artifact       FootbMacRawSourceArtifact? @relation(fields: [artifactId], references: [id], onDelete: SetNull)
+  phase          FootbMacPhase?             @relation(fields: [phaseId], references: [id], onDelete: SetNull)
+  event          FootbMacMatchEvent?        @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  @@index([fixtureId])
+  @@index([runId])
+  @@index([sourceId])
+  @@index([sourceName])
+  @@index([sourcePageId])
+  @@index([sourceFragmentId])
+  @@index([artifactId])
+  @@index([phaseId])
+  @@index([eventId])
+  @@index([evidenceType])
+}
+
+model FootbMacSourceAudit {
+  id             String   @id @default(uuid())
+  runId          String?
+  fixtureId      String?
+  sourceId       String?
+  sourcePageId   String?
+  accessStatusId String
+  issueTypeId    String?
+  message        String
+  details        Json?
+  createdAt      DateTime @default(now())
+
+  run          FootbMacResearchRun?     @relation(fields: [runId], references: [id], onDelete: SetNull)
+  fixture      FootbMacFixture?         @relation(fields: [fixtureId], references: [id], onDelete: Cascade)
+  source       FootbMacSource?          @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  sourcePage   FootbMacSourcePage?      @relation(fields: [sourcePageId], references: [id], onDelete: SetNull)
+  accessStatus FootbMacAccessStatus     @relation(fields: [accessStatusId], references: [id], onDelete: Restrict)
+  issueType    FootbMacSourceIssueType? @relation(fields: [issueTypeId], references: [id], onDelete: SetNull)
+
+  @@index([runId])
+  @@index([fixtureId])
+  @@index([sourceId])
+  @@index([sourcePageId])
+  @@index([accessStatusId])
+  @@index([issueTypeId])
+  @@index([createdAt])
+}
+
+model FootbMacScriptWriterPacket {
+  id          String   @id @default(uuid())
+  fixtureId   String
+  runId       String?
+  packetType  String   @default("script_writer_input")
+  status      String   @default("created")
+  payload     Json
+  storagePath String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  fixture FootbMacFixture     @relation(fields: [fixtureId], references: [id], onDelete: Cascade)
+  run     FootbMacResearchRun? @relation(fields: [runId], references: [id], onDelete: SetNull)
+
+  @@index([fixtureId])
+  @@index([runId])
+  @@index([packetType])
+  @@index([status])
+}
